@@ -1,7 +1,7 @@
 {
   "framework": "sdaia-ethics",
   "pack_version": "2025.1",
-  "name_en": "SDAIA AI Ethics Principles (2025) - STUB pack: 10 controls with verified citations; full extraction is milestone 1.3b",
+  "name_en": "SDAIA AI Ethics Principles (2025) - STUB pack: 12 controls with verified citations; full extraction is milestone 1.3b",
   "pillars": [
     "fairness",
     "privacy_security",
@@ -416,6 +416,86 @@
       "effort_days": 10,
       "remediation_type": "process",
       "remediation_en": "Establish recurring bias testing with representative data and retain the records.",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-PRI-02",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.1",
+      "pillar": "privacy_security",
+      "title_en": "Personal data is not processed outside the Kingdom without meeting PDPL transfer conditions",
+      "requirement_en": "Where an AI system transfers or discloses personal data outside the Kingdom, it must serve a permitted purpose and meet the transfer conditions (no prejudice to national security, an adequate level of protection outside the Kingdom, and limitation to the minimum data needed). Inference endpoints and cloud regions outside the Kingdom constitute such a transfer.",
+      "citation": {
+        "doc": "Saudi Personal Data Protection Law (PDPL), official English text (Royal Decree M/19 as amended by M/148)",
+        "section": "Article 29 (Transfer or Disclosure of Personal Data outside the Kingdom) - paras. 1(A-D) permitted purposes and 2(A-C) conditions",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/Personal%20Data%20English%20V2-23April2023-%20Reviewed-.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "scan",
+      "satisfied_by": {
+        "detectors": [
+          "data-residency-signal"
+        ],
+        "intake_questions": [],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 5,
+      "remediation_type": "code",
+      "remediation_en": "Move inference to an in-Kingdom region/endpoint, or record the PDPL Art. 29 basis and adequacy assessment for the transfer.",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-ACC-04",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.1",
+      "pillar": "accountability",
+      "title_en": "An operational strategy exists to abort or intervene in the AI system",
+      "requirement_en": "The AI system is designed with an operation and governance strategy allowing it to be aborted or intervened in when it does not work as intended, with human intervention mechanisms that prevent overreliance on the system.",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Appendix self-assessment checklist, Plan and Design questions PD.4 ('Did you design an operation and governance strategy to abort or intervene in the system when the system doesn't work in an intended way?') and PD.2 (human intervention mechanisms preventing overreliance), both under Accountability & Responsibility",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "scan",
+      "satisfied_by": {
+        "detectors": [
+          "no-kill-switch"
+        ],
+        "intake_questions": [],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent"
+        ]
+      },
+      "weight": 6,
+      "gate": false,
+      "effort_days": 3,
+      "remediation_type": "code",
+      "remediation_en": "Add a feature flag or kill switch around model calls with a documented fallback path.",
       "status": "draft"
     }
   ]

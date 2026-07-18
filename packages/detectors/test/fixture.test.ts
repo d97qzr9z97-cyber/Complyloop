@@ -33,13 +33,25 @@ describe("acme-fintech fixture", () => {
   const findings = runDetectors(loadFixture());
   const byDetector = new Map(findings.map((f) => [f.detector, f]));
 
-  test("finds all four seeded violations covered by milestone-1.2 detectors", () => {
+  test("finds every violation seeded in the fixture README (all 8 detectors)", () => {
     expect([...byDetector.keys()].sort()).toEqual([
+      "data-residency-signal",
+      "missing-disclosure",
       "no-eval-tests",
+      "no-human-checkpoint",
+      "no-kill-switch",
       "pii-in-prompt",
       "unlogged-model-call",
       "unpinned-model",
     ]);
+  });
+
+  test("data-residency-signal catches the seeded us-east-1 config", () => {
+    expect(byDetector.get("data-residency-signal")!.data!["regions"]).toContain("us-east-1");
+  });
+
+  test("missing-disclosure points at the user-facing surface", () => {
+    expect(byDetector.get("missing-disclosure")!.data!["surfaces"]).toContain("src/ui.ts");
   });
 
   test("pii-in-prompt identifies the seeded nationalId flow", () => {

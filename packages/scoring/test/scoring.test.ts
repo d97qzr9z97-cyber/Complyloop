@@ -22,6 +22,8 @@ const worstEvidence = (): EvidenceInput => ({
     "no-eval-tests": true,
     "no-human-checkpoint": true,
     "missing-disclosure": true,
+    "data-residency-signal": true,
+    "no-kill-switch": true,
   },
   intake: {},
   documents: {},
@@ -36,6 +38,8 @@ const bestEvidence = (): EvidenceInput => ({
     "no-eval-tests": false,
     "no-human-checkpoint": false,
     "missing-disclosure": false,
+    "data-residency-signal": false,
+    "no-kill-switch": false,
   },
   intake: { "Q-ACC-03": "satisfied", "Q-FAI-01": "satisfied" },
   documents: {
@@ -102,6 +106,8 @@ describe("score — properties", () => {
       () => (ev.detector_findings["no-eval-tests"] = false),
       () => (ev.detector_findings["no-human-checkpoint"] = false),
       () => (ev.detector_findings["missing-disclosure"] = false),
+      () => (ev.detector_findings["data-residency-signal"] = false),
+      () => (ev.detector_findings["no-kill-switch"] = false),
     ];
     for (const apply of steps) {
       apply();

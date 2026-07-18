@@ -1,0 +1,151 @@
+import { describe, expect, test } from "vitest";
+import {
+  dataResidencySignal,
+  missingDisclosure,
+  noHumanCheckpoint,
+  noKillSwitch,
+  type ScanContext,
+} from "../src/index.js";
+
+const AI_SRC = [
+  "import OpenAI from 'openai';",
+  "const client = new OpenAI();",
+  "export async function decide(input) {",
+  "  const r = await client.chat.completions.create({",
+  "    model: 'gpt-4o-2024-08-06',",
+  "    messages: [{ role: 'user', content: input }],",
+  "  });",
+  "  return r.choices[0].message.content === 'approve';",
+  "}",
+].join("\n");
+
+const ctx = (files: Record<string, string>, callSites: ScanContext["callSites"] = []): ScanContext => ({
+  files: Object.entries(files).map(([path, content]) => ({ path, content })),
+  callSites,
+});
+
+const SITE = {
+  path: "src/a.ts",
+  line: 4,
+  frameworkId: "openai",
+  matchedText: "client.chat.completions.create",
+};
+
+describe("no-human-checkpoint", () => {
+  test("flags an automated decision with no human review", () => {
+    const out = noHumanCheckpoint.run(ctx({ "src/a.ts": AI_SRC }, [SITE]));
+    expect(out).toHaveLength(1);
+    expect(out[0]!.severity).toBe("high");
+  });
+
+  test("negative: an explicit human review path suppresses", () => {
+    const src = AI_SRC.replace(
+      "  return r.choices",
+      "  if (score > 0.8) return queueForHumanReview(r);\n  return r.choices",
+    );
+    expect(noHumanCheckpoint.run(ctx({ "src/a.ts": src }, [SITE]))).toHaveLength(0);
+  });
+
+  test("negative: reviewer / escalation semantics also suppress", () => {
+    const src = AI_SRC.replace("  return r.choices", "  await escalateToReviewer(r);\n  return r.choices");
+    expect(noHumanCheckpoint.run(ctx({ "src/a.ts": src }, [SITE]))).toHaveLength(0);
+  });
+
+  test("a bare model-produced 'approve' string does NOT count as human oversight", () => {
+    // The seeded fixture pattern: `=== 'approve'` is the model deciding.
+    expect(noHumanCheckpoint.run(ctx({ "src/a.ts": AI_SRC }, [SITE]))).toHaveLength(1);
+  });
+});
+
+describe("no-kill-switch", () => {
+  test("flags a model call with no disable path", () => {
+    expect(noKillSwitch.run(ctx({ "src/a.ts": AI_SRC }, [SITE]))).toHaveLength(1);
+  });
+
+  test("negative: a feature flag guard suppresses", () => {
+    const src = AI_SRC.replace(
+      "export async function decide(input) {",
+      "export async function decide(input) {\n  if (!featureFlags.aiScoring) return fallback(input);",
+    );
+    expect(noKillSwitch.run(ctx({ "src/a.ts": src }, [SITE]))).toHaveLength(0);
+  });
+
+  test("negative: an env kill switch suppresses", () => {
+    const src = AI_SRC.replace(
+      "export async function decide(input) {",
+      "export async function decide(input) {\n  if (process.env.AI_SCORING_ENABLED !== 'true') return fallback(input);",
+    );
+    expect(noKillSwitch.run(ctx({ "src/a.ts": src }, [SITE]))).toHaveLength(0);
+  });
+
+  test("negative: no call sites, no findings", () => {
+    expect(noKillSwitch.run(ctx({ "src/a.ts": AI_SRC }, []))).toHaveLength(0);
+  });
+});
+
+describe("data-residency-signal", () => {
+  test("flags a foreign AWS region", () => {
+    const out = dataResidencySignal.run(ctx({ "src/config.ts": "const region = 'us-east-1';" }));
+    expect(out).toHaveLength(1);
+    expect(out[0]!.data!["regions"]).toEqual(["us-east-1"]);
+  });
+
+  test("flags a foreign endpoint host", () => {
+    const src = "const url = 'https://bedrock-runtime.eu-west-1.amazonaws.com';";
+    expect(dataResidencySignal.run(ctx({ "src/c.ts": src }))).toHaveLength(1);
+  });
+
+  test("negative: GCC regions are not flagged", () => {
+    const files = {
+      "src/a.ts": "const region = 'me-central-1';",
+      "src/b.ts": "const region = 'uaenorth';",
+      "src/c.ts": "const zone = 'me-central2';",
+    };
+    expect(dataResidencySignal.run(ctx(files))).toHaveLength(0);
+  });
+
+  test("negative: unknown/unrecognized region strings are never flagged", () => {
+    const src = "const region = 'internal-dc-3'; const other = 'on-prem';";
+    expect(dataResidencySignal.run(ctx({ "src/c.ts": src }))).toHaveLength(0);
+  });
+
+  test("negative: a GCC region on the same line wins over a foreign-looking token", () => {
+    const src = "// migrated from us-east-1 to me-central-1\nconst region = 'me-central-1';";
+    expect(dataResidencySignal.run(ctx({ "src/c.ts": src }))).toHaveLength(0);
+  });
+});
+
+describe("missing-disclosure", () => {
+  const UI = "export function renderDecisionMessage(ok) { return ok ? 'Approved.' : 'Declined.'; }";
+
+  test("flags user-facing surfaces when no disclosure exists anywhere", () => {
+    const out = missingDisclosure.run(ctx({ "src/a.ts": AI_SRC, "src/ui.ts": UI }, [SITE]));
+    expect(out).toHaveLength(1);
+    expect(out[0]!.data!["surfaces"]).toEqual(["src/ui.ts"]);
+  });
+
+  test("negative: an English disclosure anywhere suppresses", () => {
+    const files = {
+      "src/a.ts": AI_SRC,
+      "src/ui.ts": UI.replace("'Approved.'", "'Approved. This decision was generated by AI.'"),
+    };
+    expect(missingDisclosure.run(ctx(files, [SITE]))).toHaveLength(0);
+  });
+
+  test("negative: an Arabic disclosure also suppresses", () => {
+    const files = {
+      "src/a.ts": AI_SRC,
+      "src/ui.ts": UI,
+      "src/i18n/ar.ts": "export const ar = { notice: 'تم إنشاؤه بواسطة الذكاء الاصطناعي' };",
+    };
+    expect(missingDisclosure.run(ctx(files, [SITE]))).toHaveLength(0);
+  });
+
+  test("negative: no AI usage means no disclosure obligation", () => {
+    expect(missingDisclosure.run(ctx({ "src/ui.ts": UI }, []))).toHaveLength(0);
+  });
+
+  test("negative: no user-facing surface, no finding", () => {
+    expect(missingDisclosure.run(ctx({ "src/a.ts": AI_SRC }, [SITE]))).toHaveLength(0);
+  });
+});

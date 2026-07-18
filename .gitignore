@@ -5,3 +5,6 @@ dist/
 .env.*
 coverage/
 schemas-json/
+
+# Regenerable tool output (`graphify update .`) — includes a cache dir
+graphify-out/

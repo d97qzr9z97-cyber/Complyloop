@@ -13,52 +13,89 @@ product from this file alone. Read the whole file before starting any phase.
 
 ## 0. Current state & handoff (updated 2026-07-19)
 
-**Repo:** private, github.com/d97qzr9z97-cyber/Complyloop, branch `main`, CI green.
-Run `pnpm install && pnpm test && pnpm typecheck` first — 51 tests across 4 packages
+**Repo:** private, github.com/d97qzr9z97-cyber/Complyloop, branch `main`.
+Run `pnpm install && pnpm test && pnpm typecheck` first — **110 tests across 6 packages**
 must pass before and after your changes. Node ≥20, pnpm 9 (via corepack).
+
+⚠ **Uncommitted work on disk (as of 2026-07-19):** `packages/cli/`, `packages/intake/`,
+and the 1.2b changes are untracked/unstaged — the last commit is `d009bba` (milestone 1.5).
+Commit before branching off, or you will build on sand.
 
 **Done (see §9 checklist for detail):** 1.0 monorepo + §4 schemas (`packages/shared`,
 with JSON Schema export via `pnpm schemas:export`); 1.1 scanner decision = wrap
 `@systima/comply` (`knowledge/notes/scanner-decision.md`); 1.2 first four detectors
 (`packages/detectors` — engine-agnostic, consume `ScanContext`); 1.5 scoring engine
-(`packages/scoring` — pure `score()`, golden + property tests); 1.3a SDAIA sources
-archived (`knowledge/sources/sdaia/SOURCES.md`); 5A.2 CBUAE deadline verified (§2.2);
-10-control cited SDAIA stub pack (`packages/frameworks/sdaia/controls/`).
+(`packages/scoring` — pure `score()`, golden + property tests); 1.4 intake module
+(`packages/intake` — definition format, SDAIA intake JSON, resolver, markdown
+renderer); CLI (`packages/cli` — `complyloop scan` emits the §4.1 findings file via
+the wrapped engine; `complyloop score` prints the §5 1.6 terminal teaser); 1.2b
+remaining four detectors (all 8 of §5 1.2 now built); 1.3a SDAIA sources archived
+(`knowledge/sources/sdaia/SOURCES.md`); 5A.2 CBUAE deadline verified (§2.2);
+**12-control** cited SDAIA stub pack (`packages/frameworks/sdaia/controls/`).
 
 **Key wiring facts a new agent must know:**
 - Detectors do NOT import the scan engine. They take `ScanContext` (files + AI call
-  sites); the not-yet-built CLI translates `@systima/comply`'s `ScanResult`
-  (`AiUsageDetection[]`) into it. This isolation is deliberate — see 1.1 notes.
+  sites); `packages/cli/src/engine.ts` is the ONLY file importing `@systima/comply`
+  and `translate.ts` converts its `ScanResult` (`AiUsageDetection[]`) into it. This
+  isolation is deliberate — see 1.1 notes.
+- Engine quirks (learned wiring the CLI): `@systima/comply` v0.3.1 only surfaces raw
+  detections when a config declares covering scopes — discovery mode collapses them
+  into one warning — so `engine.ts` synthesizes a catch-all config in a temp dir
+  (never in the client tree). Detection `lineNumber` is the IMPORT line, not the
+  exact call line; detector windows absorb this on typical files, but a huge file
+  with logging far from the import could false-positive `unlogged-model-call` —
+  revisit if 1.7 shows noise on real repos.
 - `score()` (packages/scoring) takes `{pack, profile, evidence}` where `evidence` has
   `detector_findings` (detector id → fired?), `intake` (question id → state), and
   `documents` (artifact type → state). Missing evidence resolves to `open`, never
   satisfied. Gates rank first in the gap plan. Output is schema-parsed internally.
 - Fixture sources must not contain comments naming their violations — detector
-  heuristics read nearby text (learned the hard way in 1.2).
+  heuristics read nearby text (learned in 1.2, re-hit in 1.2b where `ui.ts`'s own
+  comment contained "disclosure"). Violations are named only in the fixture README.
+- Detector-heuristic lessons from 1.2b, worth reusing:
+  (a) generic tokens false-positive on SDK paths — `chat` matched
+  `client.chat.completions.create`, so `missing-disclosure` uses narrow UI tokens;
+  (b) suppression tokens must be human-SPECIFIC — a bare `approve` is the *model*
+  deciding (`result === "approve"`), not a person, so `no-human-checkpoint` requires
+  human/manual/reviewer/escalation semantics; (c) camelCase identifiers have no word
+  boundary before the inner word (`queueForHumanReview`), so those regexes drop the
+  leading `\b` and go case-insensitive; (d) `data-residency-signal` only flags
+  regions it positively recognizes as foreign — unknown strings are never flagged.
+- `packages/cli/test/helpers.ts` `fakeEngine().walk()` hardcodes a fixture file
+  list; add new fixture files there or the fake silently hides detectors.
+- Findings may legitimately have no `system` (§4.1 makes it optional): e.g. a
+  residency signal in a config file with no AI detection, or repo-level findings.
 - Workspace packages export TS source directly (`main: ./src/index.ts`) — no build
   step needed for tests; `packages/shared` keeps a `build` script for later publishing.
 - Timestamps are caller-supplied everywhere (determinism/reproducibility, §8.6).
 
 **Next milestones, in order (nothing else blocks them):**
-1. **1.4 intake module** — questionnaire definition format + SDAIA intake JSON; its
-   answers must resolve to the `intake` map that `score()` consumes. Blocked-ish:
-   the official SDAIA questionnaire needs founder registration (see §2.1); build the
-   format + organizational-control questions from the stub pack's `intake_questions` now.
-2. **CLI (`packages/cli`)** — `complyloop scan`: wrap `@systima/comply` (`scan()`,
-   `traceCallChains()`), translate to `ScanContext`, run `runDetectors()`, emit the
-   §4.1 findings file (zod-validate before writing). Then teaser output (§5 1.6).
-3. **1.2b remaining detectors** — no-human-checkpoint, data-residency-signal,
-   missing-disclosure, no-kill-switch (same pattern as packages/detectors/src/detectors/).
-4. **1.6 report** — HTML→PDF from an `AssessmentResult`; layout spec in §5 1.6 and
-   the scorecard mockup concept in §1.4/§1.5.
-5. **1.3b full SDAIA pack** — mine `knowledge/sources/sdaia/*.pdf` (already archived)
+1. **1.6 report** — HTML→PDF from an `AssessmentResult`; layout spec in §5 1.6 and
+   the scorecard mockup concept in §1.4/§1.5. (Terminal teaser already done in CLI.)
+   Highest value now: it is the paid deliverable, and every upstream piece feeds it.
+2. **1.3b full SDAIA pack** — mine `knowledge/sources/sdaia/*.pdf` (already archived)
    into ~60–120 controls; keep the stub pack's id scheme; consider a
    `lifecycle_stage` field (the source is organized as 7 principles × 4 stages).
-6. **1.7 e2e** — red→green on the fixture, wired into CI.
+   **Start from `knowledge/notes/sdaia-appendix-questionnaire.md`** — the ethics PDF's
+   appendices contain SDAIA's own 61-question self-assessment checklist (PD/BV/DM
+   codes), already mapped to principle + lifecycle stage. Reconcile
+   `packages/intake/definitions/sdaia-intake.json` against those codes.
+3. **1.7 e2e** — red→green on the fixture, wired into CI. Note the fixture now seeds
+   all 8 detectors; a real-engine run scores **0/100 RED, 12 gaps, capped by
+   SDAIA-ACC-01 + ACC-02**. The red→green script must therefore also supply intake
+   answers and documents, not just fix code.
+4. **Distribution** — `packages/cli` still has no `bin` packaging; it runs via
+   `pnpm --filter @complyloop/cli complyloop <cmd>`. Note paths are resolved relative
+   to the CLI package dir under `pnpm --filter`, so pass absolute paths.
 
 **Founder-only open items:** register on dgp.sdaia.gov.sa and capture the official
-self-assessment question set; obtain PDPL Implementing Regulations (download refused);
-human compliance review of the pack before any real client (§2.4.5).
+self-assessment question set (**partially de-risked** — the published ethics PDF's
+appendices already contain a 61-question checklist, see
+`knowledge/notes/sdaia-appendix-questionnaire.md`; the live tool may differ, so the
+capture is still the authoritative step); obtain PDPL Implementing Regulations
+(download refused); human compliance review of the pack before any real client
+(§2.4.5) — note two controls now cite PDPL, so the reviewer should be comfortable
+with both the ethics framework and PDPL.
 
 ---
 
@@ -543,10 +580,11 @@ Web UI in EN + AR. No self-serve billing yet — invoicing is manual.
 - [ ] 1.3a SDAIA sources archived + extraction notes — IN PROGRESS July 2026: AI Ethics Principles (2025) PDF archived at `knowledge/sources/sdaia/ai-ethics-principles-v2.pdf`; document structure mapped (7 principles × 4 lifecycle stages: Plan and Design / Prepare Input Data / Build and Validate / Deploy and Monitor, + AI Risks 4-tier classification + Roles and Responsibilities); all 10 stub-pack citations replaced with verified section references. Also archived (see `knowledge/sources/sdaia/SOURCES.md`): AI Adoption Framework, Gen-AI Guidelines (government + public), PDPL official English text, PDPL controllers/processors guide. Remaining: PDPL Implementing Regulations (download refused — obtain via SDAIA/NDMO channels), NDMO standards, and the official self-assessment questionnaire (requires platform registration — founder task)
 - [x] 1.2 First 4 detectors — DONE July 2026: `packages/detectors` (engine-agnostic; consumes a ScanContext of files + AI call sites, so the CLI feeds it from @systima/comply behind the translator). 15 tests incl. negative/precision cases + fixture run. Note: fixture sources must not contain comments naming their own violations — detector heuristics read nearby text (fixed in score.ts)
 - [ ] 1.3b SDAIA pack draft (all controls, cited, validated)
-- [ ] 1.4 SDAIA intake definition
+- [x] 1.4 SDAIA intake definition — DONE July 2026: `packages/intake` (questionnaire definition format: boolean/select/text with explicit per-option states, no conditional visibility yet — YAGNI until the official questionnaire is captured; `definitions/sdaia-intake.json` organizational-control questions keyed to the stub pack's `intake_questions`; `resolveAnswers()` fails closed — unanswered/unknown/wrong-typed → open; `crossCheckWithPack()` for CI; `renderMarkdown()` founder-walkthrough form). 22 tests incl. resolve→`score()` integration proving answers move intake-sourced controls. Remaining: reconcile against the official SDAIA self-assessment question set once captured (founder task, §2.1)
 - [x] 1.5 Scoring engine — DONE July 2026: `packages/scoring`, pure deterministic `score()` (applicability filtering, half-weight partials, gate caps with gates ranked first in gap plan, points-per-effort ranking, schema-parsed output). 10 tests: golden cases on stub pack + properties (monotonicity, N/A non-dilution, missing-evidence-is-open, determinism)
-- [ ] 1.6 Report EN (PDF) + CLI teaser output
-- [ ] 1.2b Remaining 4 detectors
+- [x] CLI scan + teaser — DONE July 2026: `packages/cli` (`complyloop scan` wraps pinned `@systima/comply` 0.3.1 behind `engine.ts` — the only engine-importing file; synthesizes a catch-all config in tmp because discovery mode hides raw detections; translates to `ScanContext`, runs detectors, zod-validates the §4.1 file before writing; `--no-context` strips context lines. `complyloop score` maps findings→evidence, defaults risk tier to high (fail closed), hashes the findings file into §4.4 `inputs`, prints the teaser: headline + zone + gate cap + top-3 gaps). 17 tests (fake-engine DI against the real fixture + detectors; teaser goldens incl. intake flow-through); real-engine smoke run on the fixture produced the expected 4 findings + red/19 capped teaser. Remaining: bin packaging for distribution (runs via `pnpm --filter @complyloop/cli complyloop` for now)
+- [ ] 1.6 Report EN (HTML→PDF; terminal teaser already done in CLI)
+- [x] 1.2b Remaining 4 detectors — DONE July 2026: `no-human-checkpoint`, `no-kill-switch`, `data-residency-signal`, `missing-disclosure` (20 new tests, ≥1 negative case each). Two had no control to move, so the stub pack gained `SDAIA-PRI-02` (data residency, cited to **PDPL Article 29** transfer conditions) and `SDAIA-ACC-04` (abort/intervene strategy, cited to the ethics PDF's appendix questions **PD.4** and **PD.2**) → 12 controls. Fixture extended with `src/config.ts` (foreign region) and its README rewritten as the violation↔detector table; real-engine run now yields all 8 findings and a 0/100 RED teaser with 12 gaps
 - [ ] 1.7 Fixture repo red→green e2e in CI
 - [ ] Human review of SDAIA pack → `status: reviewed`, watermark off
 - [ ] → first real engagement (founder-run pipeline)
