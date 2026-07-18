@@ -11,6 +11,57 @@ product from this file alone. Read the whole file before starting any phase.
 
 ---
 
+## 0. Current state & handoff (updated 2026-07-19)
+
+**Repo:** private, github.com/d97qzr9z97-cyber/Complyloop, branch `main`, CI green.
+Run `pnpm install && pnpm test && pnpm typecheck` first — 51 tests across 4 packages
+must pass before and after your changes. Node ≥20, pnpm 9 (via corepack).
+
+**Done (see §9 checklist for detail):** 1.0 monorepo + §4 schemas (`packages/shared`,
+with JSON Schema export via `pnpm schemas:export`); 1.1 scanner decision = wrap
+`@systima/comply` (`knowledge/notes/scanner-decision.md`); 1.2 first four detectors
+(`packages/detectors` — engine-agnostic, consume `ScanContext`); 1.5 scoring engine
+(`packages/scoring` — pure `score()`, golden + property tests); 1.3a SDAIA sources
+archived (`knowledge/sources/sdaia/SOURCES.md`); 5A.2 CBUAE deadline verified (§2.2);
+10-control cited SDAIA stub pack (`packages/frameworks/sdaia/controls/`).
+
+**Key wiring facts a new agent must know:**
+- Detectors do NOT import the scan engine. They take `ScanContext` (files + AI call
+  sites); the not-yet-built CLI translates `@systima/comply`'s `ScanResult`
+  (`AiUsageDetection[]`) into it. This isolation is deliberate — see 1.1 notes.
+- `score()` (packages/scoring) takes `{pack, profile, evidence}` where `evidence` has
+  `detector_findings` (detector id → fired?), `intake` (question id → state), and
+  `documents` (artifact type → state). Missing evidence resolves to `open`, never
+  satisfied. Gates rank first in the gap plan. Output is schema-parsed internally.
+- Fixture sources must not contain comments naming their violations — detector
+  heuristics read nearby text (learned the hard way in 1.2).
+- Workspace packages export TS source directly (`main: ./src/index.ts`) — no build
+  step needed for tests; `packages/shared` keeps a `build` script for later publishing.
+- Timestamps are caller-supplied everywhere (determinism/reproducibility, §8.6).
+
+**Next milestones, in order (nothing else blocks them):**
+1. **1.4 intake module** — questionnaire definition format + SDAIA intake JSON; its
+   answers must resolve to the `intake` map that `score()` consumes. Blocked-ish:
+   the official SDAIA questionnaire needs founder registration (see §2.1); build the
+   format + organizational-control questions from the stub pack's `intake_questions` now.
+2. **CLI (`packages/cli`)** — `complyloop scan`: wrap `@systima/comply` (`scan()`,
+   `traceCallChains()`), translate to `ScanContext`, run `runDetectors()`, emit the
+   §4.1 findings file (zod-validate before writing). Then teaser output (§5 1.6).
+3. **1.2b remaining detectors** — no-human-checkpoint, data-residency-signal,
+   missing-disclosure, no-kill-switch (same pattern as packages/detectors/src/detectors/).
+4. **1.6 report** — HTML→PDF from an `AssessmentResult`; layout spec in §5 1.6 and
+   the scorecard mockup concept in §1.4/§1.5.
+5. **1.3b full SDAIA pack** — mine `knowledge/sources/sdaia/*.pdf` (already archived)
+   into ~60–120 controls; keep the stub pack's id scheme; consider a
+   `lifecycle_stage` field (the source is organized as 7 principles × 4 stages).
+6. **1.7 e2e** — red→green on the fixture, wired into CI.
+
+**Founder-only open items:** register on dgp.sdaia.gov.sa and capture the official
+self-assessment question set; obtain PDPL Implementing Regulations (download refused);
+human compliance review of the pack before any real client (§2.4.5).
+
+---
+
 ## 1. Product summary
 
 ### 1.1 The loop
@@ -493,7 +544,7 @@ Web UI in EN + AR. No self-serve billing yet — invoicing is manual.
 - [x] 1.2 First 4 detectors — DONE July 2026: `packages/detectors` (engine-agnostic; consumes a ScanContext of files + AI call sites, so the CLI feeds it from @systima/comply behind the translator). 15 tests incl. negative/precision cases + fixture run. Note: fixture sources must not contain comments naming their own violations — detector heuristics read nearby text (fixed in score.ts)
 - [ ] 1.3b SDAIA pack draft (all controls, cited, validated)
 - [ ] 1.4 SDAIA intake definition
-- [ ] 1.5 Scoring engine + property tests
+- [x] 1.5 Scoring engine — DONE July 2026: `packages/scoring`, pure deterministic `score()` (applicability filtering, half-weight partials, gate caps with gates ranked first in gap plan, points-per-effort ranking, schema-parsed output). 10 tests: golden cases on stub pack + properties (monotonicity, N/A non-dilution, missing-evidence-is-open, determinism)
 - [ ] 1.6 Report EN (PDF) + CLI teaser output
 - [ ] 1.2b Remaining 4 detectors
 - [ ] 1.7 Fixture repo red→green e2e in CI
