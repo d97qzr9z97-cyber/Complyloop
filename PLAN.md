@@ -94,9 +94,11 @@ remaining four detectors (all 8 of §5 1.2 now built); 1.3a SDAIA sources archiv
    all 8 detectors; a real-engine run scores **0/100 RED, 12 gaps, capped by
    SDAIA-ACC-01 + ACC-02**. The red→green script must therefore also supply intake
    answers and documents, not just fix code.
-4. **Distribution** — `packages/cli` still has no `bin` packaging; it runs via
-   `pnpm --filter @complyloop/cli complyloop <cmd>`. Note paths are resolved relative
-   to the CLI package dir under `pnpm --filter`, so pass absolute paths.
+4. **Distribution** — DONE for local use: `packages/cli/bin/complyloop.mjs` is a
+   launcher, installed with `ln -s .../packages/cli/bin/complyloop.mjs ~/.local/bin/complyloop`,
+   so `complyloop scan .` works from any directory. It shells out to the local tsx
+   because the workspace exports TS source with no build step — for npm publication,
+   add a `tsc` build and point `bin` at `dist/main.js` instead.
 
 **Founder-only open items:** register on dgp.sdaia.gov.sa and capture the official
 self-assessment question set (**partially de-risked** — the published ethics PDF's
