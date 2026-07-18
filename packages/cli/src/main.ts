@@ -20,7 +20,8 @@ async function cmdScan(argv: string[]): Promise<void> {
     allowPositionals: true,
     options: {
       out: { type: "string", default: "complyloop-findings.json" },
-      context: { type: "boolean", default: true }, // --no-context flips it
+      // node:util parseArgs has no `--no-x` negation, so declare it explicitly.
+      "no-context": { type: "boolean", default: false },
       label: { type: "string" },
       commit: { type: "string" },
     },
@@ -33,7 +34,7 @@ async function cmdScan(argv: string[]): Promise<void> {
     startedAt: new Date().toISOString(),
     repoLabel: values.label ?? basename(resolve(scanPath)),
     ...(values.commit !== undefined && { commit: values.commit }),
-    includeContext: values.context,
+    includeContext: !values["no-context"],
     outFile: values.out,
   });
 
