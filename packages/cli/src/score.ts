@@ -1,0 +1,119 @@
+import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import {
+  FindingsFile,
+  FrameworkPack,
+  type AssessmentResult,
+  type RiskTier,
+  type Zone,
+} from "@complyloop/shared";
+import { score } from "@complyloop/scoring";
+import { AnswersFile, IntakeDefinition, resolveAnswers } from "@complyloop/intake";
+import { detectorFindings, profileFromFindings } from "./evidence.js";
+
+/** complyloop score — the teaser (§5 1.6): headline score + zone + top 3 gaps
+ * in the terminal; the full report is the founder-run pipeline's paywall.
+ * Document evidence is {} until packages/docanalysis exists, so document
+ * controls (incl. gates) resolve open — the teaser is deliberately a floor. */
+
+export const DEFAULT_PACK_PATH = fileURLToPath(
+  new URL("../../frameworks/sdaia/controls/sdaia-ethics.stub.json", import.meta.url),
+);
+export const DEFAULT_INTAKE_DEF_PATH = fileURLToPath(
+  new URL("../../intake/definitions/sdaia-intake.json", import.meta.url),
+);
+
+export interface ScoreCommandOptions {
+  findingsPath: string;
+  packPath?: string;
+  intakePath?: string;
+  intakeDefPath?: string;
+  riskTier?: RiskTier;
+  client?: string;
+  /** ISO datetime, caller-supplied for determinism (§8.6) */
+  assessedAt: string;
+}
+
+export interface ScoreCommandResult {
+  assessment: AssessmentResult;
+  teaser: string;
+}
+
+async function loadIntake(
+  defPath: string,
+  answersPath: string,
+): Promise<{ states: Record<string, "open" | "partial" | "satisfied">; warnings: string[] }> {
+  const def = IntakeDefinition.parse(JSON.parse(await readFile(defPath, "utf-8")));
+  const answers = AnswersFile.parse(JSON.parse(await readFile(answersPath, "utf-8")));
+  const { states, problems } = resolveAnswers(def, answers);
+  const warnings = problems.map((p) => `intake: ${p}`);
+  const out: Record<string, "open" | "partial" | "satisfied"> = {};
+  for (const [k, v] of Object.entries(states)) if (v !== "not_applicable") out[k] = v;
+  return { states: out, warnings };
+}
+
+export async function runScore(opts: ScoreCommandOptions): Promise<ScoreCommandResult> {
+  const findingsRaw = await readFile(opts.findingsPath, "utf-8");
+  const findingsHash = `sha256:${createHash("sha256").update(findingsRaw).digest("hex")}`;
+  const findings = FindingsFile.parse(JSON.parse(findingsRaw));
+  const pack = FrameworkPack.parse(
+    JSON.parse(await readFile(opts.packPath ?? DEFAULT_PACK_PATH, "utf-8")),
+  );
+
+  const warnings: string[] = [];
+  let intake: Record<string, "open" | "partial" | "satisfied"> = {};
+  if (opts.intakePath) {
+    const loaded = await loadIntake(opts.intakeDefPath ?? DEFAULT_INTAKE_DEF_PATH, opts.intakePath);
+    intake = loaded.states;
+    warnings.push(...loaded.warnings);
+  }
+
+  const assessment = score({
+    client: opts.client ?? findings.scan.repo_label,
+    assessed_at: opts.assessedAt,
+    pack,
+    profile: profileFromFindings(findings, opts.riskTier),
+    evidence: {
+      detector_findings: detectorFindings(findings, pack),
+      intake,
+      documents: {},
+    },
+    inputs: {
+      findings_file: findingsHash,
+      ...(opts.intakePath !== undefined && { intake_id: opts.intakePath }),
+    },
+  });
+
+  return { assessment, teaser: renderTeaser(assessment, pack.status, warnings) };
+}
+
+const ZONE_LABEL: Record<Zone, string> = {
+  red: "not tender-ready",
+  yellow: "conditional",
+  green: "evidence-ready",
+};
+
+export function renderTeaser(a: AssessmentResult, packStatus: string, warnings: string[]): string {
+  const lines: string[] = [
+    `${a.pack} readiness${packStatus === "draft" ? " — methodology DRAFT (report watermark applies)" : ""}`,
+    `Score ${a.score}/100 — ${a.zone.toUpperCase()} · ${ZONE_LABEL[a.zone]}`,
+  ];
+  if (a.capped_by_gates.length > 0)
+    lines.push(`Capped by open gates: ${a.capped_by_gates.join(", ")}`);
+  const top = a.gap_plan.slice(0, 3);
+  if (top.length > 0) {
+    lines.push(`Top ${top.length} of ${a.gap_plan.length} gaps:`);
+    top.forEach(
+      (g, i) =>
+        lines.push(
+          `  ${i + 1}. +${g.points} pts — ${g.control} · ${g.remediation_type} · ~${g.effort_days}d`,
+        ),
+    );
+  } else {
+    lines.push("No open gaps in this pack.");
+  }
+  lines.push("Full report: founder-run pipeline (milestone 1.6).");
+  for (const w of warnings) lines.push(`warning: ${w}`);
+  return lines.join("\n");
+}

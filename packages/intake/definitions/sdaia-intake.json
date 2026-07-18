@@ -1,0 +1,72 @@
+{
+  "intake": "sdaia-intake",
+  "version": "2025.1",
+  "framework": "sdaia-ethics",
+  "title_en": "SDAIA AI governance intake (v1 — organizational controls; to be reconciled with the official self-assessment questionnaire once captured, see PLAN.md §2.1)",
+  "sections": [
+    {
+      "id": "S-INV",
+      "title_en": "AI system inventory & risk classification",
+      "questions": [
+        {
+          "id": "Q-ACC-03",
+          "type": "select",
+          "text_en": "Does your organization maintain a current record of all AI systems in use, each classified against SDAIA's four risk tiers (little/no, limited, high, unacceptable)?",
+          "control_refs": ["SDAIA-ACC-03"],
+          "options": [
+            { "value": "maintained", "label_en": "Yes — maintained and current, with risk tiers assigned", "state": "satisfied" },
+            { "value": "partial", "label_en": "A list exists but is incomplete or lacks risk classification", "state": "partial" },
+            { "value": "none", "label_en": "No inventory or classification exists", "state": "open" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S-GOV",
+      "title_en": "Governance & accountability",
+      "questions": [
+        {
+          "id": "Q-GOV-01",
+          "type": "boolean",
+          "text_en": "Is a named individual formally accountable for each AI system's outcomes (recorded mandate, not informal ownership)?",
+          "help_en": "Evidence for the governance-policy control; the document itself is scored separately.",
+          "control_refs": ["SDAIA-ACC-01"],
+          "true_state": "partial",
+          "false_state": "open"
+        },
+        {
+          "id": "Q-GOV-02",
+          "type": "boolean",
+          "text_en": "For each high-risk AI system, was a documented impact assessment completed and approved before deployment?",
+          "control_refs": ["SDAIA-ACC-02"],
+          "true_state": "partial",
+          "false_state": "open"
+        }
+      ]
+    },
+    {
+      "id": "S-FAI",
+      "title_en": "Fairness & bias testing",
+      "questions": [
+        {
+          "id": "Q-FAI-01",
+          "type": "select",
+          "text_en": "Are AI systems tested for bias against representative data before deployment and on a recurring schedule, with records kept?",
+          "control_refs": ["SDAIA-FAI-01"],
+          "options": [
+            { "value": "recurring", "label_en": "Yes — pre-deployment and recurring, records kept", "state": "satisfied" },
+            { "value": "predeploy_only", "label_en": "Pre-deployment only, or without records", "state": "partial" },
+            { "value": "none", "label_en": "No bias testing", "state": "open" }
+          ]
+        },
+        {
+          "id": "Q-FAI-02",
+          "type": "text",
+          "text_en": "Describe how sensitive personal attributes (and their proxies) are excluded from model inputs, or justified where included.",
+          "help_en": "Free-text evidence; resolves to 'partial' pending reviewer confirmation.",
+          "control_refs": ["SDAIA-PRI-01"]
+        }
+      ]
+    }
+  ]
+}
