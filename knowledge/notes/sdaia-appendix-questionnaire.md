@@ -5,13 +5,25 @@ eliminate) the founder blocker in PLAN §2.1 / §0.
 
 `knowledge/sources/sdaia/ai-ethics-principles-v2.pdf` carries a self-assessment
 checklist in its **appendices** — not just narrative principles. Extractable with
-`pdftotext`, it contains **61 distinct coded questions**:
+`pdftotext`, it contains **75 distinct coded questions** (an earlier note said 61 — that count came
+from `pdftotext` and silently omitted the entire PID phase; see the warning below):
 
 | Prefix | Count | Lifecycle stage |
 |---|---|---|
-| `PD.n` | 28 | Plan and Design |
-| `DM.n` | 20 | Deploy and Monitor |
-| `BV.n` | 13 | Build and Validate |
+| `PD.n` | 28 | Phase 1 — Plan & Design |
+| `PID.n` | 14 | Phase 2 — Prepare Input Data |
+| `BV.n` | 13 | Phase 3 — Build & Validate |
+| `DM.n` | 20 | Phase 4 — Deploy & Monitor |
+
+Each row also carries a **`Binding for Third-party` (Yes/No)** column — 44 of the 75
+bind third parties. That subset is what a government entity demands of a vendor
+bidding on an AI project, and it is carried onto every control as
+`third_party_binding`.
+
+⚠ **Extract by reading the rendered pages, not `pdftotext`.** Column offsets shift
+between pages: three separate text-extraction attempts dropped the whole PID phase
+and mis-assigned principles and binding values. The transcription now lives in
+`packages/frameworks/sdaia/build-checklist-pack.py`.
 
 Each question is tagged with the principle it serves (e.g. "Accountability &
 Responsibility") and appears in the appendix tables with a Yes/No answer column.
@@ -38,9 +50,6 @@ Example (already used as the citation for control `SDAIA-ACC-04`):
 
 ## Extraction command
 
-```bash
-pdftotext knowledge/sources/sdaia/ai-ethics-principles-v2.pdf - \
-  | grep -oE "^(PD|BV|DM)\.[0-9]+$" | sort -u
-```
-The question text follows its code on the next non-empty lines; the principle name
-precedes it. Tables repeat across stage sections, so dedupe by code.
+Read pages 41-48 of the archived PDF directly (they render as clean tables) and update
+the `Q` list in `packages/frameworks/sdaia/build-checklist-pack.py`, then re-run it —
+it regenerates both the pack and the intake definition from that single source.

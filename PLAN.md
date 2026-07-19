@@ -17,10 +17,6 @@ product from this file alone. Read the whole file before starting any phase.
 Run `pnpm install && pnpm test && pnpm typecheck` first — **132 tests across 6 packages**
 must pass before and after your changes. Node ≥20, pnpm 9 (via corepack).
 
-⚠ **Uncommitted work on disk (as of 2026-07-19):** `packages/cli/`, `packages/intake/`,
-and the 1.2b changes are untracked/unstaged — the last commit is `d009bba` (milestone 1.5).
-Commit before branching off, or you will build on sand.
-
 **Done (see §9 checklist for detail):** 1.0 monorepo + §4 schemas (`packages/shared`,
 with JSON Schema export via `pnpm schemas:export`); 1.1 scanner decision = wrap
 `@systima/comply` (`knowledge/notes/scanner-decision.md`); 1.2 first four detectors
@@ -86,17 +82,14 @@ remaining four detectors (all 8 of §5 1.2 now built); 1.3a SDAIA sources archiv
 1. **1.6 report** — HTML→PDF from an `AssessmentResult`; layout spec in §5 1.6 and
    the scorecard mockup concept in §1.4/§1.5. (Terminal teaser already done in CLI.)
    Highest value now: it is the paid deliverable, and every upstream piece feeds it.
-2. **1.3b full SDAIA pack** — mine `knowledge/sources/sdaia/*.pdf` (already archived)
-   into ~60–120 controls; keep the stub pack's id scheme; consider a
-   `lifecycle_stage` field (the source is organized as 7 principles × 4 stages).
-   **Start from `knowledge/notes/sdaia-appendix-questionnaire.md`** — the ethics PDF's
-   appendices contain SDAIA's own 61-question self-assessment checklist (PD/BV/DM
-   codes), already mapped to principle + lifecycle stage. Reconcile
-   `packages/intake/definitions/sdaia-intake.json` against those codes.
-3. **1.7 e2e** — red→green on the fixture, wired into CI. Note the fixture now seeds
-   all 8 detectors; a real-engine run scores **0/100 RED, 12 gaps, capped by
-   SDAIA-ACC-01 + ACC-02**. The red→green script must therefore also supply intake
-   answers and documents, not just fix code.
+2. **1.7 e2e** — red→green on the fixture, wired into CI. The fixture seeds all 8
+   detectors; a real-engine run scores **0/100 RED, 75 gaps, capped by SDAIA-PD-03 +
+   SDAIA-PD-14**. Reaching green needs intake answers and documents too, not just
+   code fixes — 53 of 75 controls are intake-sourced.
+3. **PDPL-KSA overlay pack** — Saudi engagements always bundle PDPL; the archived
+   `pdpl-english-2023.pdf` is the source. Existing hook: PDPL Article 29 (cross-border
+   transfer) was cited by the old stub control for data residency and is currently
+   only reachable through SDAIA PD.17 — give it its own control.
 4. **Distribution** — DONE for local use: `packages/cli/bin/complyloop.mjs` is a
    launcher, installed with `ln -s .../packages/cli/bin/complyloop.mjs ~/.local/bin/complyloop`,
    so `complyloop scan .` works from any directory. It shells out to the local tsx
@@ -104,10 +97,10 @@ remaining four detectors (all 8 of §5 1.2 now built); 1.3a SDAIA sources archiv
    add a `tsc` build and point `bin` at `dist/main.js` instead.
 
 **Founder-only open items:** register on dgp.sdaia.gov.sa and capture the official
-self-assessment question set (**partially de-risked** — the published ethics PDF's
-appendices already contain a 61-question checklist, see
-`knowledge/notes/sdaia-appendix-questionnaire.md`; the live tool may differ, so the
-capture is still the authoritative step); obtain PDPL Implementing Regulations
+self-assessment question set (**largely de-risked** — Annexure C of the published
+ethics PDF contains all 75 questions and is now the shipped pack, see
+`knowledge/notes/sdaia-appendix-questionnaire.md`; the live online tool may be
+revised or scored differently, so capturing it remains the authoritative check); obtain PDPL Implementing Regulations
 (download refused); human compliance review of the pack before any real client
 (§2.4.5) — note two controls now cite PDPL, so the reviewer should be comfortable
 with both the ethics framework and PDPL.
