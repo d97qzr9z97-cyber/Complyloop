@@ -6,13 +6,19 @@ import {
   MAX_CONTEXT_CHARS,
   type Finding,
 } from "@complyloop/shared";
-import { runDetectors, type ScanContext, type ScannedFile } from "@complyloop/detectors";
+import {
+  discoverHttpAiUsage,
+  runDetectors,
+  type ScanContext,
+  type ScannedFile,
+} from "@complyloop/detectors";
 import { ENGINE_VERSION, systimaEngine, type Engine } from "./engine.js";
 import {
   collectDetections,
   detectionsToAiFiles,
   detectionsToCallSites,
   detectionsToSystems,
+  httpUsageToSystem,
   systemForPath,
 } from "./translate.js";
 
@@ -64,12 +70,21 @@ export async function runScan(opts: ScanCommandOptions): Promise<ScanCommandResu
   const files = await readSources(opts.scanPath, walked);
 
   const detections = collectDetections(result);
+
+  // Engine detections (SDK imports) + engine-independent HTTP discovery, so a
+  // gateway-based codebase is never invisible (PLAN §0 blind spot).
+  const http = discoverHttpAiUsage(files);
+  const engineAiFiles = detectionsToAiFiles(opts.scanPath, detections);
   const ctx: ScanContext = {
     files,
-    callSites: detectionsToCallSites(opts.scanPath, detections, files),
-    aiFiles: detectionsToAiFiles(opts.scanPath, detections),
+    callSites: [...detectionsToCallSites(opts.scanPath, detections, files), ...http.callSites],
+    aiFiles: [...new Set([...engineAiFiles, ...http.aiFiles])].sort(),
   };
+
   const systems = detectionsToSystems(opts.scanPath, result);
+  const httpOnlyFiles = http.aiFiles.filter((f) => !engineAiFiles.includes(f));
+  const httpSystem = httpUsageToSystem(httpOnlyFiles, systems.length + 1);
+  if (httpSystem) systems.push(httpSystem);
   const raw = runDetectors(ctx);
 
   const findings: Finding[] = raw.map((r, i) => ({

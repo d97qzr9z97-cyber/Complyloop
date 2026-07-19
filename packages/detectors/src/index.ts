@@ -25,6 +25,7 @@ export function runDetectors(ctx: ScanContext, detectors = DETECTORS): RawFindin
 }
 
 export * from "./types.js";
+export * from "./discover.js";
 export {
   unloggedModelCall,
   piiInPrompt,

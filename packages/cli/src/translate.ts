@@ -95,7 +95,9 @@ function entryPoints(scanPath: string, detections: AiUsageDetection[]): string[]
 export function detectionsToSystems(scanPath: string, result: ScanResult): DetectedSystem[] {
   const systems: DetectedSystem[] = [];
   let n = 0;
-  for (const s of result.systems) {
+  // Skip groups the engine reports with no detections — they would otherwise
+  // appear in the inventory as a system with no frameworks and no entry points.
+  for (const s of result.systems.filter((s) => s.detections.length > 0)) {
     systems.push({
       id: `sys-${++n}`,
       label: s.systemName,
@@ -104,7 +106,7 @@ export function detectionsToSystems(scanPath: string, result: ScanResult): Detec
       entry_points: entryPoints(scanPath, s.detections),
     });
   }
-  for (const u of result.undeclaredSystems) {
+  for (const u of result.undeclaredSystems.filter((u) => u.detections.length > 0)) {
     const frameworks = [...new Set(u.detections.map((d) => d.frameworkId))].sort();
     systems.push({
       id: `sys-${++n}`,
@@ -115,6 +117,22 @@ export function detectionsToSystems(scanPath: string, result: ScanResult): Detec
     });
   }
   return systems;
+}
+
+/** A system for AI reached over HTTP with no SDK import — otherwise a gateway-
+ * based product would show an empty inventory even when findings exist.
+ * `kind: "other"` is honest: the endpoint alone does not tell us whether it is
+ * an LLM, a video model, or an embedding service. The founder sets the real
+ * kind and risk tier during intake (§8.2, human-in-the-loop). */
+export function httpUsageToSystem(aiFiles: string[], idIndex: number): DetectedSystem | undefined {
+  if (aiFiles.length === 0) return undefined;
+  return {
+    id: `sys-${idIndex}`,
+    label: "auto-detected: AI endpoints called over HTTP (no SDK import)",
+    kind: "other",
+    frameworks_detected: ["http-ai-endpoint"],
+    entry_points: [...aiFiles].sort(),
+  };
 }
 
 /** Attach a finding to the system whose entry points contain its first

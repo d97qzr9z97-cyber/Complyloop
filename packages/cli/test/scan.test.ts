@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 import { FindingsFile, MAX_CONTEXT_CHARS } from "@complyloop/shared";
 import { runScan, type ScanCommandOptions } from "../src/index.js";
-import { FIXTURE_DIR, fakeDetection, fakeEngine } from "./helpers.js";
+import { FIXTURE_DIR, fakeDetection, fakeEngine, fakeScanResult } from "./helpers.js";
 
 const STARTED_AT = "2026-07-19T12:00:00.000Z";
 
@@ -46,17 +46,22 @@ describe("runScan on the seeded fixture (fake engine → real detectors)", () =>
       repo_label: "acme-fintech",
       context_included: true,
     });
-    expect(file.systems).toHaveLength(1);
+    // sys-1 = the SDK-imported system; sys-2 = the Bedrock endpoint in config.ts
+    expect(file.systems).toHaveLength(2);
     expect(file.systems[0]).toMatchObject({ id: "sys-1", kind: "llm_api" });
+    expect(file.systems[1]).toMatchObject({ id: "sys-2", frameworks_detected: ["http-ai-endpoint"] });
 
-    // §4.1: `system` is optional. Findings inside a detected system's files are
-    // attributed to it; findings elsewhere (e.g. residency signals in config,
-    // repo-level findings) legitimately carry none.
+    // §4.1: findings are attributed to the system whose entry points contain
+    // them. The residency signal lands on sys-2 because the Bedrock endpoint in
+    // config.ts IS that system — exactly the attribution a report needs.
+    // `system` stays optional: repo-level findings (missing-disclosure on
+    // src/ui.ts) belong to no single system.
     const systemOf = (detector: string) =>
       file.findings.find((f) => f.detector === detector)?.system;
     expect(systemOf("unlogged-model-call")).toBe("sys-1");
     expect(systemOf("pii-in-prompt")).toBe("sys-1");
-    expect(systemOf("data-residency-signal")).toBeUndefined();
+    expect(systemOf("data-residency-signal")).toBe("sys-2");
+    expect(systemOf("missing-disclosure")).toBeUndefined();
 
     // output validates standalone (platform boundary)
     expect(() => FindingsFile.parse(JSON.parse(JSON.stringify(file)))).not.toThrow();
@@ -83,9 +88,23 @@ describe("runScan on the seeded fixture (fake engine → real detectors)", () =>
     expect(written.findings.length).toBeGreaterThan(0);
   });
 
-  test("a repo with no AI detections yields empty systems and findings", async () => {
+  test("no engine detections still surfaces AI reached over HTTP", async () => {
+    // The fixture's config.ts points at a Bedrock endpoint. Even with the
+    // engine finding nothing (no SDK import), that must not scan as clean —
+    // a false all-clear is worse than a false positive (PLAN §0).
     const { file } = await runScan(baseOpts({ engine: fakeEngine([]) }));
-    // detectors still run (no-eval-tests fires on any repo without eval tests)
+    expect(file.systems).toHaveLength(1);
+    expect(file.systems[0]).toMatchObject({
+      kind: "other",
+      frameworks_detected: ["http-ai-endpoint"],
+      entry_points: ["src/config.ts"],
+    });
+  });
+
+  test("a repo with genuinely no AI yields no systems", async () => {
+    const { file } = await runScan(
+      baseOpts({ engine: { scan: async () => fakeScanResult([]), walk: async () => ["src/ui.ts"] } }),
+    );
     expect(file.systems).toEqual([]);
     expect(file.findings.every((f) => f.system === undefined)).toBe(true);
   });

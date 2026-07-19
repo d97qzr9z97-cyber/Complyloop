@@ -178,3 +178,13 @@ describe("detectionsToSystems", () => {
     expect(systemForPath(systems, undefined)).toBeUndefined();
   });
 });
+
+describe("empty engine groups", () => {
+  test("a system group with no detections never enters the inventory", () => {
+    const result = fakeScanResult([]);
+    // engine sometimes reports a group with zero detections; it would otherwise
+    // render as a system with no frameworks and no entry points in the report
+    result.undeclaredSystems = [{ detections: [], suggestedRiskLevel: "high", reason: "empty" }];
+    expect(detectionsToSystems("/repo", result)).toEqual([]);
+  });
+});
