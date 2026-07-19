@@ -1,0 +1,3232 @@
+{
+  "framework": "sdaia-ethics",
+  "pack_version": "2025.2",
+  "name_en": "SDAIA AI Ethics Principles (2025) — Annexure C checklist, all 75 questions across the 4 lifecycle phases",
+  "pillars": [
+    "fairness",
+    "privacy_security",
+    "humanity",
+    "social_benefit",
+    "transparency",
+    "accountability",
+    "reliability_safety"
+  ],
+  "status": "draft",
+  "controls": [
+    {
+      "id": "SDAIA-PD-01",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "accountability",
+      "lifecycle_stage": "plan_design",
+      "third_party_binding": true,
+      "title_en": "Did you design the appropriate level of human oversight for the AI system and use case?",
+      "requirement_en": "Did you design the appropriate level of human oversight for the AI system and use case?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 1: Plan & Design, question PD.1 (Principles column: Accountability & Responsibility; Binding for Third-party: Yes)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-PD-01"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question PD.1: Did you design the appropriate level of human oversight for the AI system and use case?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-PD-02",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "accountability",
+      "lifecycle_stage": "plan_design",
+      "third_party_binding": true,
+      "title_en": "Does your AI system design prevent overconfidence in or overreliance on the AI system with necessary human...",
+      "requirement_en": "Does your AI system design prevent overconfidence in or overreliance on the AI system with necessary human intervention mechanisms?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 1: Plan & Design, question PD.2 (Principles column: Accountability & Responsibility; Binding for Third-party: Yes)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "scan",
+      "satisfied_by": {
+        "detectors": [
+          "no-human-checkpoint"
+        ],
+        "intake_questions": [],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 5.0,
+      "remediation_type": "code",
+      "remediation_en": "Evidence SDAIA checklist question PD.2: Does your AI system design prevent overconfidence in or overreliance on the AI system with necessary human intervention mechanisms?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-PD-03",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "accountability",
+      "lifecycle_stage": "plan_design",
+      "third_party_binding": false,
+      "title_en": "Did you define human oversight processes with the appropriate KPIs and assign responsibility to the relevant parties?",
+      "requirement_en": "Did you define human oversight processes with the appropriate KPIs and assign responsibility to the relevant parties?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 1: Plan & Design, question PD.3 (Principles column: Accountability & Responsibility; Binding for Third-party: No)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "ai-governance-policy"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 9,
+      "gate": true,
+      "effort_days": 3.0,
+      "remediation_type": "document",
+      "remediation_en": "Evidence SDAIA checklist question PD.3: Did you define human oversight processes with the appropriate KPIs and assign responsibility to the relevant parties?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-PD-04",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "accountability",
+      "lifecycle_stage": "plan_design",
+      "third_party_binding": false,
+      "title_en": "Did you design an operation and governance strategy to abort or intervene in the system when the system doesn't work...",
+      "requirement_en": "Did you design an operation and governance strategy to abort or intervene in the system when the system doesn't work in an intended way?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 1: Plan & Design, question PD.4 (Principles column: Accountability & Responsibility; Binding for Third-party: No)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "scan",
+      "satisfied_by": {
+        "detectors": [
+          "no-kill-switch"
+        ],
+        "intake_questions": [],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 5.0,
+      "remediation_type": "code",
+      "remediation_en": "Evidence SDAIA checklist question PD.4: Did you design an operation and governance strategy to abort or intervene in the system when the system doesn't work in an intended way?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-PD-05",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "accountability",
+      "lifecycle_stage": "plan_design",
+      "third_party_binding": true,
+      "title_en": "Did you consider the liability and Data Subject protection requirements and take them into account?",
+      "requirement_en": "Did you consider the liability and Data Subject protection requirements and take them into account?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 1: Plan & Design, question PD.5 (Principles column: Accountability & Responsibility; Binding for Third-party: Yes)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-PD-05"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question PD.5: Did you consider the liability and Data Subject protection requirements and take them into account?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-PD-06",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "accountability",
+      "lifecycle_stage": "plan_design",
+      "third_party_binding": false,
+      "title_en": "Did you define thresholds of the KPIs and did you put governance procedures or autonomous actions in place to...",
+      "requirement_en": "Did you define thresholds of the KPIs and did you put governance procedures or autonomous actions in place to trigger alternative/fallback plans?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 1: Plan & Design, question PD.6 (Principles column: Accountability & Responsibility; Binding for Third-party: No)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-PD-06"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question PD.6: Did you define thresholds of the KPIs and did you put governance procedures or autonomous actions in place to trigger alternative/fallback plans?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-PD-07",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "accountability",
+      "lifecycle_stage": "plan_design",
+      "third_party_binding": false,
+      "title_en": "Did you provide training and education to help develop accountability practices?",
+      "requirement_en": "Did you provide training and education to help develop accountability practices?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 1: Plan & Design, question PD.7 (Principles column: Accountability & Responsibility; Binding for Third-party: No)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "training-record"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 3.0,
+      "remediation_type": "document",
+      "remediation_en": "Evidence SDAIA checklist question PD.7: Did you provide training and education to help develop accountability practices?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-PD-08",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "accountability",
+      "lifecycle_stage": "plan_design",
+      "third_party_binding": false,
+      "title_en": "Did you ensure that the AI Ethics Governance structure is compliant with the proposed governance mechanism in the...",
+      "requirement_en": "Did you ensure that the AI Ethics Governance structure is compliant with the proposed governance mechanism in the National AI Ethics Policy?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 1: Plan & Design, question PD.8 (Principles column: Accountability & Responsibility; Binding for Third-party: No)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "ai-governance-policy"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 3.0,
+      "remediation_type": "document",
+      "remediation_en": "Evidence SDAIA checklist question PD.8: Did you ensure that the AI Ethics Governance structure is compliant with the proposed governance mechanism in the National AI Ethics Policy?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-PD-09",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "accountability",
+      "lifecycle_stage": "plan_design",
+      "third_party_binding": false,
+      "title_en": "Did you ensure that the AI Ethics Governance structure includes internal or external audit mechanisms?",
+      "requirement_en": "Did you ensure that the AI Ethics Governance structure includes internal or external audit mechanisms?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 1: Plan & Design, question PD.9 (Principles column: Accountability & Responsibility; Binding for Third-party: No)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-PD-09"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question PD.9: Did you ensure that the AI Ethics Governance structure includes internal or external audit mechanisms?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-PD-10",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "fairness",
+      "lifecycle_stage": "plan_design",
+      "third_party_binding": true,
+      "title_en": "Did you establish a strategy or a set of procedures to avoid creating or reinforcing unfair bias in the AI system,...",
+      "requirement_en": "Did you establish a strategy or a set of procedures to avoid creating or reinforcing unfair bias in the AI system, covering both input data as well as for the algorithm design?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 1: Plan & Design, question PD.10 (Principles column: Fairness; Binding for Third-party: Yes)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-PD-10"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question PD.10: Did you establish a strategy or a set of procedures to avoid creating or reinforcing unfair bias in the AI system, covering both input data as well as for the algorithm design?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-PD-11",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "fairness",
+      "lifecycle_stage": "plan_design",
+      "third_party_binding": false,
+      "title_en": "Did you identify sensitive personal data attributes relating to persons or groups that are systematically or...",
+      "requirement_en": "Did you identify sensitive personal data attributes relating to persons or groups that are systematically or historically disadvantaged? If so, the permissible limit that makes the assessment fair or unfair must be determined.",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 1: Plan & Design, question PD.11 (Principles column: Fairness; Binding for Third-party: No)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-PD-11"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question PD.11: Did you identify sensitive personal data attributes relating to persons or groups that are systematically or historically disadvantaged? If so, the permissible limit that makes the assessment fair or unfair must be determined.",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-PD-12",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "fairness",
+      "lifecycle_stage": "plan_design",
+      "third_party_binding": false,
+      "title_en": "Did you define fairness assessment KPIs?",
+      "requirement_en": "Did you define fairness assessment KPIs?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 1: Plan & Design, question PD.12 (Principles column: Fairness; Binding for Third-party: No)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-PD-12"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question PD.12: Did you define fairness assessment KPIs?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-PD-13",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "fairness",
+      "lifecycle_stage": "plan_design",
+      "third_party_binding": false,
+      "title_en": "Did you consider a mechanism to include the participation of different stakeholders in the AI system's development...",
+      "requirement_en": "Did you consider a mechanism to include the participation of different stakeholders in the AI system's development and use?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 1: Plan & Design, question PD.13 (Principles column: Fairness; Binding for Third-party: No)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-PD-13"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question PD.13: Did you consider a mechanism to include the participation of different stakeholders in the AI system's development and use?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-PD-14",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "humanity",
+      "lifecycle_stage": "plan_design",
+      "third_party_binding": true,
+      "title_en": "Did you conduct an impact analysis on how the AI system affects fundamental human rights and cultural values? Did...",
+      "requirement_en": "Did you conduct an impact analysis on how the AI system affects fundamental human rights and cultural values? Did you list any potential negative effects on fundamental human rights and cultural values and the solutions or recovery mechanisms?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 1: Plan & Design, question PD.14 (Principles column: Humanity; Binding for Third-party: Yes)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "impact-assessment"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 9,
+      "gate": true,
+      "effort_days": 3.0,
+      "remediation_type": "document",
+      "remediation_en": "Evidence SDAIA checklist question PD.14: Did you conduct an impact analysis on how the AI system affects fundamental human rights and cultural values? Did you list any potential negative effects on fundamental human rights and cultural values and the solutions or recovery mechanisms?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-PD-15",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "humanity",
+      "lifecycle_stage": "plan_design",
+      "third_party_binding": true,
+      "title_en": "Did you put measures in place to ensure that the AI system does not lead to people being deceived or unjustifiably...",
+      "requirement_en": "Did you put measures in place to ensure that the AI system does not lead to people being deceived or unjustifiably impaired in their freedom of choice?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 1: Plan & Design, question PD.15 (Principles column: Humanity; Binding for Third-party: Yes)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-PD-15"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question PD.15: Did you put measures in place to ensure that the AI system does not lead to people being deceived or unjustifiably impaired in their freedom of choice?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-PD-16",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "privacy_security",
+      "lifecycle_stage": "plan_design",
+      "third_party_binding": true,
+      "title_en": "Did you align your AI system with relevant standards or policies (for example, ISO, IEEE, Data Privacy Law) or...",
+      "requirement_en": "Did you align your AI system with relevant standards or policies (for example, ISO, IEEE, Data Privacy Law) or widely adopted protocols for daily data management and governance?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 1: Plan & Design, question PD.16 (Principles column: Privacy & Security; Binding for Third-party: Yes)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-PD-16"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question PD.16: Did you align your AI system with relevant standards or policies (for example, ISO, IEEE, Data Privacy Law) or widely adopted protocols for daily data management and governance?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-PD-17",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "privacy_security",
+      "lifecycle_stage": "plan_design",
+      "third_party_binding": true,
+      "title_en": "Did you follow established protocols, processes, and procedures to manage and ensure proper data governance? Did you...",
+      "requirement_en": "Did you follow established protocols, processes, and procedures to manage and ensure proper data governance? Did you ensure that National Data Management and Personal Data Protection Standards are followed?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 1: Plan & Design, question PD.17 (Principles column: Privacy & Security; Binding for Third-party: Yes)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "scan",
+      "satisfied_by": {
+        "detectors": [
+          "data-residency-signal"
+        ],
+        "intake_questions": [],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 5.0,
+      "remediation_type": "code",
+      "remediation_en": "Evidence SDAIA checklist question PD.17: Did you follow established protocols, processes, and procedures to manage and ensure proper data governance? Did you ensure that National Data Management and Personal Data Protection Standards are followed?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-PD-18",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "privacy_security",
+      "lifecycle_stage": "plan_design",
+      "third_party_binding": true,
+      "title_en": "Did you ensure that data access control meets security, privacy, and compliance requirements? Did you design a log...",
+      "requirement_en": "Did you ensure that data access control meets security, privacy, and compliance requirements? Did you design a log mechanism for audit and debug purposes?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 1: Plan & Design, question PD.18 (Principles column: Privacy & Security; Binding for Third-party: Yes)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "scan",
+      "satisfied_by": {
+        "detectors": [
+          "unlogged-model-call"
+        ],
+        "intake_questions": [],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 5.0,
+      "remediation_type": "code",
+      "remediation_en": "Evidence SDAIA checklist question PD.18: Did you ensure that data access control meets security, privacy, and compliance requirements? Did you design a log mechanism for audit and debug purposes?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-PD-19",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "reliability_safety",
+      "lifecycle_stage": "plan_design",
+      "third_party_binding": false,
+      "title_en": "Did you design a risk management strategy for your AI system? Did you include risk tiers, KPIs, risk assessment, and...",
+      "requirement_en": "Did you design a risk management strategy for your AI system? Did you include risk tiers, KPIs, risk assessment, and mitigation procedures?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 1: Plan & Design, question PD.19 (Principles column: Reliability & Safety; Binding for Third-party: No)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "impact-assessment"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 3.0,
+      "remediation_type": "document",
+      "remediation_en": "Evidence SDAIA checklist question PD.19: Did you design a risk management strategy for your AI system? Did you include risk tiers, KPIs, risk assessment, and mitigation procedures?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-PD-20",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "reliability_safety",
+      "lifecycle_stage": "plan_design",
+      "third_party_binding": true,
+      "title_en": "Did you assess whether there is a likelihood that the AI system may cause damage or harm to users or third parties?...",
+      "requirement_en": "Did you assess whether there is a likelihood that the AI system may cause damage or harm to users or third parties? Did you assess the potential damage, impacted audience, and severity?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 1: Plan & Design, question PD.20 (Principles column: Reliability & Safety; Binding for Third-party: Yes)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "impact-assessment"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 3.0,
+      "remediation_type": "document",
+      "remediation_en": "Evidence SDAIA checklist question PD.20: Did you assess whether there is a likelihood that the AI system may cause damage or harm to users or third parties? Did you assess the potential damage, impacted audience, and severity?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-PD-21",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "reliability_safety",
+      "lifecycle_stage": "plan_design",
+      "third_party_binding": true,
+      "title_en": "Did you assess whether there is a likelihood that the AI system may unintentionally give wrong results or inaccurate...",
+      "requirement_en": "Did you assess whether there is a likelihood that the AI system may unintentionally give wrong results or inaccurate predictions, fail or feed societal biases?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 1: Plan & Design, question PD.21 (Principles column: Reliability & Safety; Binding for Third-party: Yes)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-PD-21"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question PD.21: Did you assess whether there is a likelihood that the AI system may unintentionally give wrong results or inaccurate predictions, fail or feed societal biases?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-PD-22",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "social_benefit",
+      "lifecycle_stage": "plan_design",
+      "third_party_binding": true,
+      "title_en": "Did you consider the potential impact or safety risk to the environment, living creatures, or society in addition to...",
+      "requirement_en": "Did you consider the potential impact or safety risk to the environment, living creatures, or society in addition to the Data Subjects?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 1: Plan & Design, question PD.22 (Principles column: Social & Environmental Benefits; Binding for Third-party: Yes)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-PD-22"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question PD.22: Did you consider the potential impact or safety risk to the environment, living creatures, or society in addition to the Data Subjects?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-PD-23",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "transparency",
+      "lifecycle_stage": "plan_design",
+      "third_party_binding": true,
+      "title_en": "Did you assess whether the system's business model is aligned with the organization's vision and mission as well as...",
+      "requirement_en": "Did you assess whether the system's business model is aligned with the organization's vision and mission as well as the code of conduct?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 1: Plan & Design, question PD.23 (Principles column: Transparency & Explainability; Binding for Third-party: Yes)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-PD-23"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question PD.23: Did you assess whether the system's business model is aligned with the organization's vision and mission as well as the code of conduct?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-PD-24",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "transparency",
+      "lifecycle_stage": "plan_design",
+      "third_party_binding": true,
+      "title_en": "Did you design an interpretable AI system where the data, algorithms, outcomes, and decisions are transparent and...",
+      "requirement_en": "Did you design an interpretable AI system where the data, algorithms, outcomes, and decisions are transparent and explainable to the related parties?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 1: Plan & Design, question PD.24 (Principles column: Transparency & Explainability; Binding for Third-party: Yes)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-PD-24"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question PD.24: Did you design an interpretable AI system where the data, algorithms, outcomes, and decisions are transparent and explainable to the related parties?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-PD-25",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "transparency",
+      "lifecycle_stage": "plan_design",
+      "third_party_binding": true,
+      "title_en": "Did you design User Experience with human psychology in mind to avoid the risk of confusion, confirmation bias, or...",
+      "requirement_en": "Did you design User Experience with human psychology in mind to avoid the risk of confusion, confirmation bias, or cognitive fatigue?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 1: Plan & Design, question PD.25 (Principles column: Transparency & Explainability; Binding for Third-party: Yes)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-PD-25"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question PD.25: Did you design User Experience with human psychology in mind to avoid the risk of confusion, confirmation bias, or cognitive fatigue?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-PD-26",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "fairness",
+      "lifecycle_stage": "plan_design",
+      "third_party_binding": true,
+      "title_en": "Was there any trade off assumption?",
+      "requirement_en": "Was there any trade off assumption?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 1: Plan & Design, question PD.26 (Principles column: Fairness; Binding for Third-party: Yes)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-PD-26"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question PD.26: Was there any trade off assumption?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-PD-27",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "privacy_security",
+      "lifecycle_stage": "plan_design",
+      "third_party_binding": true,
+      "title_en": "Have you established a measurement or assessment mechanism for privacy impact?",
+      "requirement_en": "Have you established a measurement or assessment mechanism for privacy impact?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 1: Plan & Design, question PD.27 (Principles column: Privacy & Security; Binding for Third-party: Yes)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 3.0,
+      "remediation_type": "document",
+      "remediation_en": "Evidence SDAIA checklist question PD.27: Have you established a measurement or assessment mechanism for privacy impact?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-PD-28",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "humanity",
+      "lifecycle_stage": "plan_design",
+      "third_party_binding": true,
+      "title_en": "Has the data management approach been reviewed based on human-centric values and according to data regulations...",
+      "requirement_en": "Has the data management approach been reviewed based on human-centric values and according to data regulations within the KSA?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 1: Plan & Design, question PD.28 (Principles column: Humanity; Binding for Third-party: Yes)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-PD-28"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question PD.28: Has the data management approach been reviewed based on human-centric values and according to data regulations within the KSA?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-PID-01",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "privacy_security",
+      "lifecycle_stage": "prepare_input_data",
+      "third_party_binding": true,
+      "title_en": "Is there an established mechanism that flags issues related to data privacy or protection in the process of data...",
+      "requirement_en": "Is there an established mechanism that flags issues related to data privacy or protection in the process of data collection and processing?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 2: Prepare Input Data, question PID.1 (Principles column: Privacy & Security; Binding for Third-party: Yes)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-PID-01"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question PID.1: Is there an established mechanism that flags issues related to data privacy or protection in the process of data collection and processing?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-PID-02",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "privacy_security",
+      "lifecycle_stage": "prepare_input_data",
+      "third_party_binding": false,
+      "title_en": "Has the data been reviewed in terms of scope and categorization?",
+      "requirement_en": "Has the data been reviewed in terms of scope and categorization?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 2: Prepare Input Data, question PID.2 (Principles column: Privacy & Security; Binding for Third-party: No)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-PID-02"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question PID.2: Has the data been reviewed in terms of scope and categorization?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-PID-03",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "privacy_security",
+      "lifecycle_stage": "prepare_input_data",
+      "third_party_binding": false,
+      "title_en": "Has the data been reviewed to check if personal data is evident within the dataset? Is there an established...",
+      "requirement_en": "Has the data been reviewed to check if personal data is evident within the dataset? Is there an established mechanism that allows the AI model to train without or with minimal use of personal or sensitive data?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 2: Prepare Input Data, question PID.3 (Principles column: Privacy & Security; Binding for Third-party: No)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "scan",
+      "satisfied_by": {
+        "detectors": [
+          "pii-in-prompt"
+        ],
+        "intake_questions": [],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 5.0,
+      "remediation_type": "code",
+      "remediation_en": "Evidence SDAIA checklist question PID.3: Has the data been reviewed to check if personal data is evident within the dataset? Is there an established mechanism that allows the AI model to train without or with minimal use of personal or sensitive data?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-PID-04",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "privacy_security",
+      "lifecycle_stage": "prepare_input_data",
+      "third_party_binding": true,
+      "title_en": "Is there an established mechanism that controls the usage of personal data (such as valid consent and the...",
+      "requirement_en": "Is there an established mechanism that controls the usage of personal data (such as valid consent and the possibility to revoke, when applicable)?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 2: Prepare Input Data, question PID.4 (Principles column: Privacy & Security; Binding for Third-party: Yes)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-PID-04"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question PID.4: Is there an established mechanism that controls the usage of personal data (such as valid consent and the possibility to revoke, when applicable)?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-PID-05",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "privacy_security",
+      "lifecycle_stage": "prepare_input_data",
+      "third_party_binding": true,
+      "title_en": "Are there processes to ensure that AI systems are secure and keep information safe, confidential, and private, as...",
+      "requirement_en": "Are there processes to ensure that AI systems are secure and keep information safe, confidential, and private, as well as the integrity of the processed information even under hostile or adversarial conditions?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 2: Prepare Input Data, question PID.5 (Principles column: Privacy & Security; Binding for Third-party: Yes)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-PID-05"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question PID.5: Are there processes to ensure that AI systems are secure and keep information safe, confidential, and private, as well as the integrity of the processed information even under hostile or adversarial conditions?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-PID-06",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "privacy_security",
+      "lifecycle_stage": "prepare_input_data",
+      "third_party_binding": false,
+      "title_en": "Has the quality and source of the acquired data been assessed through set processes?",
+      "requirement_en": "Has the quality and source of the acquired data been assessed through set processes?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 2: Prepare Input Data, question PID.6 (Principles column: Privacy & Security; Binding for Third-party: No)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-PID-06"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question PID.6: Has the quality and source of the acquired data been assessed through set processes?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-PID-07",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "transparency",
+      "lifecycle_stage": "prepare_input_data",
+      "third_party_binding": false,
+      "title_en": "Has there been an assessment on whether an analysis can be performed post training and testing the data?",
+      "requirement_en": "Has there been an assessment on whether an analysis can be performed post training and testing the data?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 2: Prepare Input Data, question PID.7 (Principles column: Transparency & Explainability; Binding for Third-party: No)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-PID-07"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question PID.7: Has there been an assessment on whether an analysis can be performed post training and testing the data?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-PID-08",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "fairness",
+      "lifecycle_stage": "prepare_input_data",
+      "third_party_binding": false,
+      "title_en": "Has diversity and inclusion of the dataset at hand been considered or reviewed?",
+      "requirement_en": "Has diversity and inclusion of the dataset at hand been considered or reviewed?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 2: Prepare Input Data, question PID.8 (Principles column: Fairness; Binding for Third-party: No)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-PID-08"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question PID.8: Has diversity and inclusion of the dataset at hand been considered or reviewed?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-PID-09",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "accountability",
+      "lifecycle_stage": "prepare_input_data",
+      "third_party_binding": false,
+      "title_en": "Is there an established mechanism that measures whether the integrity, quality, and accuracy of data collection and...",
+      "requirement_en": "Is there an established mechanism that measures whether the integrity, quality, and accuracy of data collection and its sources have been evaluated and data is up to date?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 2: Prepare Input Data, question PID.9 (Principles column: Accountability & Responsibility; Binding for Third-party: No)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-PID-09"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question PID.9: Is there an established mechanism that measures whether the integrity, quality, and accuracy of data collection and its sources have been evaluated and data is up to date?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-PID-10",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "fairness",
+      "lifecycle_stage": "prepare_input_data",
+      "third_party_binding": true,
+      "title_en": "Has an analysis process been developed for the proxies of the sensitive features?",
+      "requirement_en": "Has an analysis process been developed for the proxies of the sensitive features?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 2: Prepare Input Data, question PID.10 (Principles column: Fairness; Binding for Third-party: Yes)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-PID-10"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question PID.10: Has an analysis process been developed for the proxies of the sensitive features?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-PID-11",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "humanity",
+      "lifecycle_stage": "prepare_input_data",
+      "third_party_binding": true,
+      "title_en": "Has the team evaluated the classification, processing, and access to data to ensure that it has been properly acquired?",
+      "requirement_en": "Has the team evaluated the classification, processing, and access to data to ensure that it has been properly acquired?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 2: Prepare Input Data, question PID.11 (Principles column: Humanity; Binding for Third-party: Yes)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-PID-11"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question PID.11: Has the team evaluated the classification, processing, and access to data to ensure that it has been properly acquired?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-PID-12",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "humanity",
+      "lifecycle_stage": "prepare_input_data",
+      "third_party_binding": true,
+      "title_en": "Have the data and AI models been validated to include respect for human rights, values, and cultural preferences in...",
+      "requirement_en": "Have the data and AI models been validated to include respect for human rights, values, and cultural preferences in the Kingdom of Saudi Arabia?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 2: Prepare Input Data, question PID.12 (Principles column: Humanity; Binding for Third-party: Yes)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-PID-12"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question PID.12: Have the data and AI models been validated to include respect for human rights, values, and cultural preferences in the Kingdom of Saudi Arabia?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-PID-13",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "social_benefit",
+      "lifecycle_stage": "prepare_input_data",
+      "third_party_binding": true,
+      "title_en": "Did you classify the data using SDAIA recommendations? If you use other standards, please mention them.",
+      "requirement_en": "Did you classify the data using SDAIA recommendations? If you use other standards, please mention them.",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 2: Prepare Input Data, question PID.13 (Principles column: Social & Environmental Benefits; Binding for Third-party: Yes)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "ai-system-inventory"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 3.0,
+      "remediation_type": "document",
+      "remediation_en": "Evidence SDAIA checklist question PID.13: Did you classify the data using SDAIA recommendations? If you use other standards, please mention them.",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-PID-14",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "reliability_safety",
+      "lifecycle_stage": "prepare_input_data",
+      "third_party_binding": true,
+      "title_en": "Are there appropriate procedures to measure the quality, accuracy, relevance, and credibility of a data sample when...",
+      "requirement_en": "Are there appropriate procedures to measure the quality, accuracy, relevance, and credibility of a data sample when dealing with data sets for an AI model?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 2: Prepare Input Data, question PID.14 (Principles column: Reliability & Safety; Binding for Third-party: Yes)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-PID-14"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question PID.14: Are there appropriate procedures to measure the quality, accuracy, relevance, and credibility of a data sample when dealing with data sets for an AI model?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-BV-01",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "reliability_safety",
+      "lifecycle_stage": "build_validate",
+      "third_party_binding": true,
+      "title_en": "Has the behavior of the system been tested against unexpected situations and environments? Is there a defined...",
+      "requirement_en": "Has the behavior of the system been tested against unexpected situations and environments? Is there a defined fallback plan if the AI model encounters adversarial attacks or other unexpected situations? Have the fallback plans been tested and confirmed?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 3: Build & Validate, question BV.1 (Principles column: Reliability & Safety; Binding for Third-party: Yes)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "scan",
+      "satisfied_by": {
+        "detectors": [
+          "no-eval-tests"
+        ],
+        "intake_questions": [],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 5.0,
+      "remediation_type": "code",
+      "remediation_en": "Evidence SDAIA checklist question BV.1: Has the behavior of the system been tested against unexpected situations and environments? Is there a defined fallback plan if the AI model encounters adversarial attacks or other unexpected situations? Have the fallback plans been tested and confirmed?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-BV-02",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "reliability_safety",
+      "lifecycle_stage": "build_validate",
+      "third_party_binding": true,
+      "title_en": "Are there defined processes that outline procedures to describe actions to be taken when an AI system fails in...",
+      "requirement_en": "Are there defined processes that outline procedures to describe actions to be taken when an AI system fails in different contexts? Have the processes been tested?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 3: Build & Validate, question BV.2 (Principles column: Reliability & Safety; Binding for Third-party: Yes)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-BV-02"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question BV.2: Are there defined processes that outline procedures to describe actions to be taken when an AI system fails in different contexts? Have the processes been tested?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-BV-03",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "reliability_safety",
+      "lifecycle_stage": "build_validate",
+      "third_party_binding": true,
+      "title_en": "Are there defined processes that outline procedures to describe when an AI system fails in different contexts? Have...",
+      "requirement_en": "Are there defined processes that outline procedures to describe when an AI system fails in different contexts? Have the processes been tested?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 3: Build & Validate, question BV.3 (Principles column: Reliability & Safety; Binding for Third-party: Yes)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-BV-03"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question BV.3: Are there defined processes that outline procedures to describe when an AI system fails in different contexts? Have the processes been tested?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-BV-04",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "reliability_safety",
+      "lifecycle_stage": "build_validate",
+      "third_party_binding": true,
+      "title_en": "Is there an established mechanism of communication to assure the end-users of the system's reliability?",
+      "requirement_en": "Is there an established mechanism of communication to assure the end-users of the system's reliability?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 3: Build & Validate, question BV.4 (Principles column: Reliability & Safety; Binding for Third-party: Yes)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-BV-04"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question BV.4: Is there an established mechanism of communication to assure the end-users of the system's reliability?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-BV-05",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "transparency",
+      "lifecycle_stage": "build_validate",
+      "third_party_binding": false,
+      "title_en": "Are there clear and understandable definitions explaining why the outcomes of the AI system took a certain decision?",
+      "requirement_en": "Are there clear and understandable definitions explaining why the outcomes of the AI system took a certain decision?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 3: Build & Validate, question BV.5 (Principles column: Transparency & Explainability; Binding for Third-party: No)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-BV-05"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question BV.5: Are there clear and understandable definitions explaining why the outcomes of the AI system took a certain decision?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-BV-06",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "transparency",
+      "lifecycle_stage": "build_validate",
+      "third_party_binding": false,
+      "title_en": "Has the model been built in a simple and interpretable manner?",
+      "requirement_en": "Has the model been built in a simple and interpretable manner?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 3: Build & Validate, question BV.6 (Principles column: Transparency & Explainability; Binding for Third-party: No)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-BV-06"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question BV.6: Has the model been built in a simple and interpretable manner?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-BV-07",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "transparency",
+      "lifecycle_stage": "build_validate",
+      "third_party_binding": false,
+      "title_en": "Has an examination of the AI model's interpretability been successfully completed after the model's training?",
+      "requirement_en": "Has an examination of the AI model's interpretability been successfully completed after the model's training?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 3: Build & Validate, question BV.7 (Principles column: Transparency & Explainability; Binding for Third-party: No)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-BV-07"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question BV.7: Has an examination of the AI model's interpretability been successfully completed after the model's training?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-BV-08",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "fairness",
+      "lifecycle_stage": "build_validate",
+      "third_party_binding": false,
+      "title_en": "Has there been a research exercise done relating to the use of available technical tools to be able to improve the...",
+      "requirement_en": "Has there been a research exercise done relating to the use of available technical tools to be able to improve the understanding of the data, model, and its performance?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 3: Build & Validate, question BV.8 (Principles column: Fairness; Binding for Third-party: No)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-BV-08"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question BV.8: Has there been a research exercise done relating to the use of available technical tools to be able to improve the understanding of the data, model, and its performance?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-BV-09",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "fairness",
+      "lifecycle_stage": "build_validate",
+      "third_party_binding": false,
+      "title_en": "Are there established processes and quantitative analysis to test and monitor for potential biases and the overall...",
+      "requirement_en": "Are there established processes and quantitative analysis to test and monitor for potential biases and the overall fairness of the system during the development of the system? Are there mechanisms in place to protect any individuals or groups who might be disproportionately affected by negative implications?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 3: Build & Validate, question BV.9 (Principles column: Fairness; Binding for Third-party: No)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "testing-record"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 3.0,
+      "remediation_type": "document",
+      "remediation_en": "Evidence SDAIA checklist question BV.9: Are there established processes and quantitative analysis to test and monitor for potential biases and the overall fairness of the system during the development of the system? Are there mechanisms in place to protect any individuals or groups who might be disproportionately affected by negative implications?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-BV-10",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "social_benefit",
+      "lifecycle_stage": "build_validate",
+      "third_party_binding": false,
+      "title_en": "Are there any established mechanisms that assess whether the AI system encourages humans to develop attachment and...",
+      "requirement_en": "Are there any established mechanisms that assess whether the AI system encourages humans to develop attachment and empathy towards the system? Are there mechanisms that ensure that the AI systems' social interaction is simulated and that it has no capacity for 'feelings'?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 3: Build & Validate, question BV.10 (Principles column: Social & Environmental Benefits; Binding for Third-party: No)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-BV-10"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question BV.10: Are there any established mechanisms that assess whether the AI system encourages humans to develop attachment and empathy towards the system? Are there mechanisms that ensure that the AI systems' social interaction is simulated and that it has no capacity for 'feelings'?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-BV-11",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "accountability",
+      "lifecycle_stage": "build_validate",
+      "third_party_binding": true,
+      "title_en": "Have the stakeholders approved the successful tests and validated rounds of user acceptance testing prior to the...",
+      "requirement_en": "Have the stakeholders approved the successful tests and validated rounds of user acceptance testing prior to the production of AI models?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 3: Build & Validate, question BV.11 (Principles column: Accountability & Responsibility; Binding for Third-party: Yes)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "scan",
+      "satisfied_by": {
+        "detectors": [
+          "unpinned-model"
+        ],
+        "intake_questions": [],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 5.0,
+      "remediation_type": "code",
+      "remediation_en": "Evidence SDAIA checklist question BV.11: Have the stakeholders approved the successful tests and validated rounds of user acceptance testing prior to the production of AI models?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-BV-12",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "fairness",
+      "lifecycle_stage": "build_validate",
+      "third_party_binding": true,
+      "title_en": "Did you use any sensitive data/attributes in the model? If so, justify the use of sensitive personal data attributes...",
+      "requirement_en": "Did you use any sensitive data/attributes in the model? If so, justify the use of sensitive personal data attributes or their proxies?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 3: Build & Validate, question BV.12 (Principles column: Fairness; Binding for Third-party: Yes)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "scan",
+      "satisfied_by": {
+        "detectors": [
+          "pii-in-prompt"
+        ],
+        "intake_questions": [],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 5.0,
+      "remediation_type": "code",
+      "remediation_en": "Evidence SDAIA checklist question BV.12: Did you use any sensitive data/attributes in the model? If so, justify the use of sensitive personal data attributes or their proxies?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-BV-13",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "humanity",
+      "lifecycle_stage": "build_validate",
+      "third_party_binding": true,
+      "title_en": "Are there AI approaches and algorithms that allow and facilitate decision-making alignment with human rights and...",
+      "requirement_en": "Are there AI approaches and algorithms that allow and facilitate decision-making alignment with human rights and KSA's cultural values?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 3: Build & Validate, question BV.13 (Principles column: Humanity; Binding for Third-party: Yes)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-BV-13"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question BV.13: Are there AI approaches and algorithms that allow and facilitate decision-making alignment with human rights and KSA's cultural values?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-DM-01",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "accountability",
+      "lifecycle_stage": "deploy_monitor",
+      "third_party_binding": true,
+      "title_en": "In case of a chatbot or other communication systems, are the end-users aware that they are interacting with a...",
+      "requirement_en": "In case of a chatbot or other communication systems, are the end-users aware that they are interacting with a non-human correspondent?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 4: Deploy & Monitor, question DM.1 (Principles column: Accountability & Responsibility; Binding for Third-party: Yes)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "scan",
+      "satisfied_by": {
+        "detectors": [
+          "missing-disclosure"
+        ],
+        "intake_questions": [],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 5.0,
+      "remediation_type": "code",
+      "remediation_en": "Evidence SDAIA checklist question DM.1: In case of a chatbot or other communication systems, are the end-users aware that they are interacting with a non-human correspondent?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-DM-02",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "privacy_security",
+      "lifecycle_stage": "deploy_monitor",
+      "third_party_binding": true,
+      "title_en": "Has the team assessed the AI system's vulnerabilities to potential attacks, revelation of sensitive data, or...",
+      "requirement_en": "Has the team assessed the AI system's vulnerabilities to potential attacks, revelation of sensitive data, or breaking the confidentiality?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 4: Deploy & Monitor, question DM.2 (Principles column: Privacy & Security; Binding for Third-party: Yes)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-DM-02"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question DM.2: Has the team assessed the AI system's vulnerabilities to potential attacks, revelation of sensitive data, or breaking the confidentiality?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-DM-03",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "accountability",
+      "lifecycle_stage": "deploy_monitor",
+      "third_party_binding": false,
+      "title_en": "Are there mechanisms to measure if the system is producing an unacceptable amount of inaccurate predictions?",
+      "requirement_en": "Are there mechanisms to measure if the system is producing an unacceptable amount of inaccurate predictions?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 4: Deploy & Monitor, question DM.3 (Principles column: Accountability & Responsibility; Binding for Third-party: No)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-DM-03"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question DM.3: Are there mechanisms to measure if the system is producing an unacceptable amount of inaccurate predictions?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-DM-04",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "reliability_safety",
+      "lifecycle_stage": "deploy_monitor",
+      "third_party_binding": false,
+      "title_en": "Is there a set strategy in place to monitor and measure if the AI system is meeting the goals, purposes, and...",
+      "requirement_en": "Is there a set strategy in place to monitor and measure if the AI system is meeting the goals, purposes, and intended applications?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 4: Deploy & Monitor, question DM.4 (Principles column: Reliability & Safety; Binding for Third-party: No)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-DM-04"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question DM.4: Is there a set strategy in place to monitor and measure if the AI system is meeting the goals, purposes, and intended applications?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-DM-05",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "privacy_security",
+      "lifecycle_stage": "deploy_monitor",
+      "third_party_binding": false,
+      "title_en": "Are the persons who are accessing the data qualified with the necessary competences to understand the details of...",
+      "requirement_en": "Are the persons who are accessing the data qualified with the necessary competences to understand the details of data protection requirements?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 4: Deploy & Monitor, question DM.5 (Principles column: Privacy & Security; Binding for Third-party: No)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-DM-05"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question DM.5: Are the persons who are accessing the data qualified with the necessary competences to understand the details of data protection requirements?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-DM-06",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "transparency",
+      "lifecycle_stage": "deploy_monitor",
+      "third_party_binding": false,
+      "title_en": "Are there mechanisms in place to assess the level of influence the AI system may have on end-users' decision-making?",
+      "requirement_en": "Are there mechanisms in place to assess the level of influence the AI system may have on end-users' decision-making?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 4: Deploy & Monitor, question DM.6 (Principles column: Transparency & Explainability; Binding for Third-party: No)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-DM-06"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question DM.6: Are there mechanisms in place to assess the level of influence the AI system may have on end-users' decision-making?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-DM-07",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "transparency",
+      "lifecycle_stage": "deploy_monitor",
+      "third_party_binding": false,
+      "title_en": "Is there a process set in place, which is clear and explainable, to inform end-users of the reasons, criteria, and...",
+      "requirement_en": "Is there a process set in place, which is clear and explainable, to inform end-users of the reasons, criteria, and benefits behind the outcomes and results of the AI system? Are there clear steps of communication on how and to whom issues can be raised?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 4: Deploy & Monitor, question DM.7 (Principles column: Transparency & Explainability; Binding for Third-party: No)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-DM-07"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question DM.7: Is there a process set in place, which is clear and explainable, to inform end-users of the reasons, criteria, and benefits behind the outcomes and results of the AI system? Are there clear steps of communication on how and to whom issues can be raised?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-DM-08",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "transparency",
+      "lifecycle_stage": "deploy_monitor",
+      "third_party_binding": true,
+      "title_en": "Is there a process set in place to collect and consider the end-users' feedback and adopt it into the system?",
+      "requirement_en": "Is there a process set in place to collect and consider the end-users' feedback and adopt it into the system?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 4: Deploy & Monitor, question DM.8 (Principles column: Transparency & Explainability; Binding for Third-party: Yes)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-DM-08"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question DM.8: Is there a process set in place to collect and consider the end-users' feedback and adopt it into the system?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-DM-09",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "fairness",
+      "lifecycle_stage": "deploy_monitor",
+      "third_party_binding": true,
+      "title_en": "Are there established processes and quantitative analysis to monitor biases and the overall fairness of the system...",
+      "requirement_en": "Are there established processes and quantitative analysis to monitor biases and the overall fairness of the system during the deployment of the system?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 4: Deploy & Monitor, question DM.9 (Principles column: Fairness; Binding for Third-party: Yes)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "testing-record"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 3.0,
+      "remediation_type": "document",
+      "remediation_en": "Evidence SDAIA checklist question DM.9: Are there established processes and quantitative analysis to monitor biases and the overall fairness of the system during the deployment of the system?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-DM-10",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "fairness",
+      "lifecycle_stage": "deploy_monitor",
+      "third_party_binding": false,
+      "title_en": "In the case of variability, did you establish a measurement or assessment mechanism of the potential impact of such...",
+      "requirement_en": "In the case of variability, did you establish a measurement or assessment mechanism of the potential impact of such variability on fundamental rights?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 4: Deploy & Monitor, question DM.10 (Principles column: Fairness; Binding for Third-party: No)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-DM-10"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question DM.10: In the case of variability, did you establish a measurement or assessment mechanism of the potential impact of such variability on fundamental rights?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-DM-11",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "fairness",
+      "lifecycle_stage": "deploy_monitor",
+      "third_party_binding": false,
+      "title_en": "Are there established mechanisms to ensure fairness in your AI systems?",
+      "requirement_en": "Are there established mechanisms to ensure fairness in your AI systems?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 4: Deploy & Monitor, question DM.11 (Principles column: Fairness; Binding for Third-party: No)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-DM-11"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question DM.11: Are there established mechanisms to ensure fairness in your AI systems?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-DM-12",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "fairness",
+      "lifecycle_stage": "deploy_monitor",
+      "third_party_binding": false,
+      "title_en": "Is the information about the AI system accessible to end-users of assistive technologies?",
+      "requirement_en": "Is the information about the AI system accessible to end-users of assistive technologies?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 4: Deploy & Monitor, question DM.12 (Principles column: Fairness; Binding for Third-party: No)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-DM-12"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question DM.12: Is the information about the AI system accessible to end-users of assistive technologies?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-DM-13",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "social_benefit",
+      "lifecycle_stage": "deploy_monitor",
+      "third_party_binding": true,
+      "title_en": "Are there established mechanisms to measure the social and environmental impact of the AI system's deployment and use?",
+      "requirement_en": "Are there established mechanisms to measure the social and environmental impact of the AI system's deployment and use?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 4: Deploy & Monitor, question DM.13 (Principles column: Social & Environmental Benefits; Binding for Third-party: Yes)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-DM-13"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question DM.13: Are there established mechanisms to measure the social and environmental impact of the AI system's deployment and use?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-DM-14",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "accountability",
+      "lifecycle_stage": "deploy_monitor",
+      "third_party_binding": true,
+      "title_en": "Are there established mechanisms to ensure the application of fundamental human rights?",
+      "requirement_en": "Are there established mechanisms to ensure the application of fundamental human rights?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 4: Deploy & Monitor, question DM.14 (Principles column: Accountability & Responsibility; Binding for Third-party: Yes)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-DM-14"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question DM.14: Are there established mechanisms to ensure the application of fundamental human rights?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-DM-15",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "accountability",
+      "lifecycle_stage": "deploy_monitor",
+      "third_party_binding": true,
+      "title_en": "Are there established processes for third parties or workers to report potential vulnerabilities, risks, or biases...",
+      "requirement_en": "Are there established processes for third parties or workers to report potential vulnerabilities, risks, or biases in the AI system?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 4: Deploy & Monitor, question DM.15 (Principles column: Accountability & Responsibility; Binding for Third-party: Yes)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "incident-register"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 3.0,
+      "remediation_type": "document",
+      "remediation_en": "Evidence SDAIA checklist question DM.15: Are there established processes for third parties or workers to report potential vulnerabilities, risks, or biases in the AI system?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-DM-16",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "accountability",
+      "lifecycle_stage": "deploy_monitor",
+      "third_party_binding": false,
+      "title_en": "Are there established mechanisms to demonstrate your compliance with the principles set out in this document?",
+      "requirement_en": "Are there established mechanisms to demonstrate your compliance with the principles set out in this document?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 4: Deploy & Monitor, question DM.16 (Principles column: Accountability & Responsibility; Binding for Third-party: No)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "ai-system-inventory"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 3.0,
+      "remediation_type": "document",
+      "remediation_en": "Evidence SDAIA checklist question DM.16: Are there established mechanisms to demonstrate your compliance with the principles set out in this document?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-DM-17",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "accountability",
+      "lifecycle_stage": "deploy_monitor",
+      "third_party_binding": true,
+      "title_en": "Are there established mechanisms that allow for redress in case of the occurrence of any harm or adverse impact?",
+      "requirement_en": "Are there established mechanisms that allow for redress in case of the occurrence of any harm or adverse impact?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 4: Deploy & Monitor, question DM.17 (Principles column: Accountability & Responsibility; Binding for Third-party: Yes)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "incident-register"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 3.0,
+      "remediation_type": "document",
+      "remediation_en": "Evidence SDAIA checklist question DM.17: Are there established mechanisms that allow for redress in case of the occurrence of any harm or adverse impact?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-DM-18",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "accountability",
+      "lifecycle_stage": "deploy_monitor",
+      "third_party_binding": true,
+      "title_en": "Are there established mechanisms that provide information to end-users/third parties about opportunities for redress?",
+      "requirement_en": "Are there established mechanisms that provide information to end-users/third parties about opportunities for redress?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 4: Deploy & Monitor, question DM.18 (Principles column: Accountability & Responsibility; Binding for Third-party: Yes)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-DM-18"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question DM.18: Are there established mechanisms that provide information to end-users/third parties about opportunities for redress?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-DM-19",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "privacy_security",
+      "lifecycle_stage": "deploy_monitor",
+      "third_party_binding": true,
+      "title_en": "Are there continuous monitoring techniques to ensure that the AI system maintains privacy and security?",
+      "requirement_en": "Are there continuous monitoring techniques to ensure that the AI system maintains privacy and security?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 4: Deploy & Monitor, question DM.19 (Principles column: Privacy & Security; Binding for Third-party: Yes)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-DM-19"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question DM.19: Are there continuous monitoring techniques to ensure that the AI system maintains privacy and security?",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-DM-20",
+      "framework": "sdaia-ethics",
+      "pack_version": "2025.2",
+      "pillar": "humanity",
+      "lifecycle_stage": "deploy_monitor",
+      "third_party_binding": true,
+      "title_en": "Are there periodic assessments of the deployed artificial intelligence systems to ensure the implementation of...",
+      "requirement_en": "Are there periodic assessments of the deployed artificial intelligence systems to ensure the implementation of fundamental human rights and cultural values of the Kingdom?",
+      "citation": {
+        "doc": "SDAIA AI Ethics Principles (2025 edition)",
+        "section": "Annexure C: AI Ethics Checklist, AI System Lifecycle Phase 4: Deploy & Monitor, question DM.20 (Principles column: Humanity; Binding for Third-party: Yes)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-DM-20"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence SDAIA checklist question DM.20: Are there periodic assessments of the deployed artificial intelligence systems to ensure the implementation of fundamental human rights and cultural values of the Kingdom?",
+      "status": "draft"
+    }
+  ]
+}

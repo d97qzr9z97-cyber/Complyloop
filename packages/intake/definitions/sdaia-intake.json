@@ -1,70 +1,1408 @@
 {
   "intake": "sdaia-intake",
-  "version": "2025.1",
+  "version": "2025.2",
   "framework": "sdaia-ethics",
-  "title_en": "SDAIA AI governance intake (v1 — organizational controls; to be reconciled with the official self-assessment questionnaire once captured, see PLAN.md §2.1)",
+  "title_en": "SDAIA AI Ethics self-assessment (Annexure C) — questions the scanner cannot evidence",
   "sections": [
     {
-      "id": "S-INV",
-      "title_en": "AI system inventory & risk classification",
+      "id": "S-PD",
+      "title_en": "Phase 1 — Plan & Design",
       "questions": [
         {
-          "id": "Q-ACC-03",
+          "id": "Q-PD-01",
           "type": "select",
-          "text_en": "Does your organization maintain a current record of all AI systems in use, each classified against SDAIA's four risk tiers (little/no, limited, high, unacceptable)?",
-          "control_refs": ["SDAIA-ACC-03"],
+          "text_en": "Did you design the appropriate level of human oversight for the AI system and use case?",
+          "help_en": "SDAIA Annexure C · PD.1 · binding for third parties",
+          "control_refs": [
+            "SDAIA-PD-01"
+          ],
           "options": [
-            { "value": "maintained", "label_en": "Yes — maintained and current, with risk tiers assigned", "state": "satisfied" },
-            { "value": "partial", "label_en": "A list exists but is incomplete or lacks risk classification", "state": "partial" },
-            { "value": "none", "label_en": "No inventory or classification exists", "state": "open" }
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-PD-05",
+          "type": "select",
+          "text_en": "Did you consider the liability and Data Subject protection requirements and take them into account?",
+          "help_en": "SDAIA Annexure C · PD.5 · binding for third parties",
+          "control_refs": [
+            "SDAIA-PD-05"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-PD-06",
+          "type": "select",
+          "text_en": "Did you define thresholds of the KPIs and did you put governance procedures or autonomous actions in place to trigger alternative/fallback plans?",
+          "help_en": "SDAIA Annexure C · PD.6",
+          "control_refs": [
+            "SDAIA-PD-06"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-PD-09",
+          "type": "select",
+          "text_en": "Did you ensure that the AI Ethics Governance structure includes internal or external audit mechanisms?",
+          "help_en": "SDAIA Annexure C · PD.9",
+          "control_refs": [
+            "SDAIA-PD-09"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-PD-10",
+          "type": "select",
+          "text_en": "Did you establish a strategy or a set of procedures to avoid creating or reinforcing unfair bias in the AI system, covering both input data as well as for the algorithm design?",
+          "help_en": "SDAIA Annexure C · PD.10 · binding for third parties",
+          "control_refs": [
+            "SDAIA-PD-10"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-PD-11",
+          "type": "select",
+          "text_en": "Did you identify sensitive personal data attributes relating to persons or groups that are systematically or historically disadvantaged? If so, the permissible limit that makes the assessment fair or unfair must be determined.",
+          "help_en": "SDAIA Annexure C · PD.11",
+          "control_refs": [
+            "SDAIA-PD-11"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-PD-12",
+          "type": "select",
+          "text_en": "Did you define fairness assessment KPIs?",
+          "help_en": "SDAIA Annexure C · PD.12",
+          "control_refs": [
+            "SDAIA-PD-12"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-PD-13",
+          "type": "select",
+          "text_en": "Did you consider a mechanism to include the participation of different stakeholders in the AI system's development and use?",
+          "help_en": "SDAIA Annexure C · PD.13",
+          "control_refs": [
+            "SDAIA-PD-13"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-PD-15",
+          "type": "select",
+          "text_en": "Did you put measures in place to ensure that the AI system does not lead to people being deceived or unjustifiably impaired in their freedom of choice?",
+          "help_en": "SDAIA Annexure C · PD.15 · binding for third parties",
+          "control_refs": [
+            "SDAIA-PD-15"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-PD-16",
+          "type": "select",
+          "text_en": "Did you align your AI system with relevant standards or policies (for example, ISO, IEEE, Data Privacy Law) or widely adopted protocols for daily data management and governance?",
+          "help_en": "SDAIA Annexure C · PD.16 · binding for third parties",
+          "control_refs": [
+            "SDAIA-PD-16"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-PD-21",
+          "type": "select",
+          "text_en": "Did you assess whether there is a likelihood that the AI system may unintentionally give wrong results or inaccurate predictions, fail or feed societal biases?",
+          "help_en": "SDAIA Annexure C · PD.21 · binding for third parties",
+          "control_refs": [
+            "SDAIA-PD-21"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-PD-22",
+          "type": "select",
+          "text_en": "Did you consider the potential impact or safety risk to the environment, living creatures, or society in addition to the Data Subjects?",
+          "help_en": "SDAIA Annexure C · PD.22 · binding for third parties",
+          "control_refs": [
+            "SDAIA-PD-22"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-PD-23",
+          "type": "select",
+          "text_en": "Did you assess whether the system's business model is aligned with the organization's vision and mission as well as the code of conduct?",
+          "help_en": "SDAIA Annexure C · PD.23 · binding for third parties",
+          "control_refs": [
+            "SDAIA-PD-23"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-PD-24",
+          "type": "select",
+          "text_en": "Did you design an interpretable AI system where the data, algorithms, outcomes, and decisions are transparent and explainable to the related parties?",
+          "help_en": "SDAIA Annexure C · PD.24 · binding for third parties",
+          "control_refs": [
+            "SDAIA-PD-24"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-PD-25",
+          "type": "select",
+          "text_en": "Did you design User Experience with human psychology in mind to avoid the risk of confusion, confirmation bias, or cognitive fatigue?",
+          "help_en": "SDAIA Annexure C · PD.25 · binding for third parties",
+          "control_refs": [
+            "SDAIA-PD-25"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-PD-26",
+          "type": "select",
+          "text_en": "Was there any trade off assumption?",
+          "help_en": "SDAIA Annexure C · PD.26 · binding for third parties",
+          "control_refs": [
+            "SDAIA-PD-26"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-PD-28",
+          "type": "select",
+          "text_en": "Has the data management approach been reviewed based on human-centric values and according to data regulations within the KSA?",
+          "help_en": "SDAIA Annexure C · PD.28 · binding for third parties",
+          "control_refs": [
+            "SDAIA-PD-28"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
           ]
         }
       ]
     },
     {
-      "id": "S-GOV",
-      "title_en": "Governance & accountability",
+      "id": "S-PID",
+      "title_en": "Phase 2 — Prepare Input Data",
       "questions": [
         {
-          "id": "Q-GOV-01",
-          "type": "boolean",
-          "text_en": "Is a named individual formally accountable for each AI system's outcomes (recorded mandate, not informal ownership)?",
-          "help_en": "Evidence for the governance-policy control; the document itself is scored separately.",
-          "control_refs": ["SDAIA-ACC-01"],
-          "true_state": "partial",
-          "false_state": "open"
+          "id": "Q-PID-01",
+          "type": "select",
+          "text_en": "Is there an established mechanism that flags issues related to data privacy or protection in the process of data collection and processing?",
+          "help_en": "SDAIA Annexure C · PID.1 · binding for third parties",
+          "control_refs": [
+            "SDAIA-PID-01"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
         },
         {
-          "id": "Q-GOV-02",
-          "type": "boolean",
-          "text_en": "For each high-risk AI system, was a documented impact assessment completed and approved before deployment?",
-          "control_refs": ["SDAIA-ACC-02"],
-          "true_state": "partial",
-          "false_state": "open"
+          "id": "Q-PID-02",
+          "type": "select",
+          "text_en": "Has the data been reviewed in terms of scope and categorization?",
+          "help_en": "SDAIA Annexure C · PID.2",
+          "control_refs": [
+            "SDAIA-PID-02"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-PID-04",
+          "type": "select",
+          "text_en": "Is there an established mechanism that controls the usage of personal data (such as valid consent and the possibility to revoke, when applicable)?",
+          "help_en": "SDAIA Annexure C · PID.4 · binding for third parties",
+          "control_refs": [
+            "SDAIA-PID-04"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-PID-05",
+          "type": "select",
+          "text_en": "Are there processes to ensure that AI systems are secure and keep information safe, confidential, and private, as well as the integrity of the processed information even under hostile or adversarial conditions?",
+          "help_en": "SDAIA Annexure C · PID.5 · binding for third parties",
+          "control_refs": [
+            "SDAIA-PID-05"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-PID-06",
+          "type": "select",
+          "text_en": "Has the quality and source of the acquired data been assessed through set processes?",
+          "help_en": "SDAIA Annexure C · PID.6",
+          "control_refs": [
+            "SDAIA-PID-06"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-PID-07",
+          "type": "select",
+          "text_en": "Has there been an assessment on whether an analysis can be performed post training and testing the data?",
+          "help_en": "SDAIA Annexure C · PID.7",
+          "control_refs": [
+            "SDAIA-PID-07"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-PID-08",
+          "type": "select",
+          "text_en": "Has diversity and inclusion of the dataset at hand been considered or reviewed?",
+          "help_en": "SDAIA Annexure C · PID.8",
+          "control_refs": [
+            "SDAIA-PID-08"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-PID-09",
+          "type": "select",
+          "text_en": "Is there an established mechanism that measures whether the integrity, quality, and accuracy of data collection and its sources have been evaluated and data is up to date?",
+          "help_en": "SDAIA Annexure C · PID.9",
+          "control_refs": [
+            "SDAIA-PID-09"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-PID-10",
+          "type": "select",
+          "text_en": "Has an analysis process been developed for the proxies of the sensitive features?",
+          "help_en": "SDAIA Annexure C · PID.10 · binding for third parties",
+          "control_refs": [
+            "SDAIA-PID-10"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-PID-11",
+          "type": "select",
+          "text_en": "Has the team evaluated the classification, processing, and access to data to ensure that it has been properly acquired?",
+          "help_en": "SDAIA Annexure C · PID.11 · binding for third parties",
+          "control_refs": [
+            "SDAIA-PID-11"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-PID-12",
+          "type": "select",
+          "text_en": "Have the data and AI models been validated to include respect for human rights, values, and cultural preferences in the Kingdom of Saudi Arabia?",
+          "help_en": "SDAIA Annexure C · PID.12 · binding for third parties",
+          "control_refs": [
+            "SDAIA-PID-12"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-PID-14",
+          "type": "select",
+          "text_en": "Are there appropriate procedures to measure the quality, accuracy, relevance, and credibility of a data sample when dealing with data sets for an AI model?",
+          "help_en": "SDAIA Annexure C · PID.14 · binding for third parties",
+          "control_refs": [
+            "SDAIA-PID-14"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
         }
       ]
     },
     {
-      "id": "S-FAI",
-      "title_en": "Fairness & bias testing",
+      "id": "S-BV",
+      "title_en": "Phase 3 — Build & Validate",
       "questions": [
         {
-          "id": "Q-FAI-01",
+          "id": "Q-BV-02",
           "type": "select",
-          "text_en": "Are AI systems tested for bias against representative data before deployment and on a recurring schedule, with records kept?",
-          "control_refs": ["SDAIA-FAI-01"],
+          "text_en": "Are there defined processes that outline procedures to describe actions to be taken when an AI system fails in different contexts? Have the processes been tested?",
+          "help_en": "SDAIA Annexure C · BV.2 · binding for third parties",
+          "control_refs": [
+            "SDAIA-BV-02"
+          ],
           "options": [
-            { "value": "recurring", "label_en": "Yes — pre-deployment and recurring, records kept", "state": "satisfied" },
-            { "value": "predeploy_only", "label_en": "Pre-deployment only, or without records", "state": "partial" },
-            { "value": "none", "label_en": "No bias testing", "state": "open" }
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
           ]
         },
         {
-          "id": "Q-FAI-02",
-          "type": "text",
-          "text_en": "Describe how sensitive personal attributes (and their proxies) are excluded from model inputs, or justified where included.",
-          "help_en": "Free-text evidence; resolves to 'partial' pending reviewer confirmation.",
-          "control_refs": ["SDAIA-PRI-01"]
+          "id": "Q-BV-03",
+          "type": "select",
+          "text_en": "Are there defined processes that outline procedures to describe when an AI system fails in different contexts? Have the processes been tested?",
+          "help_en": "SDAIA Annexure C · BV.3 · binding for third parties",
+          "control_refs": [
+            "SDAIA-BV-03"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-BV-04",
+          "type": "select",
+          "text_en": "Is there an established mechanism of communication to assure the end-users of the system's reliability?",
+          "help_en": "SDAIA Annexure C · BV.4 · binding for third parties",
+          "control_refs": [
+            "SDAIA-BV-04"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-BV-05",
+          "type": "select",
+          "text_en": "Are there clear and understandable definitions explaining why the outcomes of the AI system took a certain decision?",
+          "help_en": "SDAIA Annexure C · BV.5",
+          "control_refs": [
+            "SDAIA-BV-05"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-BV-06",
+          "type": "select",
+          "text_en": "Has the model been built in a simple and interpretable manner?",
+          "help_en": "SDAIA Annexure C · BV.6",
+          "control_refs": [
+            "SDAIA-BV-06"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-BV-07",
+          "type": "select",
+          "text_en": "Has an examination of the AI model's interpretability been successfully completed after the model's training?",
+          "help_en": "SDAIA Annexure C · BV.7",
+          "control_refs": [
+            "SDAIA-BV-07"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-BV-08",
+          "type": "select",
+          "text_en": "Has there been a research exercise done relating to the use of available technical tools to be able to improve the understanding of the data, model, and its performance?",
+          "help_en": "SDAIA Annexure C · BV.8",
+          "control_refs": [
+            "SDAIA-BV-08"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-BV-10",
+          "type": "select",
+          "text_en": "Are there any established mechanisms that assess whether the AI system encourages humans to develop attachment and empathy towards the system? Are there mechanisms that ensure that the AI systems' social interaction is simulated and that it has no capacity for 'feelings'?",
+          "help_en": "SDAIA Annexure C · BV.10",
+          "control_refs": [
+            "SDAIA-BV-10"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-BV-13",
+          "type": "select",
+          "text_en": "Are there AI approaches and algorithms that allow and facilitate decision-making alignment with human rights and KSA's cultural values?",
+          "help_en": "SDAIA Annexure C · BV.13 · binding for third parties",
+          "control_refs": [
+            "SDAIA-BV-13"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S-DM",
+      "title_en": "Phase 4 — Deploy & Monitor",
+      "questions": [
+        {
+          "id": "Q-DM-02",
+          "type": "select",
+          "text_en": "Has the team assessed the AI system's vulnerabilities to potential attacks, revelation of sensitive data, or breaking the confidentiality?",
+          "help_en": "SDAIA Annexure C · DM.2 · binding for third parties",
+          "control_refs": [
+            "SDAIA-DM-02"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-DM-03",
+          "type": "select",
+          "text_en": "Are there mechanisms to measure if the system is producing an unacceptable amount of inaccurate predictions?",
+          "help_en": "SDAIA Annexure C · DM.3",
+          "control_refs": [
+            "SDAIA-DM-03"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-DM-04",
+          "type": "select",
+          "text_en": "Is there a set strategy in place to monitor and measure if the AI system is meeting the goals, purposes, and intended applications?",
+          "help_en": "SDAIA Annexure C · DM.4",
+          "control_refs": [
+            "SDAIA-DM-04"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-DM-05",
+          "type": "select",
+          "text_en": "Are the persons who are accessing the data qualified with the necessary competences to understand the details of data protection requirements?",
+          "help_en": "SDAIA Annexure C · DM.5",
+          "control_refs": [
+            "SDAIA-DM-05"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-DM-06",
+          "type": "select",
+          "text_en": "Are there mechanisms in place to assess the level of influence the AI system may have on end-users' decision-making?",
+          "help_en": "SDAIA Annexure C · DM.6",
+          "control_refs": [
+            "SDAIA-DM-06"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-DM-07",
+          "type": "select",
+          "text_en": "Is there a process set in place, which is clear and explainable, to inform end-users of the reasons, criteria, and benefits behind the outcomes and results of the AI system? Are there clear steps of communication on how and to whom issues can be raised?",
+          "help_en": "SDAIA Annexure C · DM.7",
+          "control_refs": [
+            "SDAIA-DM-07"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-DM-08",
+          "type": "select",
+          "text_en": "Is there a process set in place to collect and consider the end-users' feedback and adopt it into the system?",
+          "help_en": "SDAIA Annexure C · DM.8 · binding for third parties",
+          "control_refs": [
+            "SDAIA-DM-08"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-DM-10",
+          "type": "select",
+          "text_en": "In the case of variability, did you establish a measurement or assessment mechanism of the potential impact of such variability on fundamental rights?",
+          "help_en": "SDAIA Annexure C · DM.10",
+          "control_refs": [
+            "SDAIA-DM-10"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-DM-11",
+          "type": "select",
+          "text_en": "Are there established mechanisms to ensure fairness in your AI systems?",
+          "help_en": "SDAIA Annexure C · DM.11",
+          "control_refs": [
+            "SDAIA-DM-11"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-DM-12",
+          "type": "select",
+          "text_en": "Is the information about the AI system accessible to end-users of assistive technologies?",
+          "help_en": "SDAIA Annexure C · DM.12",
+          "control_refs": [
+            "SDAIA-DM-12"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-DM-13",
+          "type": "select",
+          "text_en": "Are there established mechanisms to measure the social and environmental impact of the AI system's deployment and use?",
+          "help_en": "SDAIA Annexure C · DM.13 · binding for third parties",
+          "control_refs": [
+            "SDAIA-DM-13"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-DM-14",
+          "type": "select",
+          "text_en": "Are there established mechanisms to ensure the application of fundamental human rights?",
+          "help_en": "SDAIA Annexure C · DM.14 · binding for third parties",
+          "control_refs": [
+            "SDAIA-DM-14"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-DM-18",
+          "type": "select",
+          "text_en": "Are there established mechanisms that provide information to end-users/third parties about opportunities for redress?",
+          "help_en": "SDAIA Annexure C · DM.18 · binding for third parties",
+          "control_refs": [
+            "SDAIA-DM-18"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-DM-19",
+          "type": "select",
+          "text_en": "Are there continuous monitoring techniques to ensure that the AI system maintains privacy and security?",
+          "help_en": "SDAIA Annexure C · DM.19 · binding for third parties",
+          "control_refs": [
+            "SDAIA-DM-19"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-DM-20",
+          "type": "select",
+          "text_en": "Are there periodic assessments of the deployed artificial intelligence systems to ensure the implementation of fundamental human rights and cultural values of the Kingdom?",
+          "help_en": "SDAIA Annexure C · DM.20 · binding for third parties",
+          "control_refs": [
+            "SDAIA-DM-20"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
         }
       ]
     }

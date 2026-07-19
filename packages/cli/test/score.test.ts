@@ -22,7 +22,7 @@ async function fixtureFindingsPath(): Promise<string> {
   return findingsPath;
 }
 
-describe("runScore — the §5 1.6 teaser on the stub pack", () => {
+describe("runScore — the §5 1.6 teaser on the SDAIA checklist pack", () => {
   test("scan-only evidence lands red, gate-capped, with a top-3 gap list", async () => {
     const { assessment, teaser } = await runScore({
       findingsPath: await fixtureFindingsPath(),
@@ -32,23 +32,23 @@ describe("runScore — the §5 1.6 teaser on the stub pack", () => {
     // gates (document controls, no documents yet) cap at GATE_CAP
     expect(assessment.score).toBeLessThanOrEqual(GATE_CAP);
     expect(assessment.zone).toBe("red");
-    expect(assessment.capped_by_gates.sort()).toEqual(["SDAIA-ACC-01", "SDAIA-ACC-02"]);
+    expect(assessment.capped_by_gates.sort()).toEqual(["SDAIA-PD-03", "SDAIA-PD-14"]);
 
     // the seeded violations opened their controls
     const state = (id: string) => assessment.controls.find((c) => c.id === id)!.state;
-    expect(state("SDAIA-REL-01")).toBe("open"); // unlogged-model-call fired
-    expect(state("SDAIA-REL-02")).toBe("open"); // unpinned-model fired
-    expect(state("SDAIA-PRI-01")).toBe("open"); // pii-in-prompt fired
-    expect(state("SDAIA-REL-03")).toBe("open"); // no-eval-tests fired
+    expect(state("SDAIA-PD-18")).toBe("open"); // unlogged-model-call fired
+    expect(state("SDAIA-BV-11")).toBe("open"); // unpinned-model fired
+    expect(state("SDAIA-PID-03")).toBe("open"); // pii-in-prompt fired
+    expect(state("SDAIA-BV-01")).toBe("open"); // no-eval-tests fired
 
     // teaser: headline + zone + top 3 only (the paywall boundary)
     expect(teaser).toContain(`Score ${assessment.score}/100 — RED · not tender-ready`);
-    expect(teaser).toContain("Capped by open gates: SDAIA-ACC-01, SDAIA-ACC-02");
+    expect(teaser).toContain("Capped by open gates: SDAIA-PD-03, SDAIA-PD-14");
     expect(teaser).toContain("methodology DRAFT");
     expect(teaser).toContain(`Top 3 of ${assessment.gap_plan.length} gaps:`);
     expect(teaser.split("\n").filter((l) => /^\s+\d\./.test(l))).toHaveLength(3);
     // gates rank first in the teaser
-    expect(teaser).toMatch(/1\.\s+\+\d+ pts — SDAIA-ACC-0[12]/);
+    expect(teaser).toMatch(/1\.\s+\+\d+ pts — SDAIA-PD-(03|14)/);
   });
 
   test("a clean repo's scan flips scan controls satisfied and lifts the teaser", async () => {
@@ -92,8 +92,8 @@ describe("runScore — the §5 1.6 teaser on the stub pack", () => {
     const clean = await runScore({ findingsPath, assessedAt: ASSESSED_AT });
     const state = (a: typeof clean.assessment, id: string) =>
       a.controls.find((c) => c.id === id)!.state;
-    expect(state(clean.assessment, "SDAIA-REL-01")).toBe("satisfied");
-    expect(state(dirty.assessment, "SDAIA-REL-01")).toBe("open");
+    expect(state(clean.assessment, "SDAIA-PD-18")).toBe("satisfied");
+    expect(state(dirty.assessment, "SDAIA-PD-18")).toBe("open");
     expect(clean.assessment.gap_plan.length).toBeLessThan(dirty.assessment.gap_plan.length);
   });
 
@@ -107,7 +107,7 @@ describe("runScore — the §5 1.6 teaser on the stub pack", () => {
         intake_version: "2025.1",
         client: "acme-fintech",
         answered_at: ASSESSED_AT,
-        answers: { "Q-ACC-03": "maintained", "Q-FAI-01": "recurring" },
+        answers: { "Q-PD-01": "yes", "Q-PD-05": "yes" },
       }),
     );
     const { assessment } = await runScore({
@@ -116,7 +116,7 @@ describe("runScore — the §5 1.6 teaser on the stub pack", () => {
       assessedAt: ASSESSED_AT,
     });
     const state = (id: string) => assessment.controls.find((c) => c.id === id)!.state;
-    expect(state("SDAIA-ACC-03")).toBe("satisfied");
-    expect(state("SDAIA-FAI-01")).toBe("satisfied");
+    expect(state("SDAIA-PD-01")).toBe("satisfied");
+    expect(state("SDAIA-PD-05")).toBe("satisfied");
   });
 });

@@ -8,31 +8,63 @@ const packPath = join(
   dirname(fileURLToPath(import.meta.url)),
   "..",
   "controls",
-  "sdaia-ethics.stub.json",
+  "sdaia-ethics.json",
 );
 const pack = FrameworkPack.parse(JSON.parse(readFileSync(packPath, "utf-8")));
 
-describe("sdaia-ethics stub pack", () => {
+/** The pack is the moat and the thing an assessor reads. These assertions pin
+ * it to Annexure C of the archived source (pages 41-48), not to convenience. */
+describe("sdaia-ethics pack — Annexure C coverage", () => {
   test("validates against the FrameworkPack schema", () => {
     expect(pack.framework).toBe("sdaia-ethics");
-    expect(pack.controls.length).toBeGreaterThanOrEqual(10);
+    expect(pack.pack_version).toBe("2025.2");
   });
 
-  test("stub pack is draft until human-reviewed (PLAN.md §2.4)", () => {
+  test("carries all 75 checklist questions across the 4 lifecycle phases", () => {
+    expect(pack.controls).toHaveLength(75);
+    const byStage = pack.controls.reduce<Record<string, number>>(
+      (acc, c) => ({ ...acc, [c.lifecycle_stage ?? "none"]: (acc[c.lifecycle_stage ?? "none"] ?? 0) + 1 }),
+      {},
+    );
+    expect(byStage).toEqual({
+      plan_design: 28,
+      prepare_input_data: 14,
+      build_validate: 13,
+      deploy_monitor: 20,
+    });
+  });
+
+  test("every control cites Annexure C with its source question code", () => {
+    for (const c of pack.controls) {
+      expect(c.citation.section, c.id).toContain("Annexure C");
+      expect(c.citation.section, c.id).toMatch(/question (PD|PID|BV|DM)\.\d+/);
+      expect(c.citation.url).toContain("sdaia.gov.sa");
+    }
+  });
+
+  test("the third-party binding column is carried through (44 of 75 bind vendors)", () => {
+    const binding = pack.controls.filter((c) => c.third_party_binding);
+    expect(binding).toHaveLength(44);
+    // this subset is what a government buyer demands of a bidding vendor
+    expect(binding.map((c) => c.id)).toContain("SDAIA-DM-01");
+  });
+
+  test("draft until human review (§2.4.5) — reports carry the watermark", () => {
     expect(pack.status).toBe("draft");
   });
 
-  test("covers all three evidence sources", () => {
-    const sources = new Set(pack.controls.map((c) => c.evidence_source));
-    expect(sources).toEqual(new Set(["scan", "intake", "document"]));
+  test("covers all three evidence sources; most controls are NOT scannable", () => {
+    const bySource = pack.controls.reduce<Record<string, number>>(
+      (acc, c) => ({ ...acc, [c.evidence_source]: (acc[c.evidence_source] ?? 0) + 1 }),
+      {},
+    );
+    expect(Object.keys(bySource).sort()).toEqual(["document", "intake", "scan"]);
+    // guards the pitch: the codebase is a minority of the evidence (§1.2)
+    expect(bySource["scan"]!).toBeLessThan(pack.controls.length * 0.3);
   });
 
-  test("has at least one gate control", () => {
-    expect(pack.controls.some((c) => c.gate)).toBe(true);
-  });
-
-  test("scan-sourced controls only reference detectors planned in PLAN.md §5 1.2", () => {
-    const plannedDetectors = new Set([
+  test("scan-sourced controls only reference detectors that exist", () => {
+    const built = new Set([
       "unlogged-model-call",
       "pii-in-prompt",
       "no-human-checkpoint",
@@ -42,10 +74,18 @@ describe("sdaia-ethics stub pack", () => {
       "missing-disclosure",
       "no-kill-switch",
     ]);
-    for (const c of pack.controls) {
-      for (const d of c.satisfied_by.detectors) {
-        expect(plannedDetectors.has(d), `unknown detector "${d}" in ${c.id}`).toBe(true);
-      }
-    }
+    for (const c of pack.controls)
+      for (const d of c.satisfied_by.detectors)
+        expect(built.has(d), `unknown detector "${d}" in ${c.id}`).toBe(true);
+  });
+
+  test("gates are few and foundational", () => {
+    const gates = pack.controls.filter((c) => c.gate).map((c) => c.id);
+    expect(gates).toEqual(["SDAIA-PD-03", "SDAIA-PD-14"]);
+  });
+
+  test("every pillar declared by the pack is actually used", () => {
+    const used = new Set(pack.controls.map((c) => c.pillar));
+    expect([...used].sort()).toEqual([...pack.pillars].sort());
   });
 });

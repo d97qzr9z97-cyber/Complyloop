@@ -7,7 +7,7 @@ import { score, type EvidenceInput, type ScoreInput } from "../src/index.js";
 
 const packPath = join(
   dirname(fileURLToPath(import.meta.url)),
-  "../../frameworks/sdaia/controls/sdaia-ethics.stub.json",
+  "../../frameworks/sdaia/controls/sdaia-ethics.json",
 );
 const pack = FrameworkPack.parse(JSON.parse(readFileSync(packPath, "utf-8")));
 
@@ -41,13 +41,13 @@ const bestEvidence = (): EvidenceInput => ({
     "data-residency-signal": false,
     "no-kill-switch": false,
   },
-  intake: { "Q-ACC-03": "satisfied", "Q-FAI-01": "satisfied" },
-  documents: {
-    "ai-governance-policy": "satisfied",
-    "impact-assessment": "satisfied",
-    "ai-system-inventory": "satisfied",
-    "testing-record": "satisfied",
-  },
+  intake: Object.fromEntries(
+    pack.controls.filter((c) => c.evidence_source === "intake")
+      .map((c) => [c.satisfied_by.intake_questions[0]!, "satisfied" as const]),
+  ),
+  documents: Object.fromEntries(
+    pack.controls.flatMap((c) => c.satisfied_by.artifact_types).map((a) => [a, "satisfied" as const]),
+  ),
 });
 
 const base = (evidence: EvidenceInput): ScoreInput => ({
@@ -58,12 +58,12 @@ const base = (evidence: EvidenceInput): ScoreInput => ({
   evidence,
 });
 
-describe("score — golden cases on the stub pack", () => {
+describe("score — golden cases on the SDAIA checklist pack", () => {
   test("worst evidence lands in red and is capped by both gates", () => {
     const a = score(base(worstEvidence()));
     expect(a.zone).toBe("red");
     expect(a.score).toBeLessThanOrEqual(GATE_CAP);
-    expect(a.capped_by_gates.sort()).toEqual(["SDAIA-ACC-01", "SDAIA-ACC-02"]);
+    expect(a.capped_by_gates.sort()).toEqual(["SDAIA-PD-03", "SDAIA-PD-14"]);
     expect(a.gap_plan.length).toBeGreaterThan(0);
   });
 
@@ -77,7 +77,7 @@ describe("score — golden cases on the stub pack", () => {
 
   test("gates rank first in the gap plan (they unlock the cap)", () => {
     const a = score(base(worstEvidence()));
-    const gateIds = new Set(["SDAIA-ACC-01", "SDAIA-ACC-02"]);
+    const gateIds = new Set(["SDAIA-PD-03", "SDAIA-PD-14"]);
     expect(gateIds.has(a.gap_plan[0]!.control)).toBe(true);
     expect(gateIds.has(a.gap_plan[1]!.control)).toBe(true);
   });
@@ -93,21 +93,21 @@ describe("score — golden cases on the stub pack", () => {
 
 describe("score — properties", () => {
   test("monotonicity: closing any control never lowers the score", () => {
+    // Walk the whole evidence space rather than a hand-listed ladder, so the
+    // property keeps holding as the pack grows (it went 12 -> 75 controls).
     const ev = worstEvidence();
     let prev = score(base(ev)).score;
+    const best = bestEvidence();
     const steps: (() => void)[] = [
-      () => (ev.documents["ai-governance-policy"] = "satisfied"),
-      () => (ev.documents["impact-assessment"] = "satisfied"),
-      () => (ev.detector_findings["unlogged-model-call"] = false),
-      () => (ev.detector_findings["pii-in-prompt"] = false),
-      () => (ev.intake["Q-ACC-03"] = "satisfied"),
-      () => (ev.detector_findings["unpinned-model"] = false),
-      () => (ev.intake["Q-FAI-01"] = "satisfied"),
-      () => (ev.detector_findings["no-eval-tests"] = false),
-      () => (ev.detector_findings["no-human-checkpoint"] = false),
-      () => (ev.detector_findings["missing-disclosure"] = false),
-      () => (ev.detector_findings["data-residency-signal"] = false),
-      () => (ev.detector_findings["no-kill-switch"] = false),
+      ...Object.keys(ev.detector_findings).map((d) => () => {
+        ev.detector_findings[d] = false;
+      }),
+      ...Object.keys(best.intake).map((q) => () => {
+        ev.intake[q] = "satisfied";
+      }),
+      ...Object.keys(best.documents).map((a) => () => {
+        ev.documents[a] = "satisfied";
+      }),
     ];
     for (const apply of steps) {
       apply();
@@ -123,7 +123,7 @@ describe("score — properties", () => {
       ...base(bestEvidence()),
       profile: { risk_tier: "minimal", system_kinds: ["llm_api"] },
     });
-    const impactAssessment = a.controls.find((c) => c.id === "SDAIA-ACC-02")!;
+    const impactAssessment = a.controls.find((c) => c.id === "SDAIA-PD-14")!;
     expect(impactAssessment.state).toBe("not_applicable");
     expect(a.score).toBe(100);
   });
@@ -132,7 +132,7 @@ describe("score — properties", () => {
     const ev = bestEvidence();
     delete ev.detector_findings["unlogged-model-call"];
     const a = score(base(ev));
-    expect(a.controls.find((c) => c.id === "SDAIA-REL-01")!.state).toBe("open");
+    expect(a.controls.find((c) => c.id === "SDAIA-PD-18")!.state).toBe("open");
   });
 
   test("partial document evidence earns half weight — and a partial gate still caps", () => {
@@ -141,9 +141,9 @@ describe("score — properties", () => {
     const a = score(base(evPartial));
     expect(a.score).toBeLessThan(100);
     expect(a.score).toBeGreaterThan(score(base(worstEvidence())).score);
-    expect(a.capped_by_gates).toEqual(["SDAIA-ACC-02"]); // partial ≠ satisfied for a gate
+    expect(a.capped_by_gates).toEqual(["SDAIA-PD-14"]); // partial ≠ satisfied for a gate
     expect(a.score).toBeLessThanOrEqual(GATE_CAP);
-    expect(a.controls.find((c) => c.id === "SDAIA-ACC-02")!.state).toBe("partial");
+    expect(a.controls.find((c) => c.id === "SDAIA-PD-14")!.state).toBe("partial");
   });
 
   test("determinism: same input, same output", () => {
@@ -153,6 +153,6 @@ describe("score — properties", () => {
   test("output always validates against the AssessmentResult schema", () => {
     // score() parses through the schema internally; reaching here means it passed
     const a = score(base(worstEvidence()));
-    expect(a.pack).toBe("sdaia-ethics@2025.1");
+    expect(a.pack).toBe("sdaia-ethics@2025.2");
   });
 });

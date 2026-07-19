@@ -3,6 +3,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
 import { FrameworkPack } from "@complyloop/shared";
+import { testDefinition } from "./fixture-definition.js";
 import {
   AnswersFile,
   IntakeDefinition,
@@ -12,7 +13,7 @@ import {
 
 const here = dirname(fileURLToPath(import.meta.url));
 const defPath = join(here, "..", "definitions", "sdaia-intake.json");
-const packPath = join(here, "../../frameworks/sdaia/controls/sdaia-ethics.stub.json");
+const packPath = join(here, "../../frameworks/sdaia/controls/sdaia-ethics.json");
 
 const def = IntakeDefinition.parse(JSON.parse(readFileSync(defPath, "utf-8")));
 const pack = FrameworkPack.parse(JSON.parse(readFileSync(packPath, "utf-8")));
@@ -47,9 +48,11 @@ describe("sdaia-intake definition", () => {
   });
 
   test("crossCheck flags a pack reference missing from the definition", () => {
+    // drop every section but the first; controls in later phases now dangle
     const shrunk = { ...def, sections: [def.sections[0]!] };
+    const dropped = def.sections[1]!.questions[0]!.id;
     const problems = crossCheckWithPack(shrunk, pack);
-    expect(problems.some((p) => p.includes('"Q-FAI-01"'))).toBe(true);
+    expect(problems.some((p) => p.includes(`"${dropped}"`))).toBe(true);
   });
 
   test("crossCheck flags a question referencing an unknown control", () => {
@@ -85,7 +88,10 @@ describe("answers file schema", () => {
 });
 
 describe("renderMarkdown (§5 1.4 MVP delivery format)", () => {
-  const md = renderMarkdown(def);
+  // rendered from the synthetic definition: it is the one exercising all three
+  // question types, while the shipped SDAIA definition is generated and select-only
+  const md = renderMarkdown(testDefinition);
+  const def = testDefinition;
 
   test("renders every section and question with its id", () => {
     for (const s of def.sections) {

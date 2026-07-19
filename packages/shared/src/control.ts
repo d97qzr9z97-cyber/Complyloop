@@ -14,6 +14,16 @@ export type RiskTier = z.infer<typeof RiskTier>;
 export const RemediationType = z.enum(["document", "code", "process"]);
 export type RemediationType = z.infer<typeof RemediationType>;
 
+/** SDAIA organizes its controls by AI System Lifecycle phase. Optional because
+ * other frameworks (CBUAE, EU AI Act) do not share this axis. */
+export const LifecycleStage = z.enum([
+  "plan_design",
+  "prepare_input_data",
+  "build_validate",
+  "deploy_monitor",
+]);
+export type LifecycleStage = z.infer<typeof LifecycleStage>;
+
 export const Citation = z.object({
   doc: z.string().min(1),
   section: z.string().min(1),
@@ -41,6 +51,10 @@ export const Control = z
     framework: z.string().regex(/^[a-z0-9-]+$/),
     pack_version: z.string().regex(/^\d{4}\.\d+$/),
     pillar: z.string().regex(/^[a-z0-9_-]+$/),
+    lifecycle_stage: LifecycleStage.optional(),
+    /** SDAIA's "Binding for Third-party" column — the filter that matters for
+     * vendors bidding on government AI work. Optional: other frameworks lack it. */
+    third_party_binding: z.boolean().optional(),
     title_en: z.string().min(1),
     title_ar: z.string().min(1).optional(),
     requirement_en: z.string().min(1),

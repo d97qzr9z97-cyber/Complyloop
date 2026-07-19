@@ -18,7 +18,7 @@ import { detectorFindings, profileFromFindings } from "./evidence.js";
  * controls (incl. gates) resolve open — the teaser is deliberately a floor. */
 
 export const DEFAULT_PACK_PATH = fileURLToPath(
-  new URL("../../frameworks/sdaia/controls/sdaia-ethics.stub.json", import.meta.url),
+  new URL("../../frameworks/sdaia/controls/sdaia-ethics.json", import.meta.url),
 );
 export const DEFAULT_INTAKE_DEF_PATH = fileURLToPath(
   new URL("../../intake/definitions/sdaia-intake.json", import.meta.url),
