@@ -10,7 +10,10 @@ export interface ScannedFile {
   content: string;
 }
 
-/** One AI model invocation site, as reported by the scan engine. */
+/** One AI model INVOCATION site — the line where the model is actually called.
+ * Never an import line: the scan engine reports imports, and anchoring windows
+ * there produced false positives on large files (PLAN §0). The CLI resolves
+ * real invocation lines before building a ScanContext. */
 export interface AiCallSite {
   path: string;
   line: number;
@@ -21,7 +24,12 @@ export interface AiCallSite {
 
 export interface ScanContext {
   files: ScannedFile[];
+  /** real invocation sites; window-anchored detectors use these */
   callSites: AiCallSite[];
+  /** files where an AI framework is used at all (import-level evidence).
+   * Repo-level detectors use this so they still fire when a call pattern is
+   * unrecognized. Defaults to the call sites' files when omitted. */
+  aiFiles?: string[];
 }
 
 /** A detector emits raw findings; ids and file-format assembly happen in the CLI. */

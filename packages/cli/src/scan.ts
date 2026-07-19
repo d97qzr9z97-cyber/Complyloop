@@ -10,6 +10,7 @@ import { runDetectors, type ScanContext, type ScannedFile } from "@complyloop/de
 import { ENGINE_VERSION, systimaEngine, type Engine } from "./engine.js";
 import {
   collectDetections,
+  detectionsToAiFiles,
   detectionsToCallSites,
   detectionsToSystems,
   systemForPath,
@@ -65,7 +66,8 @@ export async function runScan(opts: ScanCommandOptions): Promise<ScanCommandResu
   const detections = collectDetections(result);
   const ctx: ScanContext = {
     files,
-    callSites: detectionsToCallSites(opts.scanPath, detections),
+    callSites: detectionsToCallSites(opts.scanPath, detections, files),
+    aiFiles: detectionsToAiFiles(opts.scanPath, detections),
   };
   const systems = detectionsToSystems(opts.scanPath, result);
   const raw = runDetectors(ctx);

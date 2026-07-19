@@ -42,19 +42,20 @@ remaining four detectors (all 8 of §5 1.2 now built); 1.3a SDAIA sources archiv
   detections when a config declares covering scopes — discovery mode collapses them
   into one warning — so `engine.ts` synthesizes a catch-all config in a temp dir
   (never in the client tree). Detection `lineNumber` is the IMPORT line, not the
-  exact call line; detector windows absorb this on typical files, but a huge file
-  with logging far from the import could false-positive `unlogged-model-call`.
-  **⚠ CONFIRMED on a real repo (2026-07-19), fix before any client scan.**
-  `~/ops/career-ops/gemini-eval.mjs` (442 lines): import on line 49, real
-  `generateContent` call on line 296 with `console.log` at 283 and `console.error`
-  at 303. The ±25-line window sits at lines 24–74 and never sees the call or its
-  logging, so `unlogged-model-call`, `no-human-checkpoint` and `no-kill-switch`
-  all fired falsely (3 of that repo's 4 findings were bogus). Any call-site-anchored
-  detector is affected. **Fix direction:** resolve real call sites instead of
-  trusting `lineNumber` — either use the engine's `traceCallChains()` (already
-  exported) or, in `translate.ts`, search the file for the framework's invocation
-  pattern and emit one `AiCallSite` per match. Add this repo's shape as a
-  regression fixture (large file, import far from call, logging adjacent to call).
+  exact call line. **FIXED 2026-07-19** — `translate.ts` no longer trusts
+  `lineNumber`: `detectionsToCallSites()` searches each flagged file for an
+  `INVOCATION` pattern and emits one `AiCallSite` per real call, so
+  `ScanContext.callSites` now means *invocations only*. Import-level evidence
+  moved to `ScanContext.aiFiles` (used by the repo-level detectors `no-eval-tests`
+  and `missing-disclosure` via `aiFilesOf()`), so a repo whose call pattern we
+  don't recognize still registers as using AI instead of vanishing.
+  Was confirmed broken on `~/ops/career-ops/gemini-eval.mjs` (442 lines, import
+  line 49, real call line 296 with logging at 283): 3 of 4 findings were false.
+  After the fix `unlogged-model-call` correctly disappears and the rest anchor on
+  line 296. That exact shape is pinned as a regression test in `translate.test.ts`.
+  **Precision rule for `INVOCATION`:** generic members (`run`, `call`, `stream`)
+  are deliberately excluded — a wrong call site becomes a wrong finding, while a
+  missed exotic pattern only costs recall (§5 1.2).
 - `score()` (packages/scoring) takes `{pack, profile, evidence}` where `evidence` has
   `detector_findings` (detector id → fired?), `intake` (question id → state), and
   `documents` (artifact type → state). Missing evidence resolves to `open`, never

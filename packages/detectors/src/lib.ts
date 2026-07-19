@@ -1,5 +1,11 @@
 import { MAX_CONTEXT_CHARS } from "@complyloop/shared";
-import type { ScannedFile } from "./types.js";
+import type { ScanContext, ScannedFile } from "./types.js";
+
+/** Files with any AI usage. Prefers import-level evidence (`aiFiles`) so
+ * repo-level detectors still fire when no call pattern was recognized. */
+export function aiFilesOf(ctx: ScanContext): string[] {
+  return ctx.aiFiles ?? [...new Set(ctx.callSites.map((s) => s.path))];
+}
 
 export function clipContext(line: string): string {
   return line.trim().slice(0, MAX_CONTEXT_CHARS);

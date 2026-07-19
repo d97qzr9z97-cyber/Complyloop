@@ -1,7 +1,7 @@
 import { relative, sep } from "node:path";
 import type { AiUsageDetection, FrameworkCategory, ScanResult } from "@systima/comply";
 import type { DetectedSystem, SystemKind } from "@complyloop/shared";
-import type { AiCallSite } from "@complyloop/detectors";
+import type { AiCallSite, ScannedFile } from "@complyloop/detectors";
 
 /** Pure translation @systima/comply → ComplyLoop contracts (PLAN.md §0 wiring).
  * Detectors never see engine types; everything crosses as ScanContext. */
@@ -21,20 +21,54 @@ export function collectDetections(result: ScanResult): AiUsageDetection[] {
   ];
 }
 
-/** Call sites for ScanContext: only in-code (`import`) detections are
- * invocation sites — dependency/config detections carry no call line. */
+/** Model-invocation call patterns.
+ *
+ * The engine reports the IMPORT line, not the call line. Anchoring detector
+ * windows on imports produced false positives on real repos (a 442-line file
+ * with the import on line 49 and the call — plus its logging — on line 296),
+ * so we locate the real invocation lines in the file ourselves.
+ *
+ * Deliberately excludes very generic members (`run`, `call`, `stream`): they
+ * appear in non-AI code inside the same file and a wrong call site becomes a
+ * wrong finding. Missing an exotic pattern only costs recall (§5 1.2). */
+const INVOCATION =
+  /\.\s*(?:chat\s*\.\s*completions\s*\.\s*create|completions\s*\.\s*create|messages\s*\.\s*create|responses\s*\.\s*create|embeddings\s*\.\s*create|images\s*\.\s*generate|audio\s*\.\s*transcriptions\s*\.\s*create|createChatCompletion|createCompletion|generateContentStream|generateContent|generate_content|countTokens|sendMessage|send_message|ainvoke|invoke|apredict|predict|acomplete|complete|embed_documents|embed_query|embed|transcribe)\s*\(/;
+
+/** Files whose AI usage we could see at all (import-level evidence). */
+export function detectionsToAiFiles(scanPath: string, detections: AiUsageDetection[]): string[] {
+  return [
+    ...new Set(
+      detections
+        .filter((d) => d.detectionType === "import")
+        .map((d) => toRepoPath(scanPath, d.filePath)),
+    ),
+  ].sort();
+}
+
+/** Resolve real invocation sites inside the files the engine flagged.
+ * Returns [] for a file that imports an SDK but never calls it — correct:
+ * a re-export or type-only import is not a model call. */
 export function detectionsToCallSites(
   scanPath: string,
   detections: AiUsageDetection[],
+  files: ScannedFile[],
 ): AiCallSite[] {
-  return detections
-    .filter((d) => d.detectionType === "import")
-    .map((d) => ({
-      path: toRepoPath(scanPath, d.filePath),
-      line: d.lineNumber,
-      frameworkId: d.frameworkId,
-      matchedText: d.matchedText,
-    }));
+  const byPath = new Map(files.map((f) => [f.path, f]));
+  const sites: AiCallSite[] = [];
+
+  for (const path of detectionsToAiFiles(scanPath, detections)) {
+    const file = byPath.get(path);
+    if (!file) continue;
+    const frameworkId =
+      detections.find((d) => toRepoPath(scanPath, d.filePath) === path)?.frameworkId ?? "unknown";
+
+    file.content.split("\n").forEach((text, i) => {
+      const match = text.match(INVOCATION);
+      if (!match) return;
+      sites.push({ path, line: i + 1, frameworkId, matchedText: match[0].trim() });
+    });
+  }
+  return sites;
 }
 
 const KIND_BY_CATEGORY: Record<FrameworkCategory, SystemKind> = {

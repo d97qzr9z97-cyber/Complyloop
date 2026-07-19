@@ -1,4 +1,5 @@
 import type { Detector, RawFinding } from "../types.js";
+import { aiFilesOf } from "../lib.js";
 
 /** User-facing surfaces: rendered views, components, templates, messages. */
 const UI_PATH = /\.(tsx|jsx|vue|svelte|html|hbs|ejs)$/i;
@@ -16,7 +17,7 @@ const DISCLOSURE =
 export const missingDisclosure: Detector = {
   id: "missing-disclosure",
   run(ctx): RawFinding[] {
-    if (ctx.callSites.length === 0) return [];
+    if (aiFilesOf(ctx).length === 0) return [];
     if (ctx.files.some((f) => DISCLOSURE.test(f.content))) return [];
     const surfaces = ctx.files.filter(
       (f) => UI_PATH.test(f.path) || UI_CONTENT.test(f.content),

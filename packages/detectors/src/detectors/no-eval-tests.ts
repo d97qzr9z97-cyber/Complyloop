@@ -1,4 +1,5 @@
 import type { Detector, RawFinding } from "../types.js";
+import { aiFilesOf } from "../lib.js";
 
 const TEST_FILE = /(^|\/)(test|tests|__tests__|spec|e2e|evals?)\//i;
 const TEST_SUFFIX = /\.(test|spec|eval)\.[jt]sx?$|_test\.py$|^test_.*\.py$/i;
@@ -8,13 +9,13 @@ const EVAL_CONTENT = /\b(model|prompt|llm|completion|inference|eval)\b/i;
 export const noEvalTests: Detector = {
   id: "no-eval-tests",
   run(ctx): RawFinding[] {
-    if (ctx.callSites.length === 0) return [];
+    const aiFiles = aiFilesOf(ctx);
+    if (aiFiles.length === 0) return [];
     const testFiles = ctx.files.filter(
       (f) => TEST_FILE.test(f.path) || TEST_SUFFIX.test(f.path.split("/").pop() ?? ""),
     );
     const hasEvalTests = testFiles.some((f) => EVAL_CONTENT.test(f.content));
     if (hasEvalTests) return [];
-    const aiFiles = [...new Set(ctx.callSites.map((s) => s.path))];
     return [
       {
         detector: "no-eval-tests",

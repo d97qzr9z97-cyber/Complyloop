@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
   collectDetections,
+  detectionsToAiFiles,
   detectionsToCallSites,
   detectionsToSystems,
   systemForPath,
@@ -40,19 +41,87 @@ describe("collectDetections", () => {
 });
 
 describe("detectionsToCallSites", () => {
-  test("keeps only import detections (dependency/config carry no call line)", () => {
-    const sites = detectionsToCallSites("/repo", [
-      fakeDetection(),
-      fakeDetection({ detectionType: "dependency", lineNumber: 1 }),
-      fakeDetection({ detectionType: "config", lineNumber: 1 }),
-    ]);
+  const file = (content: string) => [{ path: "src/score.ts", content }];
+
+  test("resolves the REAL invocation line, not the engine's import line", () => {
+    // The engine reports lineNumber 13 (the import). The call is on line 4.
+    const sites = detectionsToCallSites(
+      "/repo",
+      [fakeDetection()],
+      file(["import OpenAI from 'openai';", "", "const c = new OpenAI();", "await c.chat.completions.create({});"].join("\n")),
+    );
     expect(sites).toHaveLength(1);
     expect(sites[0]).toEqual({
       path: "src/score.ts",
-      line: 13,
+      line: 4,
       frameworkId: "openai",
-      matchedText: "client.chat.completions.create",
+      matchedText: ".chat.completions.create(",
     });
+  });
+
+  test("regression: large file with the import far from the call (career-ops shape)", () => {
+    // Import line 49, call line 296 — the case that produced 3 false positives.
+    const lines = Array.from({ length: 400 }, () => "// filler");
+    lines[48] = "import { GoogleGenerativeAI } from '@google/generative-ai';";
+    lines[282] = "console.log('Calling Gemini...');";
+    lines[295] = "  const result = await model.generateContent([prompt]);";
+    const sites = detectionsToCallSites(
+      "/repo",
+      [fakeDetection({ lineNumber: 49, frameworkId: "google-generativeai" })],
+      file(lines.join("\n")),
+    );
+    expect(sites.map((s) => s.line)).toEqual([296]);
+  });
+
+  test("emits one site per invocation in a file", () => {
+    const sites = detectionsToCallSites(
+      "/repo",
+      [fakeDetection()],
+      file(["import OpenAI from 'openai';", "a.chat.completions.create({});", "b.embeddings.create({});"].join("\n")),
+    );
+    expect(sites.map((s) => s.line)).toEqual([2, 3]);
+  });
+
+  test("an import with no call produces no site (re-export / type-only import)", () => {
+    const sites = detectionsToCallSites(
+      "/repo",
+      [fakeDetection()],
+      file("export type { ChatCompletion } from 'openai/resources';"),
+    );
+    expect(sites).toEqual([]);
+  });
+
+  test("dependency/config detections never produce sites", () => {
+    const sites = detectionsToCallSites(
+      "/repo",
+      [
+        fakeDetection({ detectionType: "dependency", filePath: "package.json" }),
+        fakeDetection({ detectionType: "config", filePath: "config.yml" }),
+      ],
+      file("await c.chat.completions.create({});"),
+    );
+    expect(sites).toEqual([]);
+  });
+
+  test("generic members are not treated as invocations (precision guard)", () => {
+    const sites = detectionsToCallSites(
+      "/repo",
+      [fakeDetection()],
+      file(["import OpenAI from 'openai';", "testRunner.run();", "handler.call(this);"].join("\n")),
+    );
+    expect(sites).toEqual([]);
+  });
+});
+
+describe("detectionsToAiFiles", () => {
+  test("lists import-level AI files so repo-level detectors still fire", () => {
+    expect(
+      detectionsToAiFiles("/repo", [
+        fakeDetection(),
+        fakeDetection({ filePath: "src/other.ts" }),
+        fakeDetection({ detectionType: "dependency", filePath: "package.json" }),
+      ]),
+    ).toEqual(["src/other.ts", "src/score.ts"]);
   });
 });
 
