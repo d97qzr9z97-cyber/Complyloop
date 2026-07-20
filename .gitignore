@@ -8,3 +8,6 @@ schemas-json/
 
 # Regenerable tool output (`graphify update .`) — includes a cache dir
 graphify-out/
+
+# Local CLI scanner output from `complyloop scan .` (findings + reports)
+.complyloop/

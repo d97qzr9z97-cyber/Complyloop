@@ -1,5 +1,6 @@
 import { execFile } from "node:child_process";
-import { mkdtemp, readFile } from "node:fs/promises";
+import { mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
@@ -46,5 +47,30 @@ describe("argv: complyloop scan", () => {
     const { out } = await scan(["--label", "client/repo"]);
     const file = FindingsFile.parse(JSON.parse(await readFile(out, "utf-8")));
     expect(file.scan.repo_label).toBe("client/repo");
+  }, 60_000);
+});
+
+describe("argv: complyloop report", () => {
+  test("default emits a findings-report.html next to the findings file", async () => {
+    const { out: findings } = await scan([]);
+    const dir = join(findings, "..");
+    const { stdout } = await run(TSX, [MAIN, "report", findings]);
+    const htmlPath = join(dir, "findings-report.html");
+    expect(existsSync(htmlPath)).toBe(true);
+    const html = await readFile(htmlPath, "utf-8");
+    expect(html).toContain("not tender-ready");
+    expect(html).toContain("METHODOLOGY DRAFT");
+    expect(html.toLowerCase()).not.toContain("compliant");
+    expect(stdout).toContain("html:");
+    expect(stdout).toContain(htmlPath);
+  }, 60_000);
+
+  test("--out rewrites the destination path", async () => {
+    const { out: findings } = await scan([]);
+    const dir = await mkdtemp(join(tmpdir(), "complyloop-argv-"));
+    const custom = join(dir, "custom-report.html");
+    const { stdout } = await run(TSX, [MAIN, "report", findings, "--out", custom]);
+    expect(existsSync(custom)).toBe(true);
+    expect(stdout).toContain(`html: ${custom}`);
   }, 60_000);
 });

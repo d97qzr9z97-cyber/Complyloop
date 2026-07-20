@@ -1,0 +1,339 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`renderHtml — determinism (§8.6) > golden snapshot 1`] = `
+"<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>AI Readiness Report — acme-fintech</title>
+  <meta name="generator" content="complyloop-report"/>
+  <meta name="framework-pack" content="sdaia-ethics@2025.2"/>
+  <meta name="assessed-at" content="2026-07-19T12:00:00.000Z"/>
+  <meta name="methodology" content="draft"/>
+  <style>
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "Noto Sans", "Noto Naskh Arabic", sans-serif;
+  color: #1a1a1a; background: #fff;
+}
+.report {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 48px 56px 64px;
+  position: relative;
+}
+[dir="rtl"] .report { text-align: right; }
+h1 { font-size: 26px; margin: 0 0 12px; }
+h2 { font-size: 18px; margin: 28px 0 8px; border-bottom: 2px solid #111; padding-bottom: 4px; }
+h3 { font-size: 14px; margin: 0 0 4px; }
+p { margin: 6px 0; }
+p.intro { color: #555; font-size: 13px; margin-top: 0; }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0; font-size: 13px; }
+.kv dt { color: #777; font-weight: 600; }
+.kv dd { margin: 0; }
+code { font: 12px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: #f3f3f3; padding: 1px 4px; border-radius: 3px; }
+
+.score { margin: 20px 0 4px; }
+.score-row { display: flex; align-items: baseline; gap: 16px; margin-bottom: 12px; }
+.score-number { font-size: 56px; font-weight: 700; line-height: 1; letter-spacing: -1px; }
+.score-max { font-size: 22px; color: #777; font-weight: 500; }
+.zone-label { font-size: 16px; font-weight: 600; padding: 4px 10px; border-radius: 4px; }
+.zone-label.zone-red { background: #fde7e7; color: #9a1f1f; }
+.zone-label.zone-yellow { background: #fff3d6; color: #7a5500; }
+.zone-label.zone-green { background: #ddf3dd; color: #15481a; }
+.zone-bar { position: relative; height: 22px; border-radius: 4px; overflow: visible; background: #f3f3f3; margin-top: 6px; }
+.zone-seg { position: absolute; top: 0; height: 22px; }
+.zone-seg.red { background: #e35454; }
+.zone-seg.yellow { background: #f0c419; }
+.zone-seg.green { background: #4ea65a; }
+.zone-marker { position: absolute; top: -6px; bottom: -6px; width: 4px; background: #111; transform: translateX(-2px); box-shadow: 0 0 0 2px #fff; border-radius: 2px; }
+.zone-tick { position: absolute; top: 24px; font-size: 10px; color: #777; transform: translateX(-50%); }
+
+.gate-banner {
+  border: 1px solid #9a1f1f; background: #fde7e7; color: #5a1212;
+  padding: 12px 16px; border-radius: 6px; margin: 18px 0;
+}
+.gate-banner h2 { border: 0; margin-top: 0; color: #5a1212; }
+.gate-banner ul { margin: 6px 0 0; padding-inline-start: 18px; }
+.gate-banner li { margin: 2px 0; }
+
+.pillars { margin-top: 20px; }
+.pillar-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.pillar { border: 1px solid #e3e3e3; border-radius: 6px; padding: 10px 12px; background: #fafafa; }
+.pillar header { display: flex; justify-content: space-between; align-items: baseline; }
+.pillar-score { font-size: 18px; font-weight: 700; }
+.pillar-bar { height: 6px; background: #ececec; border-radius: 3px; margin-top: 6px; overflow: hidden; }
+.pillar-bar span { display: block; height: 100%; background: #4ea65a; }
+
+.callout { border-inline-start: 4px solid #2b6cb0; background: #f0f6fc; padding: 10px 14px; margin: 16px 0; }
+.callout h2 { border: 0; margin-top: 0; padding-bottom: 0; }
+
+table.gaps, table.overview { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+table.gaps th, table.gaps td, table.overview th, table.overview td {
+  text-align: start; padding: 6px 8px; border-bottom: 1px solid #ececec; vertical-align: top;
+}
+table.gaps thead th { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #777; border-bottom: 2px solid #111; }
+table.gaps td.rank { color: #777; width: 32px; }
+table.gaps td.points { font-weight: 700; color: #2b6cb0; white-space: nowrap; }
+table.gaps td.action .action-title { font-weight: 600; }
+table.gaps td.action .action-detail { color: #555; font-size: 12px; margin-top: 2px; }
+table.gaps td.action .badges { margin-top: 4px; }
+table.gaps td.effort { white-space: nowrap; }
+table.gaps .unit, table.overview .unit { color: #888; font-size: 11px; }
+table.gaps td.source code { font-weight: 600; }
+table.overview th { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #777; }
+table.overview td.num, table.overview th.num { text-align: end; width: 96px; }
+table.overview td.binding { background: #f0f6fc; font-weight: 600; }
+
+.badge { font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 6px; border-radius: 3px; margin-inline-end: 4px; }
+.badge.gate { background: #5a1212; color: #fff; }
+.badge.binding { background: #2b6cb0; color: #fff; }
+
+.empty { color: #555; font-style: italic; }
+
+footer { margin-top: 32px; padding-top: 12px; border-top: 1px solid #ddd; font-size: 12px; color: #555; }
+footer p { margin: 4px 0; }
+
+.watermark {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  display: flex; align-items: center; justify-content: center;
+  pointer-events: none; z-index: 9999;
+}
+.watermark span {
+  transform: rotate(-35deg);
+  font-size: 60px; font-weight: 800; letter-spacing: 4px;
+  color: rgba(180, 30, 30, 0.12);
+  border: 6px solid rgba(180, 30, 30, 0.12); padding: 10px 30px; border-radius: 12px;
+}
+
+@media print {
+  body { font-size: 11px; }
+  .report { padding: 24px; max-width: none; }
+  .zone-bar, .pillar-bar { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  h2 { page-break-after: avoid; }
+  table.gaps, table.overview { page-break-inside: auto; }
+  tr { page-break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+  <div class="watermark" aria-hidden="true"><span>METHODOLOGY DRAFT</span></div>
+<main class="report">
+  <header>
+    <h1>AI Readiness Report</h1>
+    <dl class="kv">
+    <dt>Client</dt><dd>acme-fintech</dd>
+    <dt>Framework pack</dt><dd>SDAIA AI Ethics Principles (fixture) (sdaia-ethics@2025.2)</dd>
+    <dt>Assessed</dt><dd>2026-07-19T12:00:00.000Z</dd>
+    <dt>Methodology</dt><dd>DRAFT</dd>
+    <dt>Inputs</dt><dd>Findings file: <code>sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa</code></dd>
+    </dl>
+  </header>
+  <section class="score">
+    <div class="score-row">
+      <span class="score-number">19<span class="score-max">/ 100</span></span>
+      <span class="zone-label zone-red">red · not tender-ready</span>
+    </div>
+    <div class="zone-bar" role="img" aria-label="not tender-ready">
+      <span class="zone-seg red" style="left:0;width:49%"></span>
+      <span class="zone-seg yellow" style="left:49%;width:30%"></span>
+      <span class="zone-seg green" style="left:79%;width:21%"></span>
+      <span class="zone-marker" style="left:19%"></span>
+      <span class="zone-tick" style="left:49%">49</span>
+      <span class="zone-tick" style="left:79%">79</span>
+    </div>
+  </section>
+  <section class="gate-banner">
+    <h2>Open gate controls cap the score</h2>
+    <p>The readiness score is capped at 49 until the following gate controls close:</p>
+    <ul>
+      <li><code>PD.3</code> — Title 1 (PD.3)</li>
+      <li><code>PD.14</code> — Title 2 (PD.14)</li>
+    </ul>
+  </section>
+  <section class="pillars">
+    <h2>Pillar scores</h2>
+    <div class="pillar-grid">
+      <article class="pillar" style="--pillar:10%">
+        <header><h3>Accountability &amp; Responsibility</h3><span class="pillar-score">10</span></header>
+        <div class="pillar-bar"><span style="width:10%"></span></div>
+      </article>
+      <article class="pillar" style="--pillar:10%">
+        <header><h3>Privacy &amp; Security</h3><span class="pillar-score">10</span></header>
+        <div class="pillar-bar"><span style="width:10%"></span></div>
+      </article>
+      <article class="pillar" style="--pillar:10%">
+        <header><h3>Transparency</h3><span class="pillar-score">10</span></header>
+        <div class="pillar-bar"><span style="width:10%"></span></div>
+      </article>
+      <article class="pillar" style="--pillar:10%">
+        <header><h3>Reliability &amp; Safety</h3><span class="pillar-score">10</span></header>
+        <div class="pillar-bar"><span style="width:10%"></span></div>
+      </article>
+    </div>
+  </section>
+  <aside class="callout">
+    <h2>Binding for third parties</h2>
+    <p>3 of 5 controls in this pack bind third parties. 3 of your open gaps are third-party binding.</p>
+  </aside>
+  <section class="block">
+    <h2>Priority actions</h2>
+    <p class="intro">Top 5 ranked by headline points per effort day. Gates first — they unlock the cap.</p>
+    <table class="gaps">
+      <thead><tr>
+        <th>#</th>
+        <th>+pts</th>
+        <th>Action</th>
+        <th>Pillar</th>
+        <th>Source</th>
+        <th>Effort</th>
+        <th>Type</th>
+      </tr></thead>
+      <tbody>
+              <tr>
+          <td class="rank">1</td>
+          <td class="points">+10</td>
+          <td class="action"><div class="action-title">Title 1 (PD.3)</div><div class="action-detail">Author the accountable-AI-owner section of the AI governance policy.</div><div class="badges"><span class="badge gate">gate</span> <span class="badge binding">binding</span></div></td>
+          <td>Accountability &amp; Responsibility</td>
+          <td class="source"><code>PD.3</code></td>
+          <td class="effort">3<span class="unit">d</span></td>
+          <td class="rtype">Document</td>
+        </tr>
+              <tr>
+          <td class="rank">2</td>
+          <td class="points">+10</td>
+          <td class="action"><div class="action-title">Title 2 (PD.14)</div><div class="action-detail">Produce an impact assessment for the credit-scoring model.</div><div class="badges"><span class="badge gate">gate</span></div></td>
+          <td>Accountability &amp; Responsibility</td>
+          <td class="source"><code>PD.14</code></td>
+          <td class="effort">4<span class="unit">d</span></td>
+          <td class="rtype">Document</td>
+        </tr>
+              <tr>
+          <td class="rank">3</td>
+          <td class="points">+10</td>
+          <td class="action"><div class="action-title">Title 3 (PID.1)</div><div class="action-detail">Remediation 3 for control PID.1</div><div class="badges"><span class="badge binding">binding</span></div></td>
+          <td>Privacy &amp; Security</td>
+          <td class="source"><code>PID.1</code></td>
+          <td class="effort">1.5<span class="unit">d</span></td>
+          <td class="rtype">Process</td>
+        </tr>
+              <tr>
+          <td class="rank">4</td>
+          <td class="points">+10</td>
+          <td class="action"><div class="action-title">Title 4 (BV.1)</div><div class="action-detail">Remediation 4 for control BV.1</div></td>
+          <td>Reliability &amp; Safety</td>
+          <td class="source"><code>BV.1</code></td>
+          <td class="effort">2<span class="unit">d</span></td>
+          <td class="rtype">Code fix</td>
+        </tr>
+              <tr>
+          <td class="rank">5</td>
+          <td class="points">+10</td>
+          <td class="action"><div class="action-title">Title 5 (DM.1)</div><div class="action-detail">Remediation 5 for control DM.1</div><div class="badges"><span class="badge binding">binding</span></div></td>
+          <td>Transparency</td>
+          <td class="source"><code>DM.1</code></td>
+          <td class="effort">1<span class="unit">d</span></td>
+          <td class="rtype">Code fix</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+  <section class="block">
+    <h2>Third-party binding priority</h2>
+    <p class="intro">3 of your open gaps bind third parties — the subset a vendor must close before bidding on Saudi government AI work.</p>
+    <table class="gaps">
+      <thead><tr>
+        <th>#</th>
+        <th>+pts</th>
+        <th>Action</th>
+        <th>Pillar</th>
+        <th>Source</th>
+        <th>Effort</th>
+        <th>Type</th>
+      </tr></thead>
+      <tbody>
+              <tr>
+          <td class="rank">1</td>
+          <td class="points">+10</td>
+          <td class="action"><div class="action-title">Title 1 (PD.3)</div><div class="action-detail">Author the accountable-AI-owner section of the AI governance policy.</div><div class="badges"><span class="badge gate">gate</span> <span class="badge binding">binding</span></div></td>
+          <td>Accountability &amp; Responsibility</td>
+          <td class="source"><code>PD.3</code></td>
+          <td class="effort">3<span class="unit">d</span></td>
+          <td class="rtype">Document</td>
+        </tr>
+              <tr>
+          <td class="rank">3</td>
+          <td class="points">+10</td>
+          <td class="action"><div class="action-title">Title 3 (PID.1)</div><div class="action-detail">Remediation 3 for control PID.1</div><div class="badges"><span class="badge binding">binding</span></div></td>
+          <td>Privacy &amp; Security</td>
+          <td class="source"><code>PID.1</code></td>
+          <td class="effort">1.5<span class="unit">d</span></td>
+          <td class="rtype">Process</td>
+        </tr>
+              <tr>
+          <td class="rank">5</td>
+          <td class="points">+10</td>
+          <td class="action"><div class="action-title">Title 5 (DM.1)</div><div class="action-detail">Remediation 5 for control DM.1</div><div class="badges"><span class="badge binding">binding</span></div></td>
+          <td>Transparency</td>
+          <td class="source"><code>DM.1</code></td>
+          <td class="effort">1<span class="unit">d</span></td>
+          <td class="rtype">Code fix</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+  <section class="block">
+    <h2>Gap plan overview by lifecycle stage</h2>
+    <p class="intro">Per-stage subtotals across all 5 open gaps. Plan &amp; Design feeds Prepare, Prepare feeds Build, Build feeds Deploy — gaps compound downstream.</p>
+    <table class="overview">
+      <thead><tr>
+        <th>Lifecycle stage</th>
+        <th>Open</th>
+        <th>Pts available</th>
+        <th>Effort (days)</th>
+        <th>Binding open</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td class="stage">Plan &amp; Design</td>
+          <td class="num open">2</td>
+          <td class="num">+20</td>
+          <td class="num">7</td>
+          <td class="num binding">1</td>
+        </tr>
+        <tr>
+          <td class="stage">Prepare Input Data</td>
+          <td class="num open">1</td>
+          <td class="num">+10</td>
+          <td class="num">1.5</td>
+          <td class="num binding">1</td>
+        </tr>
+        <tr>
+          <td class="stage">Build &amp; Validate</td>
+          <td class="num open">1</td>
+          <td class="num">+10</td>
+          <td class="num">2</td>
+          <td class="num binding">0</td>
+        </tr>
+        <tr>
+          <td class="stage">Deploy &amp; Monitor</td>
+          <td class="num open">1</td>
+          <td class="num">+10</td>
+          <td class="num">1</td>
+          <td class="num binding">1</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+  <footer>
+    <p>Top 5 of 5 actions shown · full plan reaches 69/100 in ~3 weeks</p>
+    <p>pack status: methodology DRAFT · Client-confidential — handle per engagement letter</p>
+  </footer>
+</main>
+</body>
+</html>
+"
+`;

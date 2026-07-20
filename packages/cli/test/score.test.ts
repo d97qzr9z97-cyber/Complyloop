@@ -1,9 +1,9 @@
-import { mkdtemp, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 import { GATE_CAP } from "@complyloop/shared";
-import { runScan, runScore } from "../src/index.js";
+import { runReport, runScan, runScore } from "../src/index.js";
 import { FIXTURE_DIR, fakeDetection, fakeEngine, fakeScanResult } from "./helpers.js";
 
 const ASSESSED_AT = "2026-07-19T13:00:00.000Z";
@@ -118,5 +118,83 @@ describe("runScore — the §5 1.6 teaser on the SDAIA checklist pack", () => {
     const state = (id: string) => assessment.controls.find((c) => c.id === id)!.state;
     expect(state("SDAIA-PD-01")).toBe("satisfied");
     expect(state("SDAIA-PD-05")).toBe("satisfied");
+  });
+});
+
+describe("runReport — complyloop report emits HTML next to the findings file", () => {
+  test("HTML report reflects the assessment and drafts a methodology watermark", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "complyloop-"));
+    const findingsPath = join(dir, "findings.json");
+    await runScan({
+      scanPath: FIXTURE_DIR,
+      startedAt: "2026-07-19T12:00:00.000Z",
+      repoLabel: "acme-fintech",
+      includeContext: false,
+      engine: fakeEngine([fakeDetection()]),
+      outFile: findingsPath,
+    });
+
+    const { assessment, packStatus, htmlPath, pdfPath } = await runReport({
+      findingsPath,
+      assessedAt: ASSESSED_AT,
+    });
+    expect(packStatus).toBe("draft");
+    expect(assessment.zone).toBe("red");
+    expect(htmlPath).toBe(join(dir, "findings-report.html"));
+    expect(pdfPath).toBeNull();
+
+    const html = await readFile(htmlPath!, "utf-8");
+    expect(html).toContain(`<span class="score-number">${assessment.score}`);
+    expect(html).toContain("not tender-ready");
+    expect(html).toContain("METHODOLOGY DRAFT"); // pack is draft
+    expect(html).toContain("PD.3"); // SDAIA gate named by question code
+    expect(html).toContain("PD.14");
+    // language discipline (§8.1) — never "compliant"
+    expect(html.toLowerCase()).not.toContain("compliant");
+    // determinism — the report never calls new Date(); the header carries
+    // the caller-supplied assessed_at verbatim.
+    expect(html).toContain(ASSESSED_AT);
+  });
+
+  test("--out redirects the HTML path", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "complyloop-"));
+    const findingsPath = join(dir, "findings.json");
+    await runScan({
+      scanPath: FIXTURE_DIR,
+      startedAt: "2026-07-19T12:00:00.000Z",
+      repoLabel: "acme-fintech",
+      includeContext: false,
+      engine: fakeEngine([fakeDetection()]),
+      outFile: findingsPath,
+    });
+    const out = join(dir, "custom.html");
+    const { htmlPath, pdfPath } = await runReport({
+      findingsPath,
+      outPath: out,
+      assessedAt: ASSESSED_AT,
+    });
+    expect(htmlPath).toBe(out);
+    expect(pdfPath).toBeNull();
+  });
+
+  test("--locale ar renders RTL HTML", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "complyloop-"));
+    const findingsPath = join(dir, "findings.json");
+    await runScan({
+      scanPath: FIXTURE_DIR,
+      startedAt: "2026-07-19T12:00:00.000Z",
+      repoLabel: "acme-fintech",
+      includeContext: false,
+      engine: fakeEngine([fakeDetection()]),
+      outFile: findingsPath,
+    });
+    const { htmlPath } = await runReport({
+      findingsPath,
+      locale: "ar",
+      assessedAt: ASSESSED_AT,
+    });
+    const html = await readFile(htmlPath!, "utf-8");
+    expect(html).toContain('dir="rtl"');
+    expect(html).toContain('lang="ar"');
   });
 });

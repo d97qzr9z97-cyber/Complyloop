@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 import { FindingsFile, MAX_CONTEXT_CHARS } from "@complyloop/shared";
-import { runScan, type ScanCommandOptions } from "../src/index.js";
+import { runScan, type ScanCommandOptions, type ScanProgress } from "../src/index.js";
 import { FIXTURE_DIR, fakeDetection, fakeEngine, fakeScanResult } from "./helpers.js";
 
 const STARTED_AT = "2026-07-19T12:00:00.000Z";
@@ -107,5 +107,62 @@ describe("runScan on the seeded fixture (fake engine → real detectors)", () =>
     );
     expect(file.systems).toEqual([]);
     expect(file.findings.every((f) => f.system === undefined)).toBe(true);
+  });
+});
+
+describe("runScan — onProgress event stream (§0 UX)", () => {
+  test("emits walk → translate → detect(×N) → write in order with stable fields", async () => {
+    const events: ScanProgress[] = [];
+    const eventsPathOrder: ScanProgress["phase"][] = [];
+    const tmp = await mkdtemp(join(tmpdir(), "complyloop-progress-"));
+    const out = join(tmp, "findings.json");
+    await runScan(
+      baseOpts({
+        outFile: out,
+        onProgress: (e) => {
+          events.push(e);
+          eventsPathOrder.push(e.phase);
+        },
+      }),
+    );
+
+    // Stage 1: the phase order must be walk → translate → (detect × DETECTORS) → write.
+    // We assert the order strictly by checking sorted unique phases preserve walk < translate < any detect < write.
+    const phases = eventsPathOrder;
+    const lastWalk = phases.lastIndexOf("walk");
+    const lastTranslate = phases.lastIndexOf("translate");
+    const firstDetect = phases.indexOf("detect");
+    const firstWrite = phases.indexOf("write");
+    expect(lastWalk).toBeGreaterThanOrEqual(0);
+    expect(lastTranslate).toBeGreaterThan(lastWalk);
+    expect(firstDetect).toBeGreaterThan(lastTranslate);
+    expect(firstWrite).toBeGreaterThan(firstDetect);
+
+    // Stage 2: there are exactly 8 detector events (one per DETECTOR).
+    const detectEvents = events.filter((e): e is Extract<ScanProgress, { phase: "detect" }> => e.phase === "detect");
+    expect(detectEvents).toHaveLength(8);
+    // each detector id appears once
+    const ids = new Set(detectEvents.map((e) => e.detector));
+    expect(ids.size).toBe(8);
+
+    // Stage 3: walk event carries the file count; write event carries the out path.
+    const walkEvent = events.find((e): e is Extract<ScanProgress, { phase: "walk" }> => e.phase === "walk")!;
+    expect(walkEvent.files).toBeGreaterThan(0);
+    const writeEvent = events.find((e): e is Extract<ScanProgress, { phase: "write" }> => e.phase === "write")!;
+    expect(writeEvent.out).toBe(out);
+
+    // Stage 4: a `--no-context` style run still emits the same phases — UX must
+    // never depend on context-stripped flag shape; only events of the same
+    // structure are emitted. Re-run with includeContext:false to prove stability.
+    const events2: ScanProgress[] = [];
+    const out2 = join(tmp, "findings2.json");
+    await runScan(
+      baseOpts({
+        outFile: out2,
+        includeContext: false,
+        onProgress: (e) => events2.push(e),
+      }),
+    );
+    expect(events2.map((e) => e.phase)).toEqual(events.map((e) => e.phase));
   });
 });

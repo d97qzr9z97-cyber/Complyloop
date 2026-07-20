@@ -37,6 +37,9 @@ export interface ScoreCommandOptions {
 
 export interface ScoreCommandResult {
   assessment: AssessmentResult;
+  /** The loaded pack — surfaced so the CLI renderer can mirror the HTML
+   *  report (pillar cards, question codes, badges) without reloading it. */
+  pack: FrameworkPack;
   teaser: string;
 }
 
@@ -85,7 +88,7 @@ export async function runScore(opts: ScoreCommandOptions): Promise<ScoreCommandR
     },
   });
 
-  return { assessment, teaser: renderTeaser(assessment, pack.status, warnings) };
+  return { assessment, pack, teaser: renderTeaser(assessment, pack.status, warnings) };
 }
 
 const ZONE_LABEL: Record<Zone, string> = {

@@ -1,0 +1,35 @@
+/** §0 UX — color palette. picocolors auto-disables when stdout is not a TTY
+ * (or NO_COLOR is set, or CI=1), so piped/CI output stays plain. The CLI's
+ * argv tests rely on this: stripped text still contains `html:` etc.
+ *
+ * Brand palette mirrors the HTML report so terminal + report feel like one
+ * product: teal brand, and the §1.4 zone red/yellow/green. */
+
+import c from "picocolors";
+
+export const color = c;
+
+export const BRAND = "#2b6cb0";
+export const brand = c.blue;
+
+export const zone = {
+  red: c.red,
+  yellow: c.yellow,
+  green: c.green,
+};
+
+export const dim = c.dim;
+export const bold = c.bold;
+export const inverse = c.inverse;
+
+/** True when ANSI escapes will actually reach the terminal. picocolors
+ *  respects NO_COLOR / CI / non-TTY; we expose the same predicate so the
+ *  progress bar and brand header can gate themselves independently. */
+export const supportsColor: boolean = c.isColorSupported;
+
+/** Strip ANSI escapes from a string — used in snapshot tests so the golden
+ *  file is readable on any terminal, color or not. */
+export function stripAnsi(s: string): string {
+  // eslint-disable-next-line no-control-regex
+  return s.replace(/\x1b\[[0-9;]*m/g, "");
+}

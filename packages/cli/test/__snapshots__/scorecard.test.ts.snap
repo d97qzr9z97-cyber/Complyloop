@@ -1,0 +1,36 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`renderScorecard — terminal mirror of the HTML report (§5 1.6) > golden snapshot (plain) 1`] = `
+"Readiness score  · sdaia-ethics@2025.2 — methodology DRAFT
+▲
+████████████████████████████████████████
+0                  49         79 100
+0/100 RED · not tender-ready
+⚠ Open gate controls cap the score at 49
+  PD.3   Did you define human oversight processes with the appropriate KPIs and assign responsibility to the relevant parties?
+  PD.14  Did you conduct an impact analysis on how the AI system affects fundamental human rights and cultural values? Did...
+
+Pillars
+  ························   0/100  fairness
+  ························   0/100  privacy security
+  ························   0/100  humanity
+  ························   0/100  social benefit
+  ························   0/100  transparency
+  ························   0/100  accountability
+  ························   0/100  reliability safety
+
+Top 5 of 75 gaps
++2pts   PD.3        ~3d document [GATE]
+        Did you define human oversight processes with …
++2pts   PD.14       ~3d document [GATE 3P]
+        Did you conduct an impact analysis on how the …
++1pts   BV.2        ~2d process  [3P]
+        Are there defined processes that outline proce…
++1pts   BV.3        ~2d process  [3P]
+        Are there defined processes that outline proce…
++1pts   BV.4        ~2d process  [3P]
+        Is there an established mechanism of communica…
+
+Full plan reaches 77/100 in ~38 weeks
+pack status: methodology DRAFT · Client-confidential — handle per engagement letter"
+`;

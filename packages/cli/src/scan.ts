@@ -7,6 +7,7 @@ import {
   type Finding,
 } from "@complyloop/shared";
 import {
+  DETECTORS,
   discoverHttpAiUsage,
   runDetectors,
   type ScanContext,
@@ -56,7 +57,20 @@ export interface ScanCommandOptions {
   outFile?: string;
   /** test seam — defaults to the pinned systima engine */
   engine?: Engine;
+  /** Optional UX hook. Core stays UX-agnostic; main.ts wires it to a progress
+   *  bar. Events are emitted in a stable order so tests can assert on them. */
+  onProgress?: (e: ScanProgress) => void;
 }
+
+/** Stable progress event stream. discriminant: `phase`. The CLI renders a
+ *  multi-phase single-line bar from these; tests assert on ordering. Variants
+ *  with `error` carry a message so the UI can render a non-fatal warning
+ *  (e.g. an unreadable file during the read phase) without aborting. */
+export type ScanProgress =
+  | { phase: "walk"; files: number }
+  | { phase: "translate"; callSites: number; aiFiles: number }
+  | { phase: "detect"; detector: string; fired: number }
+  | { phase: "write"; out: string };
 
 export interface ScanCommandResult {
   file: FindingsFile;
@@ -65,8 +79,10 @@ export interface ScanCommandResult {
 
 export async function runScan(opts: ScanCommandOptions): Promise<ScanCommandResult> {
   const engine = opts.engine ?? systimaEngine;
+  const emit = opts.onProgress ?? (() => {});
 
   const [result, walked] = await Promise.all([engine.scan(opts.scanPath), engine.walk(opts.scanPath)]);
+  emit({ phase: "walk", files: walked.length });
   const files = await readSources(opts.scanPath, walked);
 
   const detections = collectDetections(result);
@@ -80,12 +96,15 @@ export async function runScan(opts: ScanCommandOptions): Promise<ScanCommandResu
     callSites: [...detectionsToCallSites(opts.scanPath, detections, files), ...http.callSites],
     aiFiles: [...new Set([...engineAiFiles, ...http.aiFiles])].sort(),
   };
+  emit({ phase: "translate", callSites: ctx.callSites.length, aiFiles: ctx.aiFiles?.length ?? 0 });
 
   const systems = detectionsToSystems(opts.scanPath, result);
   const httpOnlyFiles = http.aiFiles.filter((f) => !engineAiFiles.includes(f));
   const httpSystem = httpUsageToSystem(httpOnlyFiles, systems.length + 1);
   if (httpSystem) systems.push(httpSystem);
-  const raw = runDetectors(ctx);
+  const raw = runDetectors(ctx, DETECTORS, (d, fired) =>
+    emit({ phase: "detect", detector: d.id, fired }),
+  );
 
   const findings: Finding[] = raw.map((r, i) => ({
     id: `f-${String(i + 1).padStart(3, "0")}`,
@@ -115,6 +134,9 @@ export async function runScan(opts: ScanCommandOptions): Promise<ScanCommandResu
     findings,
   });
 
-  if (opts.outFile) await writeFile(opts.outFile, `${JSON.stringify(file, null, 2)}\n`, "utf-8");
+  if (opts.outFile) {
+    await writeFile(opts.outFile, `${JSON.stringify(file, null, 2)}\n`, "utf-8");
+    emit({ phase: "write", out: opts.outFile });
+  }
   return { file, detectionCount: detections.length };
 }

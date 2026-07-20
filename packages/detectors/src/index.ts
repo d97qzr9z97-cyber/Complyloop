@@ -20,8 +20,21 @@ export const DETECTORS: readonly Detector[] = [
   noKillSwitch,
 ];
 
-export function runDetectors(ctx: ScanContext, detectors = DETECTORS): RawFinding[] {
-  return detectors.flatMap((d) => d.run(ctx));
+export function runDetectors(
+  ctx: ScanContext,
+  detectors = DETECTORS,
+  /** Optional per-detector callback. UX-agnostic: the CLI uses it to render a
+   *  progress bar per detector pass; tests use it to assert order. Called
+   *  once per detector with the count of findings it produced. */
+  onDetector?: (detector: Detector, fired: number) => void,
+): RawFinding[] {
+  const out: RawFinding[] = [];
+  for (const d of detectors) {
+    const r = d.run(ctx);
+    onDetector?.(d, r.length);
+    out.push(...r);
+  }
+  return out;
 }
 
 export * from "./types.js";

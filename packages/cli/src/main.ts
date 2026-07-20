@@ -1,41 +1,106 @@
 import { parseArgs } from "node:util";
-import { basename, resolve } from "node:path";
-import type { RiskTier, Severity } from "@complyloop/shared";
+import { readFile } from "node:fs/promises";
+import { existsSync as fsExistsSync } from "node:fs";
+import { mkdir } from "node:fs/promises";
+import { basename, dirname, resolve } from "node:path";
+import { FrameworkPack, type RiskTier, type Severity } from "@complyloop/shared";
 import { runScan } from "./scan.js";
 import { runScore } from "./score.js";
+import { runReport } from "./report.js";
+import { printBrandHeader, renderUsage, supportsColor } from "./ui/brand.js";
+import { color as colorPicocolors } from "./ui/theme.js";
+import { createScanReporter, createReportReporter } from "./ui/progress.js";
+import { renderScorecard } from "./ui/scorecard.js";
 
-/** argv entry point. Logic lives in scan.ts/score.ts (testable); this file
- * only parses and prints. Run via `pnpm --filter @complyloop/cli complyloop`. */
+/** argv entry point. Logic lives in scan.ts/score.ts/report.ts (testable);
+ * this file only parses and prints. Run via `pnpm --filter @complyloop/cli complyloop`.
+ *
+ * Defaults are natural-language friendly: scan writes to `.complyloop/findings.json`
+ * inside the scan target, and score/report read from there by default — so the
+ * typical flow is `complyloop scan .` → `complyloop score` → `complyloop report`
+ * without ever mentioning a JSON file. Pass `--out` (scan) or a positional
+ * (score/report) to override.
+ *
+ * UX (§0 brand + progress + scorecard): picocolors auto-strips under non-TTY
+ * / NO_COLOR / CI; `--plain` forces plain even on a TTY. The argv tests assert
+ * on stable substrings ("html:", "context stripped", etc.) so they pass either
+ * way. Brand + progress gate on TTY explicitly; the colored scorecard keeps the
+ * text semantics stable because picocolors strips when piped. */
 
-const USAGE = `complyloop — AI governance evidence engine (client side)
+/** Default findings path inside a scanned repo — convention over configuration.
+ *  Lives in `.complyloop/` (gitignore it; it's local scanner output, not source). */
+function defaultFindingsPath(scanPath: string): string {
+  return resolve(scanPath, ".complyloop", "findings.json");
+}
 
-  complyloop scan <path> [--out findings.json] [--no-context] [--label name] [--commit sha]
-  complyloop score <findings.json> [--pack path] [--intake answers.json]
-                  [--intake-def path] [--risk-tier high|limited|minimal] [--client name]
-`;
+/** Resolve where score/report should read findings from when no path is given.
+ *  Prefers the one produced by a prior `scan .` in the cwd, falls back to
+ *  `./.complyloop/findings.json` (which may not exist — the caller will error). */
+function resolveFindingsArgument(positional: string | undefined): string {
+  if (positional) return positional;
+  // Look in cwd first (typical: scan . → score), then in scan-target defaults
+  // we can't infer — just return the cwd-relative default so the error points
+  // the user there.
+  return resolve(process.cwd(), ".complyloop", "findings.json");
+}
+
+/** Render a command suggestion in cyan when colors are on, plain otherwise. */
+function colorCmd(cmd: string): string {
+  return supportsColor && !!process.stdout.isTTY ? colorPicocolors.cyan(cmd) : cmd;
+}
+
+/** Path relative to cwd if inside cwd, else absolute. Cleaner for user output. */
+function relativeOrSelf(p: string): string {
+  const cwd = process.cwd();
+  if (p.startsWith(cwd + "/") || p === cwd) return "." + p.slice(cwd.length);
+  return p;
+}
+
+interface UxOptions {
+  plain: boolean;
+  tty: boolean;
+}
+
+function parseUx(values: { plain?: boolean }): UxOptions {
+  const plain = values.plain === true;
+  return { plain, tty: !plain && supportsColor && !!process.stdout.isTTY };
+}
+
+async function loadPack(packPath?: string): Promise<FrameworkPack> {
+  const { DEFAULT_PACK_PATH } = await import("./score.js");
+  return FrameworkPack.parse(JSON.parse(await readFile(packPath ?? DEFAULT_PACK_PATH, "utf-8")));
+}
 
 async function cmdScan(argv: string[]): Promise<void> {
   const { values, positionals } = parseArgs({
     args: argv,
     allowPositionals: true,
     options: {
-      out: { type: "string", default: "complyloop-findings.json" },
+      out: { type: "string" },
       // node:util parseArgs has no `--no-x` negation, so declare it explicitly.
       "no-context": { type: "boolean", default: false },
       label: { type: "string" },
       commit: { type: "string" },
+      plain: { type: "boolean", default: false },
     },
   });
-  const scanPath = positionals[0];
-  if (!scanPath) throw new Error("scan requires a path");
+  const scanPathRaw = positionals[0];
+  if (!scanPathRaw) throw new Error("scan requires a path — use `complyloop scan .`");
+  const scanPath = resolve(scanPathRaw);
+  // Convention: write findings inside the scanned repo at .complyloop/findings.json
+  const outFile = values.out ?? defaultFindingsPath(scanPath);
+  const ux = parseUx(values);
+  if (ux.tty) printBrandHeader({ tty: ux.tty });
 
+  await mkdir(dirname(outFile), { recursive: true });
   const { file, detectionCount } = await runScan({
-    scanPath: resolve(scanPath),
+    scanPath,
     startedAt: new Date().toISOString(),
-    repoLabel: values.label ?? basename(resolve(scanPath)),
+    repoLabel: values.label ?? basename(scanPath),
     ...(values.commit !== undefined && { commit: values.commit }),
     includeContext: !values["no-context"],
-    outFile: values.out,
+    outFile,
+    onProgress: createScanReporter({ tty: ux.tty }),
   });
 
   const bySeverity = file.findings.reduce<Record<Severity, number>>(
@@ -48,7 +113,9 @@ async function cmdScan(argv: string[]): Promise<void> {
       .map((s) => `${s}:${bySeverity[s] ?? 0}`)
       .join(" ")})`,
   );
-  console.log(`findings file: ${values.out}${file.scan.context_included ? "" : " (context stripped)"}`);
+  const relOut = relativeOrSelf(outFile);
+  console.log(`findings file: ${relOut}${file.scan.context_included ? "" : " (context stripped)"}`);
+  console.log(`next: ${colorCmd("complyloop score")}`);
 }
 
 async function cmdScore(argv: string[]): Promise<void> {
@@ -61,15 +128,23 @@ async function cmdScore(argv: string[]): Promise<void> {
       "intake-def": { type: "string" },
       "risk-tier": { type: "string" },
       client: { type: "string" },
+      plain: { type: "boolean", default: false },
     },
   });
-  const findingsPath = positionals[0];
-  if (!findingsPath) throw new Error("score requires a findings file");
+  const findingsPath = resolveFindingsArgument(positionals[0]);
+  if (!fsExistsSync(findingsPath)) {
+    throw new Error(
+      `no findings file found at ${relativeOrSelf(findingsPath)}.\n` +
+        `Run ${colorCmd("complyloop scan .")} first, or pass a path: ${colorCmd("complyloop score <findings.json>")}`,
+    );
+  }
   const riskTier = values["risk-tier"];
   if (riskTier !== undefined && !["high", "limited", "minimal"].includes(riskTier))
     throw new Error(`invalid --risk-tier "${riskTier}"`);
+  const ux = parseUx(values);
+  if (ux.tty) printBrandHeader({ tty: ux.tty });
 
-  const { teaser } = await runScore({
+  const { assessment, pack, teaser } = await runScore({
     findingsPath,
     ...(values.pack !== undefined && { packPath: values.pack }),
     ...(values.intake !== undefined && { intakePath: values.intake }),
@@ -78,14 +153,76 @@ async function cmdScore(argv: string[]): Promise<void> {
     ...(values.client !== undefined && { client: values.client }),
     assessedAt: new Date().toISOString(),
   });
-  console.log(teaser);
+  if (ux.tty && !ux.plain) {
+    console.log(renderScorecard(assessment, pack));
+  } else {
+    console.log(teaser);
+  }
+  console.log(`next: ${colorCmd("complyloop report")}  →  full HTML/PDF report`);
+}
+
+async function cmdReport(argv: string[]): Promise<void> {
+  // node:util parseArgs has no `--no-x` negation, so flags are explicit.
+  const { values, positionals } = parseArgs({
+    args: argv,
+    allowPositionals: true,
+    options: {
+      pack: { type: "string" },
+      intake: { type: "string" },
+      "intake-def": { type: "string" },
+      "risk-tier": { type: "string" },
+      client: { type: "string" },
+      out: { type: "string" },
+      format: { type: "string" },
+      locale: { type: "string" },
+      plain: { type: "boolean", default: false },
+    },
+  });
+  const findingsPath = resolveFindingsArgument(positionals[0]);
+  if (!fsExistsSync(findingsPath)) {
+    throw new Error(
+      `no findings file found at ${relativeOrSelf(findingsPath)}.\n` +
+        `Run ${colorCmd("complyloop scan .")} first, or pass a path: ${colorCmd("complyloop report <findings.json>")}`,
+    );
+  }
+  const riskTier = values["risk-tier"];
+  if (riskTier !== undefined && !["high", "limited", "minimal"].includes(riskTier))
+    throw new Error(`invalid --risk-tier "${riskTier}"`);
+  const format = values.format;
+  if (format !== undefined && !["html", "pdf", "both"].includes(format))
+    throw new Error(`invalid --format "${format}"`);
+  const locale = values.locale;
+  if (locale !== undefined && !["en", "ar"].includes(locale))
+    throw new Error(`invalid --locale "${locale}"`);
+  const ux = parseUx(values);
+  if (ux.tty) printBrandHeader({ tty: ux.tty });
+
+  const { assessment, packStatus, htmlPath, pdfPath } = await runReport({
+    findingsPath,
+    ...(values.pack !== undefined && { packPath: values.pack }),
+    ...(values.intake !== undefined && { intakePath: values.intake }),
+    ...(values["intake-def"] !== undefined && { intakeDefPath: values["intake-def"] }),
+    ...(riskTier !== undefined && { riskTier: riskTier as RiskTier }),
+    ...(values.client !== undefined && { client: values.client }),
+    ...(values.out !== undefined && { outPath: values.out }),
+    ...(format !== undefined && { format: format as "html" | "pdf" | "both" }),
+    ...(locale !== undefined && { locale: locale as "en" | "ar" }),
+    assessedAt: new Date().toISOString(),
+    onProgress: createReportReporter({ tty: ux.tty }),
+  });
+  const draftTag = packStatus !== "reviewed" ? " — methodology DRAFT (report watermark applies)" : "";
+  console.log(`report ${assessment.pack}${draftTag}`);
+  console.log(`score ${assessment.score}/100 ${assessment.zone.toUpperCase()} · ${assessment.gap_plan.length} gaps`);
+  if (htmlPath) console.log(`html: ${relativeOrSelf(htmlPath)}`);
+  if (pdfPath) console.log(`pdf: ${relativeOrSelf(pdfPath)}`);
 }
 
 const [command, ...rest] = process.argv.slice(2);
 try {
   if (command === "scan") await cmdScan(rest);
   else if (command === "score") await cmdScore(rest);
-  else console.log(USAGE);
+  else if (command === "report") await cmdReport(rest);
+  else console.log(renderUsage());
 } catch (err) {
   console.error(`error: ${err instanceof Error ? err.message : String(err)}`);
   process.exitCode = 1;
