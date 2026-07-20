@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
 import { FrameworkPack, GATE_CAP } from "@complyloop/shared";
 import { score, type EvidenceInput } from "@complyloop/scoring";
-import { renderScorecard } from "../src/ui/scorecard.js";
+import { PANEL_WIDTH, justify, padTo, renderScorecard, visibleWidth } from "../src/ui/scorecard.js";
 import { stripAnsi } from "../src/ui/theme.js";
 
 const packPath = join(
@@ -113,5 +113,71 @@ describe("renderScorecard — terminal mirror of the HTML report (§5 1.6)", () 
 
   test("golden snapshot (plain)", () => {
     expect(renderScorecard(assessment, pack, { plain: true })).toMatchSnapshot();
+  });
+
+  // Regression: the gauge panel padded on `String.length`, which counts ANSI
+  // escape bytes. The plain snapshot stayed green (uniformly off by one)
+  // while the colored box — the only version a TTY user ever sees — came out
+  // ragged at 48/39/49/40 columns against a 50-column border. Width math must
+  // run on visible columns, so both modes are pinned here.
+  describe("gauge panel box alignment", () => {
+    const boxRows = (s: string): string[] =>
+      stripAnsi(s)
+        .split("\n")
+        .filter((l) => /^[│╭╰]/.test(l));
+
+    test("every box row is the same visible width as its border", () => {
+      const rows = boxRows(renderScorecard(assessment, pack, { plain: true }));
+      expect(rows.length).toBeGreaterThanOrEqual(3); // top + content + bottom
+      const widths = new Set(rows.map((r) => [...r].length));
+      expect([...widths]).toHaveLength(1);
+    });
+
+    test("box corners and edges are well-formed", () => {
+      const rows = boxRows(renderScorecard(assessment, pack, { plain: true }));
+      expect(rows.at(0)).toMatch(/^╭─+╮$/);
+      expect(rows.at(-1)).toMatch(/^╰─+╯$/);
+      for (const row of rows.slice(1, -1)) expect(row).toMatch(/^│ .* │$/);
+    });
+
+    test("the score is flush to the right edge of the panel", () => {
+      const rows = boxRows(renderScorecard(assessment, pack, { plain: true }));
+      const scoreRow = rows.find((r) => r.includes("Readiness score"));
+      expect(scoreRow).toBeDefined();
+      expect(scoreRow).toMatch(new RegExp(`${assessment.score} / 100 │$`));
+    });
+
+    // picocolors no-ops under a non-TTY runner, so rendering can't produce
+    // escapes here. Drive the width helpers directly with literal ANSI — this
+    // is the assertion that actually pins the colored-mode regression.
+    describe("width math ignores ANSI escapes", () => {
+      const RED = "\x1b[31m";
+      const RESET = "\x1b[39m";
+      const painted = `${RED}●${RESET} RED`;
+
+      test("visibleWidth counts columns, not escape bytes", () => {
+        expect(visibleWidth(painted)).toBe(5); // "● RED"
+        expect(painted.length).toBeGreaterThan(5); // the trap the old code fell into
+      });
+
+      test("padTo fills to PANEL_WIDTH visible columns regardless of color", () => {
+        expect(visibleWidth(padTo(painted))).toBe(PANEL_WIDTH);
+        expect(visibleWidth(padTo("● RED"))).toBe(PANEL_WIDTH);
+        // colored and plain rows land on identical visible width
+        expect(visibleWidth(padTo(painted))).toBe(visibleWidth(padTo("● RED")));
+      });
+
+      test("padTo never truncates content that already exceeds the width", () => {
+        const long = "x".repeat(PANEL_WIDTH + 10);
+        expect(padTo(long)).toBe(long);
+      });
+
+      test("justify puts both ends inside PANEL_WIDTH with color applied", () => {
+        const row = justify(`${RED}Readiness score${RESET}`, `${RED}0 / 100${RESET}`);
+        expect(visibleWidth(row)).toBe(PANEL_WIDTH);
+        expect(stripAnsi(row).startsWith("Readiness score")).toBe(true);
+        expect(stripAnsi(row).endsWith("0 / 100")).toBe(true);
+      });
+    });
   });
 });

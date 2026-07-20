@@ -11,12 +11,12 @@ product from this file alone. Read the whole file before starting any phase.
 
 ---
 
-## 0. Current state & handoff (updated 2026-07-19)
+## 0. Current state & handoff (updated 2026-07-20)
 
 **Repo:** private, github.com/d97qzr9z97-cyber/Complyloop, branch `main`.
-Run `pnpm install && pnpm test && pnpm typecheck` first — **156 tests across 7
-packages** must pass before and after your changes (plus 1 PDF test opt-in via
-`RUN_PDF_TESTS=1`). Node ≥20, pnpm 9 (via corepack).
+Run `pnpm install && pnpm test && pnpm typecheck` first — **tests across 7
+packages** must pass before and after your changes (43 CLI + other packages;
+plus 1 PDF test opt-in via `RUN_PDF_TESTS=1`). Node ≥20, pnpm 9 (via corepack).
 
 **Done (see §9 checklist for detail):** 1.0 monorepo + §4 schemas (`packages/shared`,
 with JSON Schema export via `pnpm schemas:export`); 1.1 scanner decision = wrap
@@ -37,7 +37,42 @@ Playwright print-to-PDF, full layout per §5 1.6 with lifecycle-stage grouping,
 third-party binding view/badges, SDAIA question-code parsing, draft watermark,
 i18n (`en.json` + `ar.json` stub), negative "no compliant" test, golden
 snapshot, byte-identical determinism; sample committed at
-`packages/report/sample/sdaia-report.html`.
+`packages/report/sample/sdaia-report.html`;
+**CLI UX enhancements (Jul 20):** interactive guided wizard (`complyloop` with no
+args on a TTY → Y/n prompts for scan/score/report/open, default `.complyloop/findings.json`
+path); rich ASCII gauge panel (box-drawn headline block with score/zone/dot, sits above
+zone bar); progress bars rewritten to stay visible (no `clearOnComplete`, per-phase ✓
+summary lines); shell aliases (`scan`/`score`/`report`) added to `~/.zshrc`.
+**Review pass (Jul 20, same day) — three defects found and fixed, CLI 43 → 60 tests:**
+(a) the gauge panel padded on `String.length`, which counts ANSI escape bytes, so the
+colored box (the only version a TTY user sees) rendered ragged at 48/39/49/40 columns
+against a 50-column border while the plain snapshot stayed green at a uniform off-by-one
+— width math now runs on visible columns via `visibleWidth`/`padTo`/`justify`;
+(b) `wizard.ts` shipped with zero tests despite exposing DI seams built for testing —
+now 7 tests covering every prompt branch; (c) `runScan` returned a clean
+"scanned 0 files, 0 findings" for a nonexistent path (a false all-clear from a
+compliance scanner) — now fails fast. Dead code removed from `progress.ts`.
+
+**New entrypoints a new agent must know:**
+- `complyloop` (no args, on a TTY) → `src/wizard.ts` `runWizard()`. If not a TTY or
+  `--plain` / `--help`, falls through to usage. The wizard auto-defaults the scan path
+  to cwd and findings to `.complyloop/findings.json`. Subcommands (`scan`/`score`/`report`)
+  still work directly for power users and non-interactive use.
+- Scorecard output now includes a rich ASCII gauge panel (box-drawn headline) before the
+  zone bar — `renderGaugePanel()` in `src/ui/scorecard.ts`. The snapshot test in
+  `test/scorecard.test.ts` pins the full layout including the box.
+- Progress bars (`src/ui/progress.ts`) no longer clear on complete; they emit per-phase
+  ✓ summary lines after finishing. Both `createScanReporter` and `createReportReporter`
+  use `clearOnComplete: false`.
+- `runWizard` takes an `engine?` DI seam (same shape as `runScan`) plus `rl` and
+  `openFile`, so `test/wizard.test.ts` drives the whole flow with scripted answers and
+  never shells out to `@systima/comply`.
+- **Any terminal box/column math must use `visibleWidth()` (visible columns), never
+  `String.length`** — picocolors escapes inflate `.length`. This bites twice: it also
+  means a non-TTY test runner makes picocolors a NO-OP, so colored output cannot be
+  asserted by rendering under vitest. Test the width helpers directly with literal
+  `\x1b[..m` strings instead — the plain snapshot alone will not catch a colored-mode
+  regression, which is exactly how the first one shipped.
 
 **Key wiring facts a new agent must know:**
 - Detectors do NOT import the scan engine. They take `ScanContext` (files + AI call
@@ -80,6 +115,11 @@ snapshot, byte-identical determinism; sample committed at
   regions it positively recognizes as foreign — unknown strings are never flagged.
 - `packages/cli/test/helpers.ts` `fakeEngine().walk()` hardcodes a fixture file
   list; add new fixture files there or the fake silently hides detectors.
+- `runScan` validates `scanPath` exists and is a directory before scanning. Both the
+  engine and the walker return empty for a missing path, so without the guard a typo'd
+  or wrongly-relative target reads as a clean "0 findings". Note `runScan` writes
+  `outFile` but does NOT create its parent directory — callers mkdir first (the wizard
+  does; so must any new caller).
 - Findings may legitimately have no `system` (§4.1 makes it optional): e.g. a
   residency signal in a config file with no AI detection, or repo-level findings.
 - Workspace packages export TS source directly (`main: ./src/index.ts`) — no build
@@ -634,6 +674,8 @@ Web UI in EN + AR. No self-serve billing yet — invoicing is manual.
       RTL + `--out` redirection; end-to-end smoke via the local
       `complyloop` launcher confirms a real scan → report round-trip.
 - [x] 1.2b Remaining 4 detectors — DONE July 2026: `no-human-checkpoint`, `no-kill-switch`, `data-residency-signal`, `missing-disclosure` (20 new tests, ≥1 negative case each). Two had no control to move, so the stub pack gained `SDAIA-PRI-02` (data residency, cited to **PDPL Article 29** transfer conditions) and `SDAIA-ACC-04` (abort/intervene strategy, cited to the ethics PDF's appendix questions **PD.4** and **PD.2**) → 12 controls. Fixture extended with `src/config.ts` (foreign region) and its README rewritten as the violation↔detector table; real-engine run now yields all 8 findings and a 0/100 RED teaser with 12 gaps
+- [x] **CLI UX enhancements (Jul 20):** progress bars stay visible (clearOnComplete: false, ✓ summaries); rich ASCII gauge panel in scorecard; interactive wizard (`complyloop` no args → guided flow); natural-language defaults (`.complyloop/findings.json`); shell aliases (`scan`/`score`/`report`)
+- [x] **Review + hardening of the UX pass (Jul 20)** — ANSI-aware box width math (colored gauge panel was ragged), 7 wizard tests via the existing DI seams, fail-fast `scanPath` validation, dead code removed from `progress.ts`. CLI 43 → 60 tests; full suite + typecheck green. **Open:** the `~/.zshrc` aliases `scan`/`score`/`report` are untracked machine-local state and shadow common tooling — namespace them (`cl-scan`) or drop them in favour of the `complyloop` launcher (founder decision, deliberately not changed by the review)
 - [ ] 1.7 Fixture repo red→green e2e in CI
 - [ ] Human review of SDAIA pack → `status: reviewed`, watermark off
 - [ ] → first real engagement (founder-run pipeline)

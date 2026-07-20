@@ -166,3 +166,26 @@ describe("runScan — onProgress event stream (§0 UX)", () => {
     expect(events2.map((e) => e.phase)).toEqual(events.map((e) => e.phase));
   });
 });
+
+describe("runScan — scan path validation (fail fast, §3 boundaries)", () => {
+  // Regression: both the engine and the walker return empty for a path that
+  // does not exist, so a typo'd (or wrongly-relative) target used to render as
+  // a clean "scanned 0 files, 0 findings" — a false all-clear from a
+  // compliance scanner. It must throw instead.
+  test("throws on a path that does not exist", async () => {
+    await expect(
+      runScan(baseOpts({ scanPath: join(FIXTURE_DIR, "does-not-exist-xyz") })),
+    ).rejects.toThrow(/scan path does not exist/);
+  });
+
+  test("throws when the path is a file rather than a directory", async () => {
+    await expect(
+      runScan(baseOpts({ scanPath: join(FIXTURE_DIR, "README.md") })),
+    ).rejects.toThrow(/not a directory/);
+  });
+
+  test("accepts the fixture directory", async () => {
+    const { file } = await runScan(baseOpts());
+    expect(file.scan.file_count).toBeGreaterThan(0);
+  });
+});

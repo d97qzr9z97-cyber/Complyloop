@@ -1,3 +1,4 @@
+import { existsSync, statSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import {
@@ -80,6 +81,18 @@ export interface ScanCommandResult {
 export async function runScan(opts: ScanCommandOptions): Promise<ScanCommandResult> {
   const engine = opts.engine ?? systimaEngine;
   const emit = opts.onProgress ?? (() => {});
+
+  // Fail fast on a bad target (§3 "validate at every system boundary"). Both
+  // the engine and the walker return empty for a path that does not exist, so
+  // a typo'd or wrongly-relative path otherwise renders as a clean
+  // "scanned 0 files" — the most dangerous possible output for a compliance
+  // scanner, since it reads as "nothing to worry about".
+  if (!existsSync(opts.scanPath)) {
+    throw new Error(`scan path does not exist: ${opts.scanPath}`);
+  }
+  if (!statSync(opts.scanPath).isDirectory()) {
+    throw new Error(`scan path is not a directory: ${opts.scanPath}`);
+  }
 
   const [result, walked] = await Promise.all([engine.scan(opts.scanPath), engine.walk(opts.scanPath)]);
   emit({ phase: "walk", files: walked.length });

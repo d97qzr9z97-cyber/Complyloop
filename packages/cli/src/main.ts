@@ -11,6 +11,7 @@ import { printBrandHeader, renderUsage, supportsColor } from "./ui/brand.js";
 import { color as colorPicocolors } from "./ui/theme.js";
 import { createScanReporter, createReportReporter } from "./ui/progress.js";
 import { renderScorecard } from "./ui/scorecard.js";
+import { runWizard } from "./wizard.js";
 
 /** argv entry point. Logic lives in scan.ts/score.ts/report.ts (testable);
  * this file only parses and prints. Run via `pnpm --filter @complyloop/cli complyloop`.
@@ -222,7 +223,14 @@ try {
   if (command === "scan") await cmdScan(rest);
   else if (command === "score") await cmdScore(rest);
   else if (command === "report") await cmdReport(rest);
-  else console.log(renderUsage());
+  else if (command === "--help" || command === "-h" || command === "help") {
+    console.log(renderUsage());
+  } else if (command === undefined && supportsColor && !!process.stdout.isTTY) {
+    // No subcommand + TTY: launch the guided wizard.
+    await runWizard();
+  } else {
+    console.log(renderUsage());
+  }
 } catch (err) {
   console.error(`error: ${err instanceof Error ? err.message : String(err)}`);
   process.exitCode = 1;

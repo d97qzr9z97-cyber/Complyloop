@@ -1,7 +1,13 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`renderScorecard — terminal mirror of the HTML report (§5 1.6) > golden snapshot (plain) 1`] = `
-"Readiness score  · sdaia-ethics@2025.2 — methodology DRAFT
+"╭────────────────────────────────────────────────╮
+│ Readiness score                        0 / 100 │
+│ ● RED · not tender-ready                       │
+│ capped by 2 open gates                         │
+│ sdaia-ethics@2025.2                            │
+╰────────────────────────────────────────────────╯
+
 ▲
 ████████████████████████████████████████
 0                  49         79 100

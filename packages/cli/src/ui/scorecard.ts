@@ -39,9 +39,10 @@ export function renderScorecard(
   const draft = pack.status !== "reviewed";
 
   const lines: string[] = [];
-  const title = `${bold("Readiness score")}  ${dim(`· ${a.pack}`)}${draft ? ` ${dim("— methodology DRAFT")}` : ""}`;
-  lines.push(colored ? title : stripAnsi(title));
-
+  // Rich gauge panel: big box-drawn score + zone + cap note. Acts as the
+  // headline visualization; the zone bar and pillars sit below it.
+  lines.push(renderGaugePanel(a, draft, colored));
+  lines.push("");
   lines.push(renderZoneBar(a, colored));
   if (a.capped_by_gates.length > 0) lines.push(renderGateBanner(a, byId, colored));
   lines.push("");
@@ -54,6 +55,68 @@ export function renderScorecard(
   lines.push(renderFooter(a, draft, colored));
   return lines.join("\n");
 }
+
+/** Big box-drawn headline panel — the visual punch above the zone bar.
+ *  Layout (PANEL_WIDTH content columns between the ` │` gutters):
+ *    ╭────────────────────────────────────────────────╮
+ *    │ Readiness score                       19 / 100 │
+ *    │ ● RED · not tender-ready                       │
+ *    │ capped by 2 open gates                         │
+ *    │ sdaia-ethics@2025.2                            │
+ *    ╰────────────────────────────────────────────────╯
+ *
+ *  Width math runs on VISIBLE columns, never on `String.length` — color
+ *  helpers inject ANSI escapes whose bytes must not count as padding, or
+ *  the colored box (what every TTY user sees) comes out ragged while the
+ *  plain snapshot stays green. `boxWidths` in the tests pins both modes.
+ */
+const PANEL_WIDTH = 46;
+
+function renderGaugePanel(a: AssessmentResult, draft: boolean, colored: boolean): string {
+  const paint = (fn: (s: string) => string, s: string) => (colored ? fn(s) : s);
+  const scoreStr = `${a.score} / 100`;
+  const label = "Readiness score";
+
+  const capLine =
+    a.capped_by_gates.length > 0
+      ? `capped by ${a.capped_by_gates.length} open gate${a.capped_by_gates.length === 1 ? "" : "s"}`
+      : draft
+        ? "methodology DRAFT — pack not yet human-reviewed"
+        : "";
+
+  const inner: string[] = [
+    justify(paint(bold, label), paint((s) => bold(zoneColor[a.zone](s)), scoreStr)),
+    padTo(`${paint(zoneColor[a.zone], "●")} ${a.zone.toUpperCase()} · ${ZONE_LABEL[a.zone]}`),
+    ...(capLine ? [padTo(capLine)] : []),
+    padTo(paint(dim, a.pack)),
+  ];
+
+  const rule = "─".repeat(PANEL_WIDTH + 2);
+  const top = paint(color.blue, `╭${rule}╮`);
+  const bot = paint(color.blue, `╰${rule}╯`);
+  const edge = paint(color.blue, "│");
+  return [top, ...inner.map((r) => `${edge} ${r} ${edge}`), bot].join("\n");
+}
+
+/** Visible column count — ANSI escapes occupy no columns. Exported because
+ *  a non-TTY test runner makes picocolors a no-op, so the escape-aware
+ *  padding is only assertable by driving these helpers directly. */
+export function visibleWidth(s: string): number {
+  return [...stripAnsi(s)].length;
+}
+
+/** Right-pad to PANEL_WIDTH visible columns. */
+export function padTo(s: string): string {
+  return s + " ".repeat(Math.max(0, PANEL_WIDTH - visibleWidth(s)));
+}
+
+/** Left text, right text, flush to the panel's two edges. */
+export function justify(left: string, right: string): string {
+  const gap = Math.max(1, PANEL_WIDTH - visibleWidth(left) - visibleWidth(right));
+  return `${left}${" ".repeat(gap)}${right}`;
+}
+
+export { PANEL_WIDTH };
 
 function renderZoneBar(a: AssessmentResult, colored: boolean): string {
   // 40-cell track: red fills RED_MAX/100%, yellow fills (79-49)%, green (100-79)%.
