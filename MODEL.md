@@ -41,6 +41,22 @@ mid-task.
 > bench for hard reasoning, and never main a Flash model on a product where
 > wrong output is a legal-liability problem.
 
+## Design surfaces → Claude Code + Fable 5 (not the engine driver)
+
+All visual/frontend work is reserved for **Claude Code using the Fable 5 model**
+(`claude-fable-5`), which is tuned for design/frontend. The engine driver
+(Kimi K2.7 Code, etc.) owns logic and correctness and should **not** restyle
+these surfaces:
+
+- `apps/platform` — Phase 2 web app UI (EN + AR)
+- `packages/report` — HTML/CSS visual layer + Arabic RTL styling (engine agent
+  still owns the report's data and i18n string contents)
+- `packages/cli/src/ui` — terminal gauge panel, zone bar, scorecard, progress bars
+- any public landing / marketing site
+
+Boundary: engine driver changes **what data is shown and whether it's correct**;
+Fable owns **how it looks**. See CLAUDE.md "Division of labor".
+
 ## The guardrail that makes a cheaper model safe here
 
 Whatever model runs, keep the repo discipline that keeps it on the rails:

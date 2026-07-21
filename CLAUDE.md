@@ -27,6 +27,24 @@ tier to build with.
 - Do NOT commit or push unless asked. Work on a branch, never main.
 - No hardcoded secrets — env vars, validated at startup.
 
+## Division of labor — design surfaces are reserved for Claude Code + Fable 5
+
+The engine agent (OpenCode) owns the deterministic engine and logic. **All
+visual/frontend surfaces are reserved for Claude Code using the Fable 5 model —
+do not restyle or redesign them.** Reserved surfaces:
+
+- `apps/platform` — the Phase 2 web app UI (EN + AR).
+- `packages/report` — the report's **visual layer**: HTML/CSS look, layout,
+  and Arabic RTL styling. (The engine agent still owns the report's data,
+  scoring inputs, and i18n string *contents* — just not the visual design.)
+- `packages/cli/src/ui` — the terminal visual UI: gauge panel, zone bar,
+  scorecard, progress bars.
+- Any public landing / marketing site.
+
+Rule of thumb for the engine agent: change **what data is shown and whether it
+is correct**; leave **how it looks** to Fable. If a task needs visual/layout
+work, note it and hand it back rather than restyling.
+
 ## graphify
 
 This project has a knowledge graph at `graphify-out/`.
