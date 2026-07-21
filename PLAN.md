@@ -15,8 +15,14 @@ product from this file alone. Read the whole file before starting any phase.
 
 **Repo:** private, github.com/d97qzr9z97-cyber/Complyloop, branch `main`.
 Run `pnpm install && pnpm test && pnpm typecheck` first — **tests across 7
-packages** must pass before and after your changes (43 CLI + other packages;
+packages** must pass before and after your changes (60 CLI + other packages;
 plus 1 PDF test opt-in via `RUN_PDF_TESTS=1`). Node ≥20, pnpm 9 (via corepack).
+
+**Which model to build with:** see `MODEL.md`. Short version — drive with a
+strong *coding*-tier model that has a generous request budget (correctness
+matters, but the work isn't research-hard); keep a big-budget reasoning model
+on the bench for the thinky bits; never main a cheap "Flash" tier on scoring
+logic, where a subtle bug ships wrong numbers to a paying client.
 
 **Done (see §9 checklist for detail):** 1.0 monorepo + §4 schemas (`packages/shared`,
 with JSON Schema export via `pnpm schemas:export`); 1.1 scanner decision = wrap
