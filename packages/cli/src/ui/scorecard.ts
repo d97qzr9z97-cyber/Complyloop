@@ -24,6 +24,11 @@ const ZONE_LABEL: Record<Zone, string> = {
 
 const TOP_N = 5;
 
+/** Fractional points → one decimal, trailing ".0" dropped (see report layout). */
+function fmtPoints(n: number): string {
+  return Number.isInteger(n) ? String(n) : n.toFixed(1);
+}
+
 export interface ScorecardOptions {
   /** force plain text even on a TTY (the `--plain` flag) */
   plain?: boolean;
@@ -45,6 +50,10 @@ export function renderScorecard(
   lines.push("");
   lines.push(renderZoneBar(a, colored));
   if (a.capped_by_gates.length > 0) lines.push(renderGateBanner(a, byId, colored));
+  if (a.gap_plan.length > 0) {
+    lines.push("");
+    lines.push(renderStartHint(a, byId, colored));
+  }
   lines.push("");
   lines.push(renderPillars(a, pack, colored));
   if (a.gap_plan.length > 0) {
@@ -151,6 +160,29 @@ function renderGateBanner(
   return out;
 }
 
+/** The three moves, in order of leverage — mirrors the HTML report's
+ *  "Where to start". Reads open_reason so it can say how many gaps are merely
+ *  unassessed (answer the intake) vs. confirmed in code (fix them). */
+function renderStartHint(
+  a: AssessmentResult,
+  byId: Map<string, Control>,
+  colored: boolean,
+): string {
+  const unassessed = a.controls.filter((c) => c.open_reason === "unassessed").length;
+  const gates = a.capped_by_gates.length;
+  const confirmedCode = a.controls.filter(
+    (c) => c.open_reason === "confirmed_gap" && byId.get(c.id)?.evidence_source === "scan",
+  ).length;
+  const head = bold("Where to start");
+  const rows = [
+    `  ${color.cyan("1.")} Answer the intake — ${bold(String(unassessed))} controls are unassessed, not failed`,
+    `  ${color.cyan("2.")} Close ${bold(String(gates))} open gate${gates === 1 ? "" : "s"} — they cap the score at 49`,
+    `  ${color.cyan("3.")} Fix ${bold(String(confirmedCode))} confirmed code finding${confirmedCode === 1 ? "" : "s"} from the scan`,
+  ];
+  const out = `${head}\n${rows.join("\n")}`;
+  return colored ? out : stripAnsi(out);
+}
+
 function renderPillars(a: AssessmentResult, pack: FrameworkPack, colored: boolean): string {
   const head = bold("Pillars");
   const rows = a.pillars.map((p) => {
@@ -170,8 +202,11 @@ function pillarLabel(pillar: string, _pack: FrameworkPack): string {
   return pillar.replace(/_/g, " ");
 }
 
+const GAP_TITLE_MAX = 68;
+
 function renderGaps(a: AssessmentResult, pack: FrameworkPack, colored: boolean): string {
   const byId = new Map<string, Control>(pack.controls.map((c) => [c.id, c]));
+  const reasonById = new Map(a.controls.map((c) => [c.id, c.open_reason]));
   const head = bold(`Top ${Math.min(TOP_N, a.gap_plan.length)} of ${a.gap_plan.length} gaps`);
   const rows = a.gap_plan.slice(0, TOP_N).map((g) => {
     const c = byId.get(g.control)!;
@@ -179,13 +214,18 @@ function renderGaps(a: AssessmentResult, pack: FrameworkPack, colored: boolean):
     const badges: string[] = [];
     if (c.gate) badges.push(colored ? zoneColor.red("GATE") : "GATE");
     if (c.third_party_binding) badges.push(colored ? color.blue("3P") : "3P");
+    const reason = reasonById.get(g.control);
+    if (reason) badges.push(dim(reason === "confirmed_gap" ? "confirmed" : "unassessed"));
     const badge = badges.length ? ` ${dim("[" + badges.join(" ") + "]")}` : "";
-    const ptsStr = `+${g.points}pts`.padEnd(7);
+    const ptsStr = `+${fmtPoints(g.points)}pts`.padEnd(7);
     const codeStr = color.cyan(code.padEnd(7));
     const eff = `~${g.effort_days}d`.padStart(7);
     const rtype = g.remediation_type.padEnd(8);
-    const title = (c.title_en.length > 48 ? c.title_en.slice(0, 46) + "…" : c.title_en);
-    const row = `${ptsStr} ${codeStr} ${eff} ${rtype}${badge}\n        ${title}`;
+    // The imperative action, not the checklist question — plus who owns it.
+    const action = c.action_en ?? c.title_en;
+    const title = action.length > GAP_TITLE_MAX ? action.slice(0, GAP_TITLE_MAX - 1) + "…" : action;
+    const owner = c.owner_role ? ` ${dim("· owner: " + c.owner_role.replace(/_/g, " "))}` : "";
+    const row = `${ptsStr} ${codeStr} ${eff} ${rtype}${badge}\n        ${title}${owner}`;
     return colored ? row : stripAnsi(row);
   });
   return colored ? `${head}\n${rows.join("\n")}` : stripAnsi(`${head}\n${rows.join("\n")}`);
@@ -194,7 +234,11 @@ function renderGaps(a: AssessmentResult, pack: FrameworkPack, colored: boolean):
 function renderFooter(a: AssessmentResult, draft: boolean, colored: boolean): string {
   const totalEffort = a.gap_plan.reduce((s, g) => s + g.effort_days, 0);
   const weeks = Math.ceil(totalEffort / 5);
-  const projected = Math.min(100, a.score + a.gap_plan.reduce((s, g) => s + g.points, 0));
+  // Project off raw_score (see report layout): the complete plan reaches 100.
+  const projected = Math.min(
+    100,
+    Math.round(a.raw_score + a.gap_plan.reduce((s, g) => s + g.points, 0)),
+  );
   const footerLine = `Full plan reaches ${projected}/100 in ~${weeks} week${weeks === 1 ? "" : "s"}`;
   const method = draft ? "pack status: methodology DRAFT" : "pack status: methodology reviewed";
   const confidential = "Client-confidential — handle per engagement letter";

@@ -67,11 +67,12 @@ describe("renderScorecard — terminal mirror of the HTML report (§5 1.6)", () 
     const out = stripAnsi(renderScorecard(assessment, pack, { plain: true }));
     expect(out).toContain(`Top 5 of ${assessment.gap_plan.length} gaps`);
     // gates rank first
-    const firstLines = out.split("\n").filter((l) => /\+\d+pts/.test(l)).slice(0, 2);
+    const firstLines = out.split("\n").filter((l) => /\+[\d.]+pts/.test(l)).slice(0, 2);
     expect(firstLines[0]).toContain("PD.3");
     expect(firstLines[1]).toContain("PD.14");
-    // a third-party binding control carries 3P
-    expect(out).toMatch(/\[3P\]|\[GATE 3P\]/);
+    // a third-party binding control carries a 3P badge (now alongside a
+    // confirmed/unassessed reason tag inside the same bracket group)
+    expect(out).toMatch(/\b3P\b/);
     // effort and remediation columns present
     expect(out).toContain("document");
     expect(out).toMatch(/~\d+(\.\d+)?d/);
@@ -81,7 +82,7 @@ describe("renderScorecard — terminal mirror of the HTML report (§5 1.6)", () 
     const out = stripAnsi(renderScorecard(assessment, pack, { plain: true }));
     const totalEffort = assessment.gap_plan.reduce((s, g) => s + g.effort_days, 0);
     const weeks = Math.ceil(totalEffort / 5);
-    const projected = Math.min(100, assessment.score + assessment.gap_plan.reduce((s, g) => s + g.points, 0));
+    const projected = Math.min(100, Math.round(assessment.raw_score + assessment.gap_plan.reduce((s, g) => s + g.points, 0)));
     expect(out).toContain(`reaches ${projected}/100 in ~${weeks} week`);
     expect(out).toContain("methodology DRAFT");
     expect(out).toContain("Client-confidential");

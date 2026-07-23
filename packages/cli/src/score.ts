@@ -117,6 +117,11 @@ const ZONE_LABEL: Record<Zone, string> = {
   green: "evidence-ready",
 };
 
+/** Fractional points → one decimal, trailing ".0" dropped (see report layout). */
+function fmtPoints(n: number): string {
+  return Number.isInteger(n) ? String(n) : n.toFixed(1);
+}
+
 export function renderTeaser(a: AssessmentResult, packStatus: string, warnings: string[]): string {
   const lines: string[] = [
     `${a.pack} readiness${packStatus === "draft" ? " — methodology DRAFT (report watermark applies)" : ""}`,
@@ -130,7 +135,7 @@ export function renderTeaser(a: AssessmentResult, packStatus: string, warnings: 
     top.forEach(
       (g, i) =>
         lines.push(
-          `  ${i + 1}. +${g.points} pts — ${g.control} · ${g.remediation_type} · ~${g.effort_days}d`,
+          `  ${i + 1}. +${fmtPoints(g.points)} pts — ${g.control} · ${g.remediation_type} · ~${g.effort_days}d`,
         ),
     );
   } else {

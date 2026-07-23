@@ -79,6 +79,7 @@ function fixtureAssessment(pack: FrameworkPackType): AssessmentResult {
     points: 10,
     effort_days: c.effort_days,
     remediation_type: c.remediation_type,
+    unlocks_cap: c.gate,
     rank: idx + 1,
   }));
   return {
@@ -87,10 +88,11 @@ function fixtureAssessment(pack: FrameworkPackType): AssessmentResult {
     assessed_at: "2026-07-19T12:00:00.000Z",
     inputs: { findings_file: "sha256:" + "a".repeat(64), documents: [] },
     score: 19,
+    raw_score: 50, // 50 + 5×10 gap points reconciles to 100
     zone: "red",
     capped_by_gates: ["SDAIA-PD-03", "SDAIA-PD-14"],
     pillars: pack.pillars.map((p) => ({ pillar: p, score: 10, max: 100 as const })),
-    controls: openControls.map((c) => ({ id: c.id, state: "open" as const, points_available: 10, evidence: [] })),
+    controls: openControls.map((c) => ({ id: c.id, state: "open" as const, open_reason: "confirmed_gap" as const, points_available: 10, evidence: [] })),
     gap_plan: gapPlan,
   } as AssessmentResult;
 }
@@ -197,8 +199,8 @@ describe("renderHtml — golden content (English, draft pack)", () => {
     const html = await renderHtml({ assessment: ASSESSMENT, pack: PACK, locale: "en" });
     // effort = 3+4+1.5+2+1 = 11.5 d → ceil(11.5/5) = 3 weeks
     expect(html).toContain("~3 weeks");
-    // projected = min(100, 19 + 5*10) = 69
-    expect(html).toContain("reaches 69/100");
+    // projected off raw_score: 50 + 5*10 = 100 (the full plan always reaches 100)
+    expect(html).toContain("reaches 100/100");
     // top-N footer
     expect(html).toContain("Top 5 of 5 actions shown");
   });
@@ -275,15 +277,17 @@ describe("renderHtml — SDAIA real pack", () => {
       assessed_at: "2026-07-19T12:00:00.000Z",
       inputs: { documents: [] },
       score: 0,
+      raw_score: 0,
       zone: "red",
       capped_by_gates: ["SDAIA-PD-03", "SDAIA-PD-14"],
       pillars: sdaiaPack.pillars.map((p) => ({ pillar: p, score: 10, max: 100 as const })),
-      controls: sdaiaPack.controls.map((c) => ({ id: c.id, state: "open" as const, points_available: 1, evidence: [] })),
+      controls: sdaiaPack.controls.map((c) => ({ id: c.id, state: "open" as const, open_reason: "confirmed_gap" as const, points_available: 1, evidence: [] })),
       gap_plan: sdaiaPack.controls.slice(0, 3).map((c, i) => ({
         control: c.id,
         points: 1,
         effort_days: c.effort_days,
         remediation_type: c.remediation_type,
+        unlocks_cap: c.gate,
         rank: i + 1,
       })),
     } as AssessmentResult;
@@ -297,5 +301,58 @@ describe("renderHtml — SDAIA real pack", () => {
     // both SDAIA gates named by question code in the banner
     expect(html).toContain("PD.3");
     expect(html).toContain("PD.14");
+  });
+
+  test("action rows carry an imperative action, deliverable, done-when, and owner — not the question restated", () => {
+    const assessment: AssessmentResult = {
+      client: "acme", pack: "sdaia-ethics@2025.2", assessed_at: "2026-07-19T12:00:00.000Z",
+      inputs: { documents: [] }, score: 9, raw_score: 9, zone: "red",
+      capped_by_gates: ["SDAIA-PD-03", "SDAIA-PD-14"],
+      pillars: sdaiaPack.pillars.map((p) => ({ pillar: p, score: 10, max: 100 as const })),
+      controls: sdaiaPack.controls.map((c) => ({
+        id: c.id, state: "open" as const, open_reason: "confirmed_gap" as const,
+        points_available: 91 / sdaiaPack.controls.length, evidence: [],
+      })),
+      gap_plan: sdaiaPack.controls.map((c, i) => ({
+        control: c.id, points: 91 / sdaiaPack.controls.length, effort_days: c.effort_days,
+        remediation_type: c.remediation_type, unlocks_cap: c.gate, rank: i + 1,
+      })),
+    } as AssessmentResult;
+    return renderHtml({ assessment, pack: sdaiaPack, locale: "en" }).then((html) => {
+      // the PD.3 gate's authored imperative action appears, not the raw question
+      expect(html).toContain("Define human-oversight processes with named KPIs");
+      // deliverable / acceptance / owner labels are present
+      expect(html).toContain("Deliverable");
+      expect(html).toContain("Done when");
+      expect(html).toContain("Owner");
+      // the old duplicated "Evidence SDAIA checklist question …" detail is gone
+      expect(html).not.toContain("Evidence SDAIA checklist question");
+    });
+  });
+
+  test("renders Where-to-start steps, score trajectory, and the how-scoring explainer", async () => {
+    const assessment: AssessmentResult = {
+      client: "acme", pack: "sdaia-ethics@2025.2", assessed_at: "2026-07-19T12:00:00.000Z",
+      inputs: { documents: [] }, score: 9, raw_score: 9, zone: "red",
+      capped_by_gates: ["SDAIA-PD-03", "SDAIA-PD-14"],
+      pillars: sdaiaPack.pillars.map((p) => ({ pillar: p, score: 10, max: 100 as const })),
+      controls: sdaiaPack.controls.map((c) => ({
+        id: c.id, state: "open" as const,
+        open_reason: c.evidence_source === "scan" ? "confirmed_gap" : "unassessed",
+        points_available: 91 / sdaiaPack.controls.length, evidence: [],
+      })),
+      gap_plan: sdaiaPack.controls.map((c, i) => ({
+        control: c.id, points: 91 / sdaiaPack.controls.length, effort_days: c.effort_days,
+        remediation_type: c.remediation_type, unlocks_cap: c.gate, rank: i + 1,
+      })),
+    } as AssessmentResult;
+    const html = await renderHtml({ assessment, pack: sdaiaPack, locale: "en" });
+    expect(html).toContain("Where to start");
+    expect(html).toContain("Answer the intake questionnaire");
+    expect(html).toContain("Score trajectory");
+    expect(html).toContain("How your score works");
+    // unassessed vs confirmed reasons both surface as badges
+    expect(html).toContain("reason-unassessed");
+    expect(html).toContain("reason-confirmed");
   });
 });

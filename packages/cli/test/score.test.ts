@@ -48,7 +48,7 @@ describe("runScore — the §5 1.6 teaser on the SDAIA checklist pack", () => {
     expect(teaser).toContain(`Top 3 of ${assessment.gap_plan.length} gaps:`);
     expect(teaser.split("\n").filter((l) => /^\s+\d\./.test(l))).toHaveLength(3);
     // gates rank first in the teaser
-    expect(teaser).toMatch(/1\.\s+\+\d+ pts — SDAIA-PD-(03|14)/);
+    expect(teaser).toMatch(/1\.\s+\+\d+(\.\d+)? pts — SDAIA-PD-(03|14)/);
   });
 
   test("a clean repo's scan flips scan controls satisfied and lifts the teaser", async () => {

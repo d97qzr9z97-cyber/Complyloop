@@ -88,6 +88,41 @@ table.overview td.binding { background: #f0f6fc; font-weight: 600; }
 .badge { font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 6px; border-radius: 3px; margin-inline-end: 4px; }
 .badge.gate { background: #5a1212; color: #fff; }
 .badge.binding { background: #2b6cb0; color: #fff; }
+.badge.reason-confirmed { background: #7a3010; color: #fff; }
+.badge.reason-unassessed { background: #eee; color: #555; }
+
+/* score trajectory: now → gates closed → intake answered → full plan */
+.trajectory { margin-top: 22px; }
+.traj { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.traj-step { display: flex; flex-direction: column; gap: 6px; border-inline-start: 3px solid #e3e3e3; padding-inline-start: 10px; }
+.traj-step.now { border-inline-start-color: #e35454; }
+.traj-step.full { border-inline-start-color: #4ea65a; }
+.traj-score { font-size: 26px; font-weight: 700; line-height: 1; }
+.traj-track { height: 5px; background: #ececec; border-radius: 3px; overflow: hidden; }
+.traj-fill { display: block; height: 100%; background: #2b6cb0; }
+.traj-step.now .traj-fill { background: #e35454; }
+.traj-step.full .traj-fill { background: #4ea65a; }
+.traj-label { font-size: 11px; color: #777; text-transform: uppercase; letter-spacing: .04em; }
+
+/* where to start: the three moves */
+.start { margin-top: 24px; }
+.steps { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
+.step { display: flex; gap: 12px; align-items: flex-start; border: 1px solid #e3e3e3; border-radius: 8px; padding: 12px 14px; background: #fafafa; }
+.step.done { opacity: .62; }
+.step-n { flex: 0 0 28px; height: 28px; border-radius: 50%; background: #111; color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+.step.done .step-n { background: #4ea65a; }
+.step-body h3 { font-size: 14px; margin: 2px 0 4px; }
+.step-body p { margin: 0; color: #555; font-size: 12.5px; }
+
+/* how your score works */
+.how-scoring { border-inline-start: 4px solid #888; background: #f7f7f7; padding: 10px 14px; margin: 18px 0; }
+.how-scoring h2 { border: 0; margin-top: 0; padding-bottom: 2px; font-size: 15px; }
+.how-scoring p { margin: 0; color: #444; font-size: 12.5px; }
+
+/* action cell: deliverable / done-when / owner */
+table.gaps td.action .action-detail .ad { margin-top: 3px; font-size: 12px; color: #555; }
+table.gaps td.action .action-detail .ad-k { display: inline-block; min-width: 78px; color: #999; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; font-size: 10px; }
+table.gaps td.action .action-detail .ad-v { color: #444; }
 
 .empty { color: #555; font-style: italic; }
 
@@ -143,6 +178,31 @@ footer p { margin: 4px 0; }
       <span class="zone-tick" style="left:79%">79</span>
     </div>
   </section>
+  <section class="trajectory">
+    <h2>Score trajectory</h2>
+    <ol class="traj">
+      <li class="traj-step now">
+        <span class="traj-score">0</span>
+        <span class="traj-track"><span class="traj-fill" style="width:0%"></span></span>
+        <span class="traj-label">Now</span>
+      </li>
+      <li class="traj-step mid">
+        <span class="traj-score">4</span>
+        <span class="traj-track"><span class="traj-fill" style="width:4%"></span></span>
+        <span class="traj-label">Gates closed</span>
+      </li>
+      <li class="traj-step mid">
+        <span class="traj-score">87</span>
+        <span class="traj-track"><span class="traj-fill" style="width:87%"></span></span>
+        <span class="traj-label">Intake answered</span>
+      </li>
+      <li class="traj-step full">
+        <span class="traj-score">100</span>
+        <span class="traj-track"><span class="traj-fill" style="width:100%"></span></span>
+        <span class="traj-label">Full plan</span>
+      </li>
+    </ol>
+  </section>
   <section class="gate-banner">
     <h2>Open gate controls cap the score</h2>
     <p>The readiness score is capped at 49 until the following gate controls close:</p>
@@ -151,6 +211,28 @@ footer p { margin: 4px 0; }
       <li><code>PD.14</code> — Did you conduct an impact analysis on how the AI system affects fundamental human rights and cultural values? Did...</li>
     </ul>
   </section>
+  <section class="start">
+    <h2>Where to start</h2>
+    <p class="intro">Three moves, in order of leverage. Do them in order.</p>
+    <ol class="steps">
+      <li class="step">
+        <span class="step-n">1</span>
+        <div class="step-body"><h3>Answer the intake questionnaire</h3><p>66 controls are unassessed — open only because no answer or document has been provided yet, not because they failed. Answering the intake is the single fastest way to raise the score and separate real gaps from unknowns.</p></div>
+      </li>
+      <li class="step">
+        <span class="step-n">2</span>
+        <div class="step-body"><h3>Close the 2 gate control(s)</h3><p>Gate controls cap the score at 49 no matter what else you fix. Closing them lifts the cap and lets the rest of the plan count.</p></div>
+      </li>
+      <li class="step">
+        <span class="step-n">3</span>
+        <div class="step-body"><h3>Fix the 9 confirmed code finding(s)</h3><p>These were found in your codebase by the scan, each at a specific file and line. They are confirmed gaps, not unknowns.</p></div>
+      </li>
+    </ol>
+  </section>
+  <aside class="how-scoring">
+    <h2>How your score works</h2>
+    <p>Each control carries a weight. Your score is the share of applicable weight you have evidenced, rolled up across the seven pillars — satisfied controls earn full weight, partial earns half, and controls that do not apply to your risk tier are excluded entirely. Open gate controls cap the headline at 49 until closed. The points on each action are exactly what it adds to your score: close the whole plan and you reach 100.</p>
+  </aside>
   <section class="pillars">
     <h2>Pillar scores</h2>
     <div class="pillar-grid">
@@ -190,7 +272,7 @@ footer p { margin: 4px 0; }
   </aside>
   <section class="block">
     <h2>Priority actions</h2>
-    <p class="intro">Top 10 ranked by headline points per effort day. Gates first — they unlock the cap.</p>
+    <p class="intro">Top 10 ranked by headline points per effort day. Gates first — they unlock the cap. Each row is an instruction, its deliverable, and how it is judged done.</p>
     <table class="gaps">
       <thead><tr>
         <th>#</th>
@@ -204,8 +286,8 @@ footer p { margin: 4px 0; }
       <tbody>
               <tr>
           <td class="rank">1</td>
-          <td class="points">+2</td>
-          <td class="action"><div class="action-title">Did you define human oversight processes with the appropriate KPIs and assign responsibility to the relevant parties?</div><div class="action-detail">Evidence SDAIA checklist question PD.3: Did you define human oversight processes with the appropriate KPIs and assign responsibility to the relevant parties?</div><div class="badges"><span class="badge gate">gate</span></div></td>
+          <td class="points">+1.9</td>
+          <td class="action"><div class="action-title">Define human-oversight processes with named KPIs and assign responsibility for each to a specific role.</div><div class="action-detail"><div class="ad"><span class="ad-k">Deliverable</span> <span class="ad-v">an approved AI governance policy naming the accountable owner and the oversight KPIs</span></div><div class="ad"><span class="ad-k">Done when</span> <span class="ad-v">the policy is signed by the accountable executive, lists oversight KPIs, and is dated within the current review cycle</span></div><div class="ad"><span class="ad-k">Owner</span> <span class="ad-v">Governance</span></div></div><div class="badges"><span class="badge gate">gate</span> <span class="badge reason-unassessed">unassessed</span></div></td>
           <td>Accountability &amp; Responsibility</td>
           <td class="source"><code>PD.3</code></td>
           <td class="effort">3<span class="unit">d</span></td>
@@ -213,8 +295,8 @@ footer p { margin: 4px 0; }
         </tr>
               <tr>
           <td class="rank">2</td>
-          <td class="points">+2</td>
-          <td class="action"><div class="action-title">Did you conduct an impact analysis on how the AI system affects fundamental human rights and cultural values? Did...</div><div class="action-detail">Evidence SDAIA checklist question PD.14: Did you conduct an impact analysis on how the AI system affects fundamental human rights and cultural values? Did you list any potential negative effects on fundamental human rights and cultural values and the solutions or recovery mechanisms?</div><div class="badges"><span class="badge gate">gate</span> <span class="badge binding">binding</span></div></td>
+          <td class="points">+1.9</td>
+          <td class="action"><div class="action-title">Conduct a human-rights and cultural-values impact assessment, listing negative effects and their mitigations.</div><div class="action-detail"><div class="ad"><span class="ad-k">Deliverable</span> <span class="ad-v">a completed human-rights and cultural-values impact assessment</span></div><div class="ad"><span class="ad-k">Done when</span> <span class="ad-v">the assessment lists negative effects and their mitigations and is signed off — not a placeholder or draft</span></div><div class="ad"><span class="ad-k">Owner</span> <span class="ad-v">Legal</span></div></div><div class="badges"><span class="badge gate">gate</span> <span class="badge binding">binding</span> <span class="badge reason-unassessed">unassessed</span></div></td>
           <td>Humanity</td>
           <td class="source"><code>PD.14</code></td>
           <td class="effort">3<span class="unit">d</span></td>
@@ -222,8 +304,8 @@ footer p { margin: 4px 0; }
         </tr>
               <tr>
           <td class="rank">3</td>
-          <td class="points">+1</td>
-          <td class="action"><div class="action-title">Are there defined processes that outline procedures to describe actions to be taken when an AI system fails in...</div><div class="action-detail">Evidence SDAIA checklist question BV.2: Are there defined processes that outline procedures to describe actions to be taken when an AI system fails in different contexts? Have the processes been tested?</div><div class="badges"><span class="badge binding">binding</span></div></td>
+          <td class="points">+1.5</td>
+          <td class="action"><div class="action-title">Define and test the procedures for what happens when the AI system fails in different contexts.</div><div class="action-detail"><div class="ad"><span class="ad-k">Deliverable</span> <span class="ad-v">a documented process or record evidencing the control</span></div><div class="ad"><span class="ad-k">Done when</span> <span class="ad-v">the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached; retained as tender evidence, since this control binds third parties</span></div><div class="ad"><span class="ad-k">Owner</span> <span class="ad-v">Engineering</span></div></div><div class="badges"><span class="badge binding">binding</span> <span class="badge reason-unassessed">unassessed</span></div></td>
           <td>Reliability &amp; Safety</td>
           <td class="source"><code>BV.2</code></td>
           <td class="effort">2<span class="unit">d</span></td>
@@ -231,8 +313,8 @@ footer p { margin: 4px 0; }
         </tr>
               <tr>
           <td class="rank">4</td>
-          <td class="points">+1</td>
-          <td class="action"><div class="action-title">Are there defined processes that outline procedures to describe when an AI system fails in different contexts? Have...</div><div class="action-detail">Evidence SDAIA checklist question BV.3: Are there defined processes that outline procedures to describe when an AI system fails in different contexts? Have the processes been tested?</div><div class="badges"><span class="badge binding">binding</span></div></td>
+          <td class="points">+1.5</td>
+          <td class="action"><div class="action-title">Define and test the procedures describing when the AI system fails in different contexts.</div><div class="action-detail"><div class="ad"><span class="ad-k">Deliverable</span> <span class="ad-v">a documented process or record evidencing the control</span></div><div class="ad"><span class="ad-k">Done when</span> <span class="ad-v">the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached; retained as tender evidence, since this control binds third parties</span></div><div class="ad"><span class="ad-k">Owner</span> <span class="ad-v">Engineering</span></div></div><div class="badges"><span class="badge binding">binding</span> <span class="badge reason-unassessed">unassessed</span></div></td>
           <td>Reliability &amp; Safety</td>
           <td class="source"><code>BV.3</code></td>
           <td class="effort">2<span class="unit">d</span></td>
@@ -240,8 +322,8 @@ footer p { margin: 4px 0; }
         </tr>
               <tr>
           <td class="rank">5</td>
-          <td class="points">+1</td>
-          <td class="action"><div class="action-title">Is there an established mechanism of communication to assure the end-users of the system&#39;s reliability?</div><div class="action-detail">Evidence SDAIA checklist question BV.4: Is there an established mechanism of communication to assure the end-users of the system&#39;s reliability?</div><div class="badges"><span class="badge binding">binding</span></div></td>
+          <td class="points">+1.5</td>
+          <td class="action"><div class="action-title">Establish a mechanism that communicates the system&#39;s reliability to end-users.</div><div class="action-detail"><div class="ad"><span class="ad-k">Deliverable</span> <span class="ad-v">a documented process or record evidencing the control</span></div><div class="ad"><span class="ad-k">Done when</span> <span class="ad-v">the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached; retained as tender evidence, since this control binds third parties</span></div><div class="ad"><span class="ad-k">Owner</span> <span class="ad-v">Engineering</span></div></div><div class="badges"><span class="badge binding">binding</span> <span class="badge reason-unassessed">unassessed</span></div></td>
           <td>Reliability &amp; Safety</td>
           <td class="source"><code>BV.4</code></td>
           <td class="effort">2<span class="unit">d</span></td>
@@ -249,46 +331,46 @@ footer p { margin: 4px 0; }
         </tr>
               <tr>
           <td class="rank">6</td>
-          <td class="points">+1</td>
-          <td class="action"><div class="action-title">Are there clear and understandable definitions explaining why the outcomes of the AI system took a certain decision?</div><div class="action-detail">Evidence SDAIA checklist question BV.5: Are there clear and understandable definitions explaining why the outcomes of the AI system took a certain decision?</div></td>
-          <td>Transparency</td>
-          <td class="source"><code>BV.5</code></td>
+          <td class="points">+1.5</td>
+          <td class="action"><div class="action-title">Adopt AI approaches that align decision-making with human rights and KSA cultural values.</div><div class="action-detail"><div class="ad"><span class="ad-k">Deliverable</span> <span class="ad-v">a documented process or record evidencing the control</span></div><div class="ad"><span class="ad-k">Done when</span> <span class="ad-v">the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached; retained as tender evidence, since this control binds third parties</span></div><div class="ad"><span class="ad-k">Owner</span> <span class="ad-v">Governance</span></div></div><div class="badges"><span class="badge binding">binding</span> <span class="badge reason-unassessed">unassessed</span></div></td>
+          <td>Humanity</td>
+          <td class="source"><code>BV.13</code></td>
           <td class="effort">2<span class="unit">d</span></td>
           <td class="rtype">Process</td>
         </tr>
               <tr>
           <td class="rank">7</td>
-          <td class="points">+1</td>
-          <td class="action"><div class="action-title">Has the model been built in a simple and interpretable manner?</div><div class="action-detail">Evidence SDAIA checklist question BV.6: Has the model been built in a simple and interpretable manner?</div></td>
-          <td>Transparency</td>
-          <td class="source"><code>BV.6</code></td>
+          <td class="points">+1.5</td>
+          <td class="action"><div class="action-title">Assess the system&#39;s vulnerabilities to attacks, sensitive-data leakage, and confidentiality breaches.</div><div class="action-detail"><div class="ad"><span class="ad-k">Deliverable</span> <span class="ad-v">a documented process or record evidencing the control</span></div><div class="ad"><span class="ad-k">Done when</span> <span class="ad-v">the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached; retained as tender evidence, since this control binds third parties</span></div><div class="ad"><span class="ad-k">Owner</span> <span class="ad-v">Privacy / DPO</span></div></div><div class="badges"><span class="badge binding">binding</span> <span class="badge reason-unassessed">unassessed</span></div></td>
+          <td>Privacy &amp; Security</td>
+          <td class="source"><code>DM.2</code></td>
           <td class="effort">2<span class="unit">d</span></td>
           <td class="rtype">Process</td>
         </tr>
               <tr>
           <td class="rank">8</td>
-          <td class="points">+1</td>
-          <td class="action"><div class="action-title">Has an examination of the AI model&#39;s interpretability been successfully completed after the model&#39;s training?</div><div class="action-detail">Evidence SDAIA checklist question BV.7: Has an examination of the AI model&#39;s interpretability been successfully completed after the model&#39;s training?</div></td>
+          <td class="points">+1.5</td>
+          <td class="action"><div class="action-title">Set up a process to collect end-user feedback and adopt it into the system.</div><div class="action-detail"><div class="ad"><span class="ad-k">Deliverable</span> <span class="ad-v">a documented process or record evidencing the control</span></div><div class="ad"><span class="ad-k">Done when</span> <span class="ad-v">the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached; retained as tender evidence, since this control binds third parties</span></div><div class="ad"><span class="ad-k">Owner</span> <span class="ad-v">Product</span></div></div><div class="badges"><span class="badge binding">binding</span> <span class="badge reason-unassessed">unassessed</span></div></td>
           <td>Transparency</td>
-          <td class="source"><code>BV.7</code></td>
+          <td class="source"><code>DM.8</code></td>
           <td class="effort">2<span class="unit">d</span></td>
           <td class="rtype">Process</td>
         </tr>
               <tr>
           <td class="rank">9</td>
-          <td class="points">+1</td>
-          <td class="action"><div class="action-title">Has there been a research exercise done relating to the use of available technical tools to be able to improve the...</div><div class="action-detail">Evidence SDAIA checklist question BV.8: Has there been a research exercise done relating to the use of available technical tools to be able to improve the understanding of the data, model, and its performance?</div></td>
-          <td>Fairness</td>
-          <td class="source"><code>BV.8</code></td>
+          <td class="points">+1.5</td>
+          <td class="action"><div class="action-title">Establish mechanisms to measure the social and environmental impact of deployment and use.</div><div class="action-detail"><div class="ad"><span class="ad-k">Deliverable</span> <span class="ad-v">a documented process or record evidencing the control</span></div><div class="ad"><span class="ad-k">Done when</span> <span class="ad-v">the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached; retained as tender evidence, since this control binds third parties</span></div><div class="ad"><span class="ad-k">Owner</span> <span class="ad-v">Governance</span></div></div><div class="badges"><span class="badge binding">binding</span> <span class="badge reason-unassessed">unassessed</span></div></td>
+          <td>Social Benefit</td>
+          <td class="source"><code>DM.13</code></td>
           <td class="effort">2<span class="unit">d</span></td>
           <td class="rtype">Process</td>
         </tr>
               <tr>
           <td class="rank">10</td>
-          <td class="points">+1</td>
-          <td class="action"><div class="action-title">Are there any established mechanisms that assess whether the AI system encourages humans to develop attachment and...</div><div class="action-detail">Evidence SDAIA checklist question BV.10: Are there any established mechanisms that assess whether the AI system encourages humans to develop attachment and empathy towards the system? Are there mechanisms that ensure that the AI systems&#39; social interaction is simulated and that it has no capacity for &#39;feelings&#39;?</div></td>
-          <td>Social Benefit</td>
-          <td class="source"><code>BV.10</code></td>
+          <td class="points">+1.5</td>
+          <td class="action"><div class="action-title">Establish mechanisms that ensure fundamental human rights are upheld in operation.</div><div class="action-detail"><div class="ad"><span class="ad-k">Deliverable</span> <span class="ad-v">a documented process or record evidencing the control</span></div><div class="ad"><span class="ad-k">Done when</span> <span class="ad-v">the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached; retained as tender evidence, since this control binds third parties</span></div><div class="ad"><span class="ad-k">Owner</span> <span class="ad-v">Governance</span></div></div><div class="badges"><span class="badge binding">binding</span> <span class="badge reason-unassessed">unassessed</span></div></td>
+          <td>Accountability &amp; Responsibility</td>
+          <td class="source"><code>DM.14</code></td>
           <td class="effort">2<span class="unit">d</span></td>
           <td class="rtype">Process</td>
         </tr>
@@ -310,90 +392,90 @@ footer p { margin: 4px 0; }
       </tr></thead>
       <tbody>
               <tr>
-          <td class="rank">2</td>
-          <td class="points">+2</td>
-          <td class="action"><div class="action-title">Did you conduct an impact analysis on how the AI system affects fundamental human rights and cultural values? Did...</div><div class="action-detail">Evidence SDAIA checklist question PD.14: Did you conduct an impact analysis on how the AI system affects fundamental human rights and cultural values? Did you list any potential negative effects on fundamental human rights and cultural values and the solutions or recovery mechanisms?</div><div class="badges"><span class="badge gate">gate</span> <span class="badge binding">binding</span></div></td>
+          <td class="rank">1</td>
+          <td class="points">+1.9</td>
+          <td class="action"><div class="action-title">Conduct a human-rights and cultural-values impact assessment, listing negative effects and their mitigations.</div><div class="action-detail"><div class="ad"><span class="ad-k">Deliverable</span> <span class="ad-v">a completed human-rights and cultural-values impact assessment</span></div><div class="ad"><span class="ad-k">Done when</span> <span class="ad-v">the assessment lists negative effects and their mitigations and is signed off — not a placeholder or draft</span></div><div class="ad"><span class="ad-k">Owner</span> <span class="ad-v">Legal</span></div></div><div class="badges"><span class="badge gate">gate</span> <span class="badge binding">binding</span> <span class="badge reason-unassessed">unassessed</span></div></td>
           <td>Humanity</td>
           <td class="source"><code>PD.14</code></td>
           <td class="effort">3<span class="unit">d</span></td>
           <td class="rtype">Document</td>
         </tr>
               <tr>
-          <td class="rank">3</td>
-          <td class="points">+1</td>
-          <td class="action"><div class="action-title">Are there defined processes that outline procedures to describe actions to be taken when an AI system fails in...</div><div class="action-detail">Evidence SDAIA checklist question BV.2: Are there defined processes that outline procedures to describe actions to be taken when an AI system fails in different contexts? Have the processes been tested?</div><div class="badges"><span class="badge binding">binding</span></div></td>
+          <td class="rank">2</td>
+          <td class="points">+1.5</td>
+          <td class="action"><div class="action-title">Define and test the procedures for what happens when the AI system fails in different contexts.</div><div class="action-detail"><div class="ad"><span class="ad-k">Deliverable</span> <span class="ad-v">a documented process or record evidencing the control</span></div><div class="ad"><span class="ad-k">Done when</span> <span class="ad-v">the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached; retained as tender evidence, since this control binds third parties</span></div><div class="ad"><span class="ad-k">Owner</span> <span class="ad-v">Engineering</span></div></div><div class="badges"><span class="badge binding">binding</span> <span class="badge reason-unassessed">unassessed</span></div></td>
           <td>Reliability &amp; Safety</td>
           <td class="source"><code>BV.2</code></td>
           <td class="effort">2<span class="unit">d</span></td>
           <td class="rtype">Process</td>
         </tr>
               <tr>
-          <td class="rank">4</td>
-          <td class="points">+1</td>
-          <td class="action"><div class="action-title">Are there defined processes that outline procedures to describe when an AI system fails in different contexts? Have...</div><div class="action-detail">Evidence SDAIA checklist question BV.3: Are there defined processes that outline procedures to describe when an AI system fails in different contexts? Have the processes been tested?</div><div class="badges"><span class="badge binding">binding</span></div></td>
+          <td class="rank">3</td>
+          <td class="points">+1.5</td>
+          <td class="action"><div class="action-title">Define and test the procedures describing when the AI system fails in different contexts.</div><div class="action-detail"><div class="ad"><span class="ad-k">Deliverable</span> <span class="ad-v">a documented process or record evidencing the control</span></div><div class="ad"><span class="ad-k">Done when</span> <span class="ad-v">the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached; retained as tender evidence, since this control binds third parties</span></div><div class="ad"><span class="ad-k">Owner</span> <span class="ad-v">Engineering</span></div></div><div class="badges"><span class="badge binding">binding</span> <span class="badge reason-unassessed">unassessed</span></div></td>
           <td>Reliability &amp; Safety</td>
           <td class="source"><code>BV.3</code></td>
           <td class="effort">2<span class="unit">d</span></td>
           <td class="rtype">Process</td>
         </tr>
               <tr>
-          <td class="rank">5</td>
-          <td class="points">+1</td>
-          <td class="action"><div class="action-title">Is there an established mechanism of communication to assure the end-users of the system&#39;s reliability?</div><div class="action-detail">Evidence SDAIA checklist question BV.4: Is there an established mechanism of communication to assure the end-users of the system&#39;s reliability?</div><div class="badges"><span class="badge binding">binding</span></div></td>
+          <td class="rank">4</td>
+          <td class="points">+1.5</td>
+          <td class="action"><div class="action-title">Establish a mechanism that communicates the system&#39;s reliability to end-users.</div><div class="action-detail"><div class="ad"><span class="ad-k">Deliverable</span> <span class="ad-v">a documented process or record evidencing the control</span></div><div class="ad"><span class="ad-k">Done when</span> <span class="ad-v">the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached; retained as tender evidence, since this control binds third parties</span></div><div class="ad"><span class="ad-k">Owner</span> <span class="ad-v">Engineering</span></div></div><div class="badges"><span class="badge binding">binding</span> <span class="badge reason-unassessed">unassessed</span></div></td>
           <td>Reliability &amp; Safety</td>
           <td class="source"><code>BV.4</code></td>
           <td class="effort">2<span class="unit">d</span></td>
           <td class="rtype">Process</td>
         </tr>
               <tr>
-          <td class="rank">11</td>
-          <td class="points">+1</td>
-          <td class="action"><div class="action-title">Are there AI approaches and algorithms that allow and facilitate decision-making alignment with human rights and...</div><div class="action-detail">Evidence SDAIA checklist question BV.13: Are there AI approaches and algorithms that allow and facilitate decision-making alignment with human rights and KSA&#39;s cultural values?</div><div class="badges"><span class="badge binding">binding</span></div></td>
+          <td class="rank">5</td>
+          <td class="points">+1.5</td>
+          <td class="action"><div class="action-title">Adopt AI approaches that align decision-making with human rights and KSA cultural values.</div><div class="action-detail"><div class="ad"><span class="ad-k">Deliverable</span> <span class="ad-v">a documented process or record evidencing the control</span></div><div class="ad"><span class="ad-k">Done when</span> <span class="ad-v">the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached; retained as tender evidence, since this control binds third parties</span></div><div class="ad"><span class="ad-k">Owner</span> <span class="ad-v">Governance</span></div></div><div class="badges"><span class="badge binding">binding</span> <span class="badge reason-unassessed">unassessed</span></div></td>
           <td>Humanity</td>
           <td class="source"><code>BV.13</code></td>
           <td class="effort">2<span class="unit">d</span></td>
           <td class="rtype">Process</td>
         </tr>
               <tr>
-          <td class="rank">12</td>
-          <td class="points">+1</td>
-          <td class="action"><div class="action-title">Has the team assessed the AI system&#39;s vulnerabilities to potential attacks, revelation of sensitive data, or...</div><div class="action-detail">Evidence SDAIA checklist question DM.2: Has the team assessed the AI system&#39;s vulnerabilities to potential attacks, revelation of sensitive data, or breaking the confidentiality?</div><div class="badges"><span class="badge binding">binding</span></div></td>
+          <td class="rank">6</td>
+          <td class="points">+1.5</td>
+          <td class="action"><div class="action-title">Assess the system&#39;s vulnerabilities to attacks, sensitive-data leakage, and confidentiality breaches.</div><div class="action-detail"><div class="ad"><span class="ad-k">Deliverable</span> <span class="ad-v">a documented process or record evidencing the control</span></div><div class="ad"><span class="ad-k">Done when</span> <span class="ad-v">the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached; retained as tender evidence, since this control binds third parties</span></div><div class="ad"><span class="ad-k">Owner</span> <span class="ad-v">Privacy / DPO</span></div></div><div class="badges"><span class="badge binding">binding</span> <span class="badge reason-unassessed">unassessed</span></div></td>
           <td>Privacy &amp; Security</td>
           <td class="source"><code>DM.2</code></td>
           <td class="effort">2<span class="unit">d</span></td>
           <td class="rtype">Process</td>
         </tr>
               <tr>
-          <td class="rank">18</td>
-          <td class="points">+1</td>
-          <td class="action"><div class="action-title">Is there a process set in place to collect and consider the end-users&#39; feedback and adopt it into the system?</div><div class="action-detail">Evidence SDAIA checklist question DM.8: Is there a process set in place to collect and consider the end-users&#39; feedback and adopt it into the system?</div><div class="badges"><span class="badge binding">binding</span></div></td>
+          <td class="rank">7</td>
+          <td class="points">+1.5</td>
+          <td class="action"><div class="action-title">Set up a process to collect end-user feedback and adopt it into the system.</div><div class="action-detail"><div class="ad"><span class="ad-k">Deliverable</span> <span class="ad-v">a documented process or record evidencing the control</span></div><div class="ad"><span class="ad-k">Done when</span> <span class="ad-v">the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached; retained as tender evidence, since this control binds third parties</span></div><div class="ad"><span class="ad-k">Owner</span> <span class="ad-v">Product</span></div></div><div class="badges"><span class="badge binding">binding</span> <span class="badge reason-unassessed">unassessed</span></div></td>
           <td>Transparency</td>
           <td class="source"><code>DM.8</code></td>
           <td class="effort">2<span class="unit">d</span></td>
           <td class="rtype">Process</td>
         </tr>
               <tr>
-          <td class="rank">22</td>
-          <td class="points">+1</td>
-          <td class="action"><div class="action-title">Are there established mechanisms to measure the social and environmental impact of the AI system&#39;s deployment and use?</div><div class="action-detail">Evidence SDAIA checklist question DM.13: Are there established mechanisms to measure the social and environmental impact of the AI system&#39;s deployment and use?</div><div class="badges"><span class="badge binding">binding</span></div></td>
+          <td class="rank">8</td>
+          <td class="points">+1.5</td>
+          <td class="action"><div class="action-title">Establish mechanisms to measure the social and environmental impact of deployment and use.</div><div class="action-detail"><div class="ad"><span class="ad-k">Deliverable</span> <span class="ad-v">a documented process or record evidencing the control</span></div><div class="ad"><span class="ad-k">Done when</span> <span class="ad-v">the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached; retained as tender evidence, since this control binds third parties</span></div><div class="ad"><span class="ad-k">Owner</span> <span class="ad-v">Governance</span></div></div><div class="badges"><span class="badge binding">binding</span> <span class="badge reason-unassessed">unassessed</span></div></td>
           <td>Social Benefit</td>
           <td class="source"><code>DM.13</code></td>
           <td class="effort">2<span class="unit">d</span></td>
           <td class="rtype">Process</td>
         </tr>
               <tr>
-          <td class="rank">23</td>
-          <td class="points">+1</td>
-          <td class="action"><div class="action-title">Are there established mechanisms to ensure the application of fundamental human rights?</div><div class="action-detail">Evidence SDAIA checklist question DM.14: Are there established mechanisms to ensure the application of fundamental human rights?</div><div class="badges"><span class="badge binding">binding</span></div></td>
+          <td class="rank">9</td>
+          <td class="points">+1.5</td>
+          <td class="action"><div class="action-title">Establish mechanisms that ensure fundamental human rights are upheld in operation.</div><div class="action-detail"><div class="ad"><span class="ad-k">Deliverable</span> <span class="ad-v">a documented process or record evidencing the control</span></div><div class="ad"><span class="ad-k">Done when</span> <span class="ad-v">the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached; retained as tender evidence, since this control binds third parties</span></div><div class="ad"><span class="ad-k">Owner</span> <span class="ad-v">Governance</span></div></div><div class="badges"><span class="badge binding">binding</span> <span class="badge reason-unassessed">unassessed</span></div></td>
           <td>Accountability &amp; Responsibility</td>
           <td class="source"><code>DM.14</code></td>
           <td class="effort">2<span class="unit">d</span></td>
           <td class="rtype">Process</td>
         </tr>
               <tr>
-          <td class="rank">24</td>
-          <td class="points">+1</td>
-          <td class="action"><div class="action-title">Are there established mechanisms that provide information to end-users/third parties about opportunities for redress?</div><div class="action-detail">Evidence SDAIA checklist question DM.18: Are there established mechanisms that provide information to end-users/third parties about opportunities for redress?</div><div class="badges"><span class="badge binding">binding</span></div></td>
+          <td class="rank">10</td>
+          <td class="points">+1.5</td>
+          <td class="action"><div class="action-title">Establish mechanisms that inform end-users and third parties about redress opportunities.</div><div class="action-detail"><div class="ad"><span class="ad-k">Deliverable</span> <span class="ad-v">a documented process or record evidencing the control</span></div><div class="ad"><span class="ad-k">Done when</span> <span class="ad-v">the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached; retained as tender evidence, since this control binds third parties</span></div><div class="ad"><span class="ad-k">Owner</span> <span class="ad-v">Governance</span></div></div><div class="badges"><span class="badge binding">binding</span> <span class="badge reason-unassessed">unassessed</span></div></td>
           <td>Accountability &amp; Responsibility</td>
           <td class="source"><code>DM.18</code></td>
           <td class="effort">2<span class="unit">d</span></td>
@@ -417,28 +499,28 @@ footer p { margin: 4px 0; }
         <tr>
           <td class="stage">Plan &amp; Design</td>
           <td class="num open">28</td>
-          <td class="num">+30</td>
+          <td class="num">+38.8</td>
           <td class="num">75</td>
           <td class="num binding">18</td>
         </tr>
         <tr>
           <td class="stage">Prepare Input Data</td>
           <td class="num open">14</td>
-          <td class="num">+14</td>
+          <td class="num">+18.3</td>
           <td class="num">32</td>
           <td class="num binding">8</td>
         </tr>
         <tr>
           <td class="stage">Build &amp; Validate</td>
           <td class="num open">13</td>
-          <td class="num">+13</td>
+          <td class="num">+16.8</td>
           <td class="num">36</td>
           <td class="num binding">7</td>
         </tr>
         <tr>
           <td class="stage">Deploy &amp; Monitor</td>
           <td class="num open">20</td>
-          <td class="num">+20</td>
+          <td class="num">+26.0</td>
           <td class="num">47</td>
           <td class="num binding">11</td>
         </tr>
@@ -446,7 +528,7 @@ footer p { margin: 4px 0; }
     </table>
   </section>
   <footer>
-    <p>Top 10 of 75 actions shown · full plan reaches 77/100 in ~38 weeks</p>
+    <p>Top 10 of 75 actions shown · full plan reaches 100/100 in ~38 weeks</p>
     <p>pack status: methodology DRAFT · Client-confidential — handle per engagement letter</p>
   </footer>
 </main>
