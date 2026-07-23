@@ -6,6 +6,7 @@ import {
   type ControlState,
   type FrameworkPack,
   type GapPlanItem,
+  type OpenReason,
   type RiskTier,
   type SystemKind,
 } from "@complyloop/shared";
@@ -45,25 +46,44 @@ export function isApplicable(control: Control, profile: ClientProfile): boolean 
   );
 }
 
-export function resolveControlState(control: Control, evidence: EvidenceInput): ControlState {
+/** A control's resolved state plus, when it is open/partial, WHY — so the
+ * report can split "you have not told us yet" (unassessed) from "we checked and
+ * it falls short" (confirmed_gap). Both earn 0; only the client action differs. */
+export interface ResolvedControl {
+  state: ControlState;
+  reason?: OpenReason;
+}
+
+/** open_reason is meaningful only for open/partial; satisfied/N-A carry none. */
+function withReason(state: ControlState, hasEvidence: boolean): ResolvedControl {
+  if (state === "satisfied" || state === "not_applicable") return { state };
+  return { state, reason: hasEvidence ? "confirmed_gap" : "unassessed" };
+}
+
+export function resolveControl(control: Control, evidence: EvidenceInput): ResolvedControl {
   switch (control.evidence_source) {
     case "scan": {
-      const fired = control.satisfied_by.detectors.some((d) => evidence.detector_findings[d]);
       const scanned = control.satisfied_by.detectors.some(
         (d) => evidence.detector_findings[d] !== undefined,
       );
-      if (!scanned) return "open"; // no scan evidence → cannot claim satisfied
-      return fired ? "open" : "satisfied";
+      if (!scanned) return { state: "open", reason: "unassessed" }; // never assumed clean
+      const fired = control.satisfied_by.detectors.some((d) => evidence.detector_findings[d]);
+      return fired ? { state: "open", reason: "confirmed_gap" } : { state: "satisfied" };
     }
     case "intake": {
       const states = control.satisfied_by.intake_questions.map((q) => evidence.intake[q]);
-      return worstState(states);
+      return withReason(worstState(states), states.some((s) => s !== undefined));
     }
     case "document": {
       const states = control.satisfied_by.artifact_types.map((a) => evidence.documents[a]);
-      return worstState(states);
+      return withReason(worstState(states), states.some((s) => s !== undefined));
     }
   }
+}
+
+/** State-only view, kept for callers that do not need the reason. */
+export function resolveControlState(control: Control, evidence: EvidenceInput): ControlState {
+  return resolveControl(control, evidence).state;
 }
 
 const STATE_ORDER: ControlState[] = ["open", "partial", "satisfied"];
@@ -90,12 +110,12 @@ export interface ScoreInput {
 export function score(input: ScoreInput): AssessmentResult {
   const { pack, profile, evidence } = input;
 
-  const resolved = pack.controls.map((control) => ({
-    control,
-    state: isApplicable(control, profile)
-      ? resolveControlState(control, evidence)
-      : ("not_applicable" as ControlState),
-  }));
+  const resolved = pack.controls.map((control) => {
+    const r = isApplicable(control, profile)
+      ? resolveControl(control, evidence)
+      : ({ state: "not_applicable" } as ResolvedControl);
+    return { control, state: r.state, reason: r.reason };
+  });
 
   const applicable = resolved.filter((r) => r.state !== "not_applicable");
   const totalWeight = applicable.reduce((s, r) => s + r.control.weight, 0);
@@ -112,53 +132,55 @@ export function score(input: ScoreInput): AssessmentResult {
   });
 
   const earnedTotal = applicable.reduce((s, r) => s + r.control.weight * EARN[r.state], 0);
-  const rawScore = totalWeight === 0 ? 100 : Math.round((100 * earnedTotal) / totalWeight);
+  // Exact uncapped roll-up (fractional). The displayed headline rounds this;
+  // the gap plan and report reconcile against the exact value.
+  const rawScoreExact = totalWeight === 0 ? 100 : (100 * earnedTotal) / totalWeight;
+  const finalScore = Math.round(rawScoreExact);
 
   const openGates = applicable
     .filter((r) => r.control.gate && r.state !== "satisfied")
     .map((r) => r.control.id);
-  const finalScore = openGates.length > 0 ? Math.min(rawScore, GATE_CAP) : rawScore;
+  const cappedScore = openGates.length > 0 ? Math.min(finalScore, GATE_CAP) : finalScore;
 
-  /** headline points a control is worth if moved from its state to satisfied */
+  /** Exact headline points a control is worth if moved to satisfied — no
+   * per-control rounding (that dropped ~20 points across the plan). Summed over
+   * every open/partial control this equals 100 − raw_score, by construction. */
   const pointsFor = (r: (typeof resolved)[number]) =>
-    totalWeight === 0
-      ? 0
-      : Math.round((100 * r.control.weight * (1 - EARN[r.state])) / totalWeight);
+    totalWeight === 0 ? 0 : (100 * r.control.weight * (1 - EARN[r.state])) / totalWeight;
 
   const gapItems = applicable
     .filter((r) => r.state === "open" || r.state === "partial")
     .map((r) => ({
       control: r.control.id,
-      points: Math.max(1, pointsFor(r)),
+      points: pointsFor(r),
       effort_days: r.control.effort_days,
       remediation_type: r.control.remediation_type,
-      gate: r.control.gate,
+      unlocks_cap: r.control.gate,
     }))
     .sort(
       (a, b) =>
-        Number(b.gate) - Number(a.gate) || // gates first: they unlock the cap
+        Number(b.unlocks_cap) - Number(a.unlocks_cap) || // gates first: they unlock the cap
         b.points / b.effort_days - a.points / a.effort_days ||
         a.control.localeCompare(b.control),
     );
 
-  const gap_plan: GapPlanItem[] = gapItems.map(({ gate: _gate, ...item }, i) => ({
-    ...item,
-    rank: i + 1,
-  }));
+  const gap_plan: GapPlanItem[] = gapItems.map((item, i) => ({ ...item, rank: i + 1 }));
 
   return AssessmentResult.parse({
     client: input.client,
     pack: `${pack.framework}@${pack.pack_version}`,
     assessed_at: input.assessed_at,
     inputs: { documents: [], ...input.inputs },
-    score: finalScore,
-    zone: zoneForScore(finalScore),
+    score: cappedScore,
+    raw_score: rawScoreExact,
+    zone: zoneForScore(cappedScore),
     capped_by_gates: openGates,
     pillars,
     controls: resolved.map((r) => ({
       id: r.control.id,
       state: r.state,
       points_available: r.state === "not_applicable" ? 0 : pointsFor(r),
+      ...(r.reason !== undefined && { open_reason: r.reason }),
       evidence: evidence.evidence_refs?.[r.control.id] ?? [],
     })),
     gap_plan,

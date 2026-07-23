@@ -146,6 +146,51 @@ describe("score — properties", () => {
     expect(a.controls.find((c) => c.id === "SDAIA-PD-14")!.state).toBe("partial");
   });
 
+  test("reconciliation: raw_score + Σ gap points = 100 at every point in the evidence space", () => {
+    // The invariant behind the "full plan reaches 100/100" claim. Walk from
+    // worst to best evidence; at each step the (fractional) gap points must
+    // exactly close the distance from raw_score to 100 — the per-control
+    // rounding bug that made the plan top out at 80/100 would break this.
+    const ev = worstEvidence();
+    const best = bestEvidence();
+    const steps: (() => void)[] = [
+      ...Object.keys(ev.detector_findings).map((d) => () => { ev.detector_findings[d] = false; }),
+      ...Object.keys(best.intake).map((q) => () => { ev.intake[q] = "satisfied"; }),
+      ...Object.keys(best.documents).map((a) => () => { ev.documents[a] = "satisfied"; }),
+    ];
+    const check = () => {
+      const a = score(base(ev));
+      const sum = a.gap_plan.reduce((s, g) => s + g.points, 0);
+      expect(a.raw_score + sum).toBeCloseTo(100, 6);
+    };
+    check();
+    for (const apply of steps) {
+      apply();
+      check();
+    }
+  });
+
+  test("open_reason distinguishes unassessed from confirmed gaps", () => {
+    // A fired detector is a confirmed gap; an unanswered intake question is not.
+    const ev = worstEvidence(); // all detectors fired, no intake answers
+    const a = score(base(ev));
+    const scanControl = a.controls.find((c) => c.id === "SDAIA-PD-18")!; // unlogged-model-call
+    const intakeControl = a.controls.find((c) => c.id === "SDAIA-PD-01")!; // intake, unanswered
+    expect(scanControl.open_reason).toBe("confirmed_gap");
+    expect(intakeControl.open_reason).toBe("unassessed");
+    // satisfied/N-A controls carry no reason
+    const best = score(base(bestEvidence()));
+    expect(best.controls.every((c) => c.open_reason === undefined)).toBe(true);
+  });
+
+  test("gate gap items are flagged unlocks_cap", () => {
+    const a = score(base(worstEvidence()));
+    const gate = a.gap_plan.find((g) => g.control === "SDAIA-PD-03")!;
+    const nonGate = a.gap_plan.find((g) => g.control === "SDAIA-PD-18")!;
+    expect(gate.unlocks_cap).toBe(true);
+    expect(nonGate.unlocks_cap).toBe(false);
+  });
+
   test("determinism: same input, same output", () => {
     expect(score(base(worstEvidence()))).toEqual(score(base(worstEvidence())));
   });

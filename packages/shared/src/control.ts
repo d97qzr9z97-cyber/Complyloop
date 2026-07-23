@@ -14,6 +14,22 @@ export type RiskTier = z.infer<typeof RiskTier>;
 export const RemediationType = z.enum(["document", "code", "process"]);
 export type RemediationType = z.infer<typeof RemediationType>;
 
+/** Who typically owns closing a control — lets the report route each action to
+ * a real team instead of leaving "who does this?" unanswered. */
+export const OwnerRole = z.enum([
+  "engineering",
+  "data_science",
+  "product",
+  "governance",
+  "legal",
+  "privacy",
+  "security",
+  "operations",
+  "people",
+  "leadership",
+]);
+export type OwnerRole = z.infer<typeof OwnerRole>;
+
 /** SDAIA organizes its controls by AI System Lifecycle phase. Optional because
  * other frameworks (CBUAE, EU AI Act) do not share this axis. */
 export const LifecycleStage = z.enum([
@@ -67,6 +83,18 @@ export const Control = z
     effort_days: z.number().positive(),
     remediation_type: RemediationType,
     remediation_en: z.string().min(1),
+    /** Client-facing remediation guidance (§ report actionability). Optional at
+     * the schema level so leaner packs still validate; the SDAIA pack test
+     * requires all four on every control.
+     *  - action_en: an imperative instruction ("Define…"), never the checklist
+     *    question restated.
+     *  - artifact_en: the concrete deliverable that closes the control.
+     *  - acceptance_en: the definition-of-done an assessor would accept.
+     *  - owner_role: the team that typically owns the work. */
+    action_en: z.string().min(1).optional(),
+    artifact_en: z.string().min(1).optional(),
+    acceptance_en: z.string().min(1).optional(),
+    owner_role: OwnerRole.optional(),
     status: z.enum(["draft", "reviewed"]),
   })
   .superRefine((c, ctx) => {

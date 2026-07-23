@@ -7,16 +7,17 @@ const validAssessment = () => ({
   assessed_at: "2026-07-19T10:00:00.000Z",
   inputs: { documents: [] },
   score: 46,
+  raw_score: 83, // 83 + (9 + 8) gap points reconciles to 100
   zone: "red",
   capped_by_gates: ["SDAIA-ACC-07"],
   pillars: [{ pillar: "accountability", score: 31, max: 100 }],
   controls: [
-    { id: "SDAIA-ACC-03", state: "open", points_available: 9, evidence: [] },
-    { id: "SDAIA-ACC-07", state: "open", points_available: 8, evidence: [] },
+    { id: "SDAIA-ACC-03", state: "open", open_reason: "confirmed_gap", points_available: 9, evidence: [] },
+    { id: "SDAIA-ACC-07", state: "open", open_reason: "unassessed", points_available: 8, evidence: [] },
   ],
   gap_plan: [
-    { control: "SDAIA-ACC-03", points: 9, effort_days: 1, remediation_type: "document", rank: 1 },
-    { control: "SDAIA-ACC-07", points: 8, effort_days: 3, remediation_type: "document", rank: 2 },
+    { control: "SDAIA-ACC-03", points: 9, effort_days: 1, remediation_type: "document", unlocks_cap: false, rank: 1 },
+    { control: "SDAIA-ACC-07", points: 8, effort_days: 3, remediation_type: "document", unlocks_cap: true, rank: 2 },
   ],
 });
 
@@ -64,6 +65,36 @@ describe("AssessmentResult", () => {
   test("rejects gap plan referencing unknown control", () => {
     const a = validAssessment();
     a.gap_plan[0]!.control = "SDAIA-XXX-99";
+    expect(AssessmentResult.safeParse(a).success).toBe(false);
+  });
+
+  test("rejects when raw_score + gap points do not reconcile to 100", () => {
+    const a = validAssessment();
+    a.raw_score = 50; // 50 + 17 != 100
+    expect(AssessmentResult.safeParse(a).success).toBe(false);
+  });
+
+  test("accepts fractional gap points that reconcile to 100", () => {
+    const a = validAssessment();
+    a.raw_score = 82.5;
+    a.gap_plan[0]!.points = 9.25;
+    a.gap_plan[1]!.points = 8.25;
+    expect(AssessmentResult.safeParse(a).success).toBe(true);
+  });
+
+  test("rejects open_reason on a satisfied control", () => {
+    const a = validAssessment();
+    // make SDAIA-ACC-03 satisfied but keep its open_reason → contradiction
+    a.controls[0]!.state = "satisfied";
+    a.gap_plan = a.gap_plan.filter((g) => g.control !== "SDAIA-ACC-03");
+    a.gap_plan[0]!.rank = 1;
+    a.raw_score = 92; // 92 + 8 = 100
+    expect(AssessmentResult.safeParse(a).success).toBe(false);
+  });
+
+  test("rejects an open control missing open_reason", () => {
+    const a = validAssessment();
+    delete (a.controls[0] as { open_reason?: string }).open_reason;
     expect(AssessmentResult.safeParse(a).success).toBe(false);
   });
 });
