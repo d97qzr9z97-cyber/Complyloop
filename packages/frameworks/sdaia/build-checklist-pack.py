@@ -165,6 +165,202 @@ HIGH_ONLY = {"PD.14", "PD.19", "PD.20", "PD.21", "PD.27"}
 EFFORT = {"scan": 5.0, "document": 3.0, "intake": 2.0}
 REMEDIATION = {"scan": "code", "document": "document", "intake": "process"}
 
+# --- Client-facing remediation content (milestone: report actionability) -----
+# The report's biggest weakness was that every "action" was the SDAIA question
+# restated. Each control now carries an imperative action, the concrete artifact
+# that closes it, the acceptance criteria an assessor would accept, and the team
+# that usually owns it. ACTION is authored for all 75; EVIDENCE overrides the
+# artifact/acceptance for the scan + document controls (the ones clients hit
+# first as confirmed gaps and gates). Intake controls derive artifact/acceptance.
+
+ACTION = {
+ "PD.1": "Design the level of human oversight appropriate to this system and use case, and document where a human can intervene.",
+ "PD.2": "Add human-intervention mechanisms that prevent overconfidence in or overreliance on the AI system.",
+ "PD.3": "Define human-oversight processes with named KPIs and assign responsibility for each to a specific role.",
+ "PD.4": "Build an abort/override path (kill switch or feature flag) that lets an operator stop the system when it misbehaves.",
+ "PD.5": "Assess the liability and Data-Subject-protection obligations for this system and record how each is met.",
+ "PD.6": "Set KPI thresholds and define the governance triggers or automated fallbacks that fire when they are breached.",
+ "PD.7": "Provide accountability training to the teams building and operating the system, and keep attendance records.",
+ "PD.8": "Align the AI governance structure with the National AI Ethics Policy's governance mechanism.",
+ "PD.9": "Add internal or external audit mechanisms to the AI governance structure.",
+ "PD.10": "Establish procedures that prevent unfair bias in both the input data and the algorithm design.",
+ "PD.11": "Identify sensitive attributes for historically disadvantaged groups and set the fairness threshold for each.",
+ "PD.12": "Define fairness-assessment KPIs for the system.",
+ "PD.13": "Set up a mechanism for diverse stakeholders to participate in the system's development and use.",
+ "PD.14": "Conduct a human-rights and cultural-values impact assessment, listing negative effects and their mitigations.",
+ "PD.15": "Put measures in place so the system does not deceive users or unjustifiably impair their freedom of choice.",
+ "PD.16": "Align the system with the relevant standards and policies (ISO, IEEE, PDPL) for data management and governance.",
+ "PD.17": "Keep inference within KSA data-residency requirements and follow the National Data Management and PDP standards.",
+ "PD.18": "Enforce access control on data and add an audit/debug log around every model call.",
+ "PD.19": "Produce a risk-management strategy with risk tiers, KPIs, assessment method, and mitigation procedures.",
+ "PD.20": "Assess the likelihood and severity of harm to users or third parties and record the impacted audiences.",
+ "PD.21": "Assess the likelihood the system gives wrong or inaccurate results, fails, or amplifies societal bias.",
+ "PD.22": "Assess the safety and environmental impact on the environment, living creatures, and society beyond Data Subjects.",
+ "PD.23": "Confirm the system's business model aligns with the organization's vision, mission, and code of conduct.",
+ "PD.24": "Design the system to be interpretable so its data, algorithms, outcomes, and decisions are explainable to stakeholders.",
+ "PD.25": "Design the UX around human psychology to avoid confusion, confirmation bias, and cognitive fatigue.",
+ "PD.26": "Document any trade-off assumptions made in the design.",
+ "PD.27": "Establish a privacy-impact measurement or assessment mechanism (DPIA).",
+ "PD.28": "Review the data-management approach against human-centric values and KSA data regulations.",
+ "PID.1": "Establish a mechanism that flags data-privacy and protection issues during collection and processing.",
+ "PID.2": "Review the data for scope and correct categorization.",
+ "PID.3": "Review the dataset for personal data and enable training with minimal or no personal/sensitive data.",
+ "PID.4": "Establish controls over personal-data usage, including valid consent and the ability to revoke it where applicable.",
+ "PID.5": "Establish processes that keep the system secure and information confidential, even under adversarial conditions.",
+ "PID.6": "Assess the quality and source of acquired data through a defined process.",
+ "PID.7": "Assess whether post-training analysis of the data can be performed.",
+ "PID.8": "Review the dataset for diversity and inclusion.",
+ "PID.9": "Establish a mechanism that verifies data integrity, quality, accuracy, and freshness across sources.",
+ "PID.10": "Develop an analysis process for the proxies of sensitive features.",
+ "PID.11": "Evaluate data classification, processing, and access to confirm the data was properly acquired.",
+ "PID.12": "Validate that the data and models respect human rights, values, and KSA cultural preferences.",
+ "PID.13": "Classify the data using SDAIA recommendations (or a named equivalent standard).",
+ "PID.14": "Establish procedures to measure data quality, accuracy, relevance, and credibility for model datasets.",
+ "BV.1": "Add evaluation tests for behavior under unexpected and adversarial conditions, with a tested fallback plan.",
+ "BV.2": "Define and test the procedures for what happens when the AI system fails in different contexts.",
+ "BV.3": "Define and test the procedures describing when the AI system fails in different contexts.",
+ "BV.4": "Establish a mechanism that communicates the system's reliability to end-users.",
+ "BV.5": "Provide clear definitions explaining why the system reached a given decision.",
+ "BV.6": "Build the model in a simple, interpretable manner.",
+ "BV.7": "Complete an interpretability examination of the model after training.",
+ "BV.8": "Run a research exercise using available tools to improve understanding of the data, model, and performance.",
+ "BV.9": "Establish quantitative processes to test and monitor bias and fairness during development, protecting affected groups.",
+ "BV.10": "Add mechanisms that check whether the system induces human attachment, and make its lack of feelings clear.",
+ "BV.11": "Pin model versions and get stakeholder sign-off on tests and user-acceptance rounds before promoting to production.",
+ "BV.12": "Justify or remove any sensitive attributes (or their proxies) used by the model, and keep them out of prompts.",
+ "BV.13": "Adopt AI approaches that align decision-making with human rights and KSA cultural values.",
+ "DM.1": "Disclose to end-users that they are interacting with an AI, not a human, on every user-facing surface.",
+ "DM.2": "Assess the system's vulnerabilities to attacks, sensitive-data leakage, and confidentiality breaches.",
+ "DM.3": "Add monitoring that detects when the system produces an unacceptable rate of inaccurate predictions.",
+ "DM.4": "Set a strategy to monitor whether the system meets its goals, purposes, and intended applications.",
+ "DM.5": "Confirm everyone accessing the data has the competence to meet data-protection requirements.",
+ "DM.6": "Add mechanisms to assess how much the system influences end-users' decision-making.",
+ "DM.7": "Provide a clear, explainable process telling end-users the reasons behind outcomes and how to raise issues.",
+ "DM.8": "Set up a process to collect end-user feedback and adopt it into the system.",
+ "DM.9": "Establish quantitative monitoring of bias and fairness during deployment.",
+ "DM.10": "Establish a mechanism to measure the impact of output variability on fundamental rights.",
+ "DM.11": "Establish mechanisms that ensure fairness in the deployed system.",
+ "DM.12": "Make information about the AI system accessible to users of assistive technologies.",
+ "DM.13": "Establish mechanisms to measure the social and environmental impact of deployment and use.",
+ "DM.14": "Establish mechanisms that ensure fundamental human rights are upheld in operation.",
+ "DM.15": "Establish a channel for third parties or workers to report vulnerabilities, risks, or biases.",
+ "DM.16": "Establish mechanisms that demonstrate compliance with these AI ethics principles.",
+ "DM.17": "Establish mechanisms that provide redress when harm or adverse impact occurs.",
+ "DM.18": "Establish mechanisms that inform end-users and third parties about redress opportunities.",
+ "DM.19": "Add continuous monitoring that keeps privacy and security intact in production.",
+ "DM.20": "Run periodic assessments of deployed systems to confirm human rights and KSA cultural values are upheld.",
+}
+
+# Bespoke (artifact, acceptance) for scan + document controls.
+EVIDENCE = {
+ "PD.2": ("a human-in-the-loop checkpoint in the model-call path (review queue or approval gate)",
+          "a reviewer or approval step is in scope of each production inference call and is exercised by a test"),
+ "PD.4": ("a kill switch or feature flag guarding the model call",
+          "a documented disable path (feature flag or env kill switch) wraps each production model call and is verified by a test"),
+ "PD.17": ("an in-region (GCC) inference configuration, or a recorded residency exception",
+           "no inference routes to a non-GCC region or global gateway without a recorded residency approval; confirmed on re-scan"),
+ "PD.18": ("an audit log around every model call plus access controls on the data",
+           "each production model call emits a structured audit log and the detector no longer fires on re-scan"),
+ "PID.3": ("a prompt-construction path that excludes personal and sensitive identifiers",
+           "no national-ID or date-of-birth-shaped identifiers reach prompts; confirmed on re-scan and covered by a test"),
+ "BV.1": ("an evals/ suite exercising model behavior and adversarial cases",
+          "at least one eval test covers model output and a fallback path, and is present on re-scan"),
+ "BV.11": ("pinned model versions plus a dated stakeholder UAT sign-off record",
+           "every model id is version-pinned and a dated sign-off record precedes production; confirmed on re-scan"),
+ "BV.12": ("a written justification for any sensitive attribute used, or its removal",
+           "sensitive attributes and their proxies are removed from prompts or justified in writing; confirmed on re-scan"),
+ "DM.1": ("an AI-use disclosure on each user-facing surface (EN + AR)",
+          "a disclosure string appears on every user-facing surface (not only inside prompts); confirmed on re-scan"),
+ "PD.3": ("an approved AI governance policy naming the accountable owner and the oversight KPIs",
+          "the policy is signed by the accountable executive, lists oversight KPIs, and is dated within the current review cycle"),
+ "PD.7": ("a training and education record covering accountability practices",
+          "attendance and syllabus are recorded and dated within the last 12 months"),
+ "PD.8": ("an AI governance policy mapped to the National AI Ethics Policy",
+          "the policy cites the National AI Ethics Policy governance mechanism and is approved"),
+ "PD.14": ("a completed human-rights and cultural-values impact assessment",
+           "the assessment lists negative effects and their mitigations and is signed off — not a placeholder or draft"),
+ "PD.19": ("a risk-management strategy document",
+           "it defines risk tiers, KPIs, an assessment method, and mitigations, and is approved"),
+ "PD.20": ("a harm and impact assessment for users and third parties",
+           "it records likelihood, severity, and impacted audiences, and has been reviewed"),
+ "PD.27": ("a data privacy-impact assessment (DPIA)",
+           "a DPIA exists, covers this system, and is dated within the current review cycle"),
+ "PID.13": ("an AI system inventory entry carrying the data classification",
+            "the dataset is classified per SDAIA recommendations (or a named standard) in the inventory"),
+ "BV.9": ("a bias and fairness testing record from development",
+          "quantitative bias tests are recorded with results and with mitigations for affected groups"),
+ "DM.9": ("a deployment-phase fairness monitoring record",
+          "quantitative bias and fairness monitoring runs in production with recorded results"),
+ "DM.15": ("an incident register with a third-party reporting channel",
+           "a reporting channel exists and the register captures reported vulnerabilities and risks"),
+ "DM.16": ("a compliance-evidence record mapping controls to these principles",
+           "an up-to-date control mapping demonstrates compliance with these principles"),
+ "DM.17": ("a redress register and process",
+           "a documented redress process exists and logged cases show it operating"),
+}
+
+# Artifact phrase per document artifact type (fallback when not in EVIDENCE).
+ARTIFACT_PHRASE = {
+    "ai-governance-policy": "an approved AI governance policy",
+    "training-record": "a training and education record",
+    "impact-assessment": "a completed AI impact assessment",
+    "data-protection-record": "a privacy and data-protection record",
+    "ai-system-inventory": "an AI system inventory entry",
+    "testing-record": "a bias and fairness testing record",
+    "incident-register": "an incident and redress register",
+}
+
+OWNER_BY_ARTIFACT = {
+    "ai-governance-policy": "governance",
+    "training-record": "people",
+    "impact-assessment": "legal",
+    "data-protection-record": "privacy",
+    "ai-system-inventory": "governance",
+    "testing-record": "engineering",
+    "incident-register": "operations",
+}
+
+OWNER_BY_PILLAR = {
+    "privacy_security": "privacy",
+    "fairness": "data_science",
+    "accountability": "governance",
+    "transparency": "product",
+    "reliability_safety": "engineering",
+    "humanity": "governance",
+    "social_benefit": "governance",
+}
+
+
+def owner_for(source, artifact_types, pillar):
+    if source == "scan":
+        return "engineering"
+    if source == "document":
+        return OWNER_BY_ARTIFACT.get(artifact_types[0] if artifact_types else "", "governance")
+    return OWNER_BY_PILLAR.get(pillar, "governance")
+
+
+def artifact_for(code, source, artifact_types):
+    if code in EVIDENCE:
+        return EVIDENCE[code][0]
+    if source == "scan":
+        return "a code change plus evidence (log or test) demonstrating the control"
+    if source == "document":
+        return ARTIFACT_PHRASE.get(artifact_types[0] if artifact_types else "", "a written record")
+    return "a documented process or record evidencing the control"
+
+
+def acceptance_for(code, source, binding):
+    if code in EVIDENCE:
+        return EVIDENCE[code][1]
+    base = {
+        "scan": "the detector no longer fires on a re-scan and the change is covered by a test",
+        "document": "the artifact exists, is approved by its owner, and is dated within the current review cycle",
+        "intake": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached",
+    }[source]
+    if binding:
+        base += "; retained as tender evidence, since this control binds third parties"
+    return base
+
 
 def control(code, binding, principle, question):
     prefix, num = code.split(".")
@@ -173,6 +369,9 @@ def control(code, binding, principle, question):
     qid = f"Q-{prefix}-{int(num):02d}"
 
     weight = 9 if code in GATES else 7 if binding else 5
+    artifact_types = DOCUMENT.get(code, [])
+    if code not in ACTION:
+        raise SystemExit(f"missing ACTION remediation text for control {code}")
     return {
         "id": f"SDAIA-{prefix}-{int(num):02d}",
         "framework": "sdaia-ethics",
@@ -205,6 +404,10 @@ def control(code, binding, principle, question):
         "effort_days": EFFORT[source],
         "remediation_type": REMEDIATION[source],
         "remediation_en": f"Evidence SDAIA checklist question {code}: {question}",
+        "action_en": ACTION[code],
+        "artifact_en": artifact_for(code, source, artifact_types),
+        "acceptance_en": acceptance_for(code, source, binding),
+        "owner_role": owner_for(source, artifact_types, PILLAR[principle]),
         "status": "draft",
     }
 

@@ -88,4 +88,34 @@ describe("sdaia-ethics pack — Annexure C coverage", () => {
     const used = new Set(pack.controls.map((c) => c.pillar));
     expect([...used].sort()).toEqual([...pack.pillars].sort());
   });
+
+  test("every control carries client-facing remediation content", () => {
+    for (const c of pack.controls) {
+      expect(c.action_en, `${c.id} action_en`).toBeTruthy();
+      expect(c.artifact_en, `${c.id} artifact_en`).toBeTruthy();
+      expect(c.acceptance_en, `${c.id} acceptance_en`).toBeTruthy();
+      expect(c.owner_role, `${c.id} owner_role`).toBeTruthy();
+    }
+  });
+
+  test("the action is an imperative instruction, not the checklist question restated", () => {
+    for (const c of pack.controls) {
+      // No question mark, and does not open with an interrogative stem — the
+      // original report's core weakness was actions that were just questions.
+      expect(c.action_en, c.id).not.toContain("?");
+      expect(c.action_en, c.id).not.toMatch(/^(Did|Do|Does|Have|Has|Is|Are|Was|Were|Can|Could|Should)\b/i);
+      // distinct from the verbatim requirement text
+      expect(c.action_en, c.id).not.toBe(c.requirement_en);
+    }
+  });
+
+  test("scan and document controls carry a concrete artifact + acceptance test", () => {
+    const evidenced = pack.controls.filter(
+      (c) => c.evidence_source === "scan" || c.evidence_source === "document",
+    );
+    for (const c of evidenced) {
+      // acceptance names a verifiable end state, not a generic placeholder
+      expect(c.acceptance_en!.length, c.id).toBeGreaterThan(30);
+    }
+  });
 });
