@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import {
+  DocumentsFile,
   FindingsFile,
   FrameworkPack,
   type AssessmentResult,
@@ -29,6 +30,7 @@ export interface ScoreCommandOptions {
   packPath?: string;
   intakePath?: string;
   intakeDefPath?: string;
+  documentsPath?: string;
   riskTier?: RiskTier;
   client?: string;
   /** ISO datetime, caller-supplied for determinism (§8.6) */
@@ -56,6 +58,16 @@ async function loadIntake(
   return { states: out, warnings };
 }
 
+async function loadDocuments(
+  documentsPath: string,
+): Promise<{ states: Record<string, "open" | "partial" | "satisfied">; warnings: string[] }> {
+  const file = DocumentsFile.parse(JSON.parse(await readFile(documentsPath, "utf-8")));
+  const warnings: string[] = [];
+  const out: Record<string, "open" | "partial" | "satisfied"> = {};
+  for (const [k, v] of Object.entries(file.documents)) if (v !== "not_applicable") out[k] = v;
+  return { states: out, warnings };
+}
+
 export async function runScore(opts: ScoreCommandOptions): Promise<ScoreCommandResult> {
   const findingsRaw = await readFile(opts.findingsPath, "utf-8");
   const findingsHash = `sha256:${createHash("sha256").update(findingsRaw).digest("hex")}`;
@@ -72,6 +84,13 @@ export async function runScore(opts: ScoreCommandOptions): Promise<ScoreCommandR
     warnings.push(...loaded.warnings);
   }
 
+  let documents: Record<string, "open" | "partial" | "satisfied"> = {};
+  if (opts.documentsPath) {
+    const loaded = await loadDocuments(opts.documentsPath);
+    documents = loaded.states;
+    warnings.push(...loaded.warnings);
+  }
+
   const assessment = score({
     client: opts.client ?? findings.scan.repo_label,
     assessed_at: opts.assessedAt,
@@ -80,11 +99,12 @@ export async function runScore(opts: ScoreCommandOptions): Promise<ScoreCommandR
     evidence: {
       detector_findings: detectorFindings(findings, pack),
       intake,
-      documents: {},
+      documents,
     },
     inputs: {
       findings_file: findingsHash,
       ...(opts.intakePath !== undefined && { intake_id: opts.intakePath }),
+      ...(opts.documentsPath !== undefined && { documents: [opts.documentsPath] }),
     },
   });
 

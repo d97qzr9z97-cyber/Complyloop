@@ -71,5 +71,7 @@ This project has a knowledge graph at `graphify-out/`.
 
 ## Next work
 
-Milestone **1.7** (fixture red→green e2e in CI) is the next open item — see
-PLAN.md §5 1.7 and the §9 checklist for what remains.
+1.7 (fixture red→green e2e) is **done** — see `packages/cli/test/e2e.test.ts`
+and PLAN.md §0. Next open item is the **PDPL-KSA overlay pack** (give PDPL
+Article 29 its own control instead of reaching it only via SDAIA PD.17); see
+PLAN.md §0 next-milestones and the §9 checklist.

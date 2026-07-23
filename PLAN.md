@@ -131,17 +131,31 @@ compliance scanner) — now fails fast. Dead code removed from `progress.ts`.
 - Workspace packages export TS source directly (`main: ./src/index.ts`) — no build
   step needed for tests; `packages/shared` keeps a `build` script for later publishing.
 - Timestamps are caller-supplied everywhere (determinism/reproducibility, §8.6).
+- **1.7 e2e is DONE** (`packages/cli/test/e2e.test.ts`). `runScore`/`runReport` now take
+  an optional `documentsPath` → a zod-validated `DocumentsFile` (`packages/shared/
+  documents.ts`, artifact type → control state). The fixture ships three evidence
+  inputs at `e2e/fixtures/acme-fintech/`: `intake-answers.json` (53 answers),
+  `documents-red.json` (impact-assessment = `partial`), `documents-green.json`
+  (both gate docs `satisfied`), plus human-readable samples in `docs/`
+  (governance policy, weak impact-assessment draft, compliant final). The green
+  test builds a CLEAN repo in a tmp dir (`buildCleanFixture()`) so all 8 detectors
+  fall silent — green needs code fixes + full intake + both gate docs together;
+  code-only or docs-only stays red/yellow (confirmed: committed dirty fixture +
+  green docs + full intake = 77/yellow, capped clears but detectors hold it under 80).
+  Asserts the **zone** (green, ≥80) and per-control open→satisfied deltas, NOT a
+  magic number — the "84" from the old 12-control pack is gone. The anti-gaming
+  test proves a `partial` impact-assessment keeps PD-14 capped even with clean code
+  + full intake. **Note:** the `docs/*.md` are illustrative only — nothing reads
+  them yet; the partial/satisfied states are asserted in the JSON (real doc analysis
+  is Phase 2 §2.1). Backlog: `inputs.documents` stores the raw path, not a sha256
+  like `findings_file` — hash it when reproducibility matters.
 
 **Next milestones, in order (nothing else blocks them):**
-1. **1.7 e2e** — red→green on the fixture, wired into CI. The fixture seeds all 8
-   detectors; a real-engine run scores **0/100 RED, 75 gaps, capped by SDAIA-PD-03 +
-   SDAIA-PD-14**. Reaching green needs intake answers and documents too, not just
-   code fixes — 53 of 75 controls are intake-sourced.
-2. **PDPL-KSA overlay pack** — Saudi engagements always bundle PDPL; the archived
+1. **PDPL-KSA overlay pack** — Saudi engagements always bundle PDPL; the archived
    `pdpl-english-2023.pdf` is the source. Existing hook: PDPL Article 29 (cross-border
    transfer) was cited by the old stub control for data residency and is currently
    only reachable through SDAIA PD.17 — give it its own control.
-3. **Distribution** — DONE for local use: `packages/cli/bin/complyloop.mjs` is a
+2. **Distribution** — DONE for local use: `packages/cli/bin/complyloop.mjs` is a
    launcher, installed with `ln -s .../packages/cli/bin/complyloop.mjs ~/.local/bin/complyloop`,
    so `complyloop scan .` works from any directory. It shells out to the local tsx
    because the workspace exports TS source with no build step — for npm publication,
@@ -682,7 +696,7 @@ Web UI in EN + AR. No self-serve billing yet — invoicing is manual.
 - [x] 1.2b Remaining 4 detectors — DONE July 2026: `no-human-checkpoint`, `no-kill-switch`, `data-residency-signal`, `missing-disclosure` (20 new tests, ≥1 negative case each). Two had no control to move, so the stub pack gained `SDAIA-PRI-02` (data residency, cited to **PDPL Article 29** transfer conditions) and `SDAIA-ACC-04` (abort/intervene strategy, cited to the ethics PDF's appendix questions **PD.4** and **PD.2**) → 12 controls. Fixture extended with `src/config.ts` (foreign region) and its README rewritten as the violation↔detector table; real-engine run now yields all 8 findings and a 0/100 RED teaser with 12 gaps
 - [x] **CLI UX enhancements (Jul 20):** progress bars stay visible (clearOnComplete: false, ✓ summaries); rich ASCII gauge panel in scorecard; interactive wizard (`complyloop` no args → guided flow); natural-language defaults (`.complyloop/findings.json`); shell aliases (`scan`/`score`/`report`)
 - [x] **Review + hardening of the UX pass (Jul 20)** — ANSI-aware box width math (colored gauge panel was ragged), 7 wizard tests via the existing DI seams, fail-fast `scanPath` validation, dead code removed from `progress.ts`. CLI 43 → 60 tests; full suite + typecheck green. **Open:** the `~/.zshrc` aliases `scan`/`score`/`report` are untracked machine-local state and shadow common tooling — namespace them (`cl-scan`) or drop them in favour of the `complyloop` launcher (founder decision, deliberately not changed by the review)
-- [ ] 1.7 Fixture repo red→green e2e in CI
+- [x] 1.7 Fixture repo red→green e2e in CI — DONE July 2026: `packages/cli/test/e2e.test.ts` (4 tests). `runScore`/`runReport` gained an optional `documentsPath` → zod-validated `DocumentsFile` (`packages/shared/documents.ts`). Fixture ships `intake-answers.json` (53 answers) + `documents-red.json`/`documents-green.json` + human-readable `docs/` samples. Green case builds a clean repo in tmp so all 8 detectors go silent; reaching green needs code fixes + full intake + both gate docs together (code-only or docs-only stays red/yellow). Asserts the green **zone** (≥80) and per-control open→satisfied deltas, plus an anti-gaming test (a `partial` impact-assessment keeps PD-14 capped even with clean code + full intake). Deterministic. e2e runs inside the default `pnpm test` gate (no separate CI step — that keeps the red→green proof in the local before/after check). Follow-ups: `docs/*.md` are illustrative only (real doc analysis is Phase 2 §2.1); `inputs.documents` stores a raw path, not a hash
 - [ ] Human review of SDAIA pack → `status: reviewed`, watermark off
 - [ ] → first real engagement (founder-run pipeline)
 - [ ] Phase 2 items in §6 order

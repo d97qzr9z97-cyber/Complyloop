@@ -11,3 +11,6 @@ graphify-out/
 
 # Local CLI scanner output from `complyloop scan .` (findings + reports)
 .complyloop/
+
+# Local agent tooling (ECC rules/skills bundle) — personal, not product code
+.claude/
