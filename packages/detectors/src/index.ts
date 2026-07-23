@@ -39,6 +39,7 @@ export function runDetectors(
 
 export * from "./types.js";
 export * from "./discover.js";
+export * from "./classify.js";
 export {
   unloggedModelCall,
   piiInPrompt,

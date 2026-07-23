@@ -1,4 +1,5 @@
 import type { Detector, RawFinding } from "../types.js";
+import { governedCallSites } from "../classify.js";
 import { clipContext, fileByPath, lineAt, windowAround } from "../lib.js";
 
 const WINDOW_RADIUS = 30;
@@ -13,7 +14,7 @@ export const noKillSwitch: Detector = {
   id: "no-kill-switch",
   run(ctx): RawFinding[] {
     const perFile = new Map<string, { line: number; context: string }[]>();
-    for (const site of ctx.callSites) {
+    for (const site of governedCallSites(ctx)) {
       const file = fileByPath(ctx.files, site.path);
       if (!file) continue;
       if (KILL_SWITCH.test(windowAround(file, site.line, WINDOW_RADIUS))) continue;

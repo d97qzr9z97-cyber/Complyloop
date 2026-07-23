@@ -1,4 +1,5 @@
 import type { Detector, RawFinding } from "../types.js";
+import { governedCallSites } from "../classify.js";
 import { clipContext, fileByPath, lineAt, windowAround } from "../lib.js";
 
 const WINDOW_RADIUS = 25;
@@ -16,7 +17,7 @@ export const noHumanCheckpoint: Detector = {
   id: "no-human-checkpoint",
   run(ctx): RawFinding[] {
     const perFile = new Map<string, { line: number; context: string }[]>();
-    for (const site of ctx.callSites) {
+    for (const site of governedCallSites(ctx)) {
       const file = fileByPath(ctx.files, site.path);
       if (!file) continue;
       if (HUMAN_CHECKPOINT.test(windowAround(file, site.line, WINDOW_RADIUS))) continue;
