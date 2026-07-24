@@ -1,0 +1,1188 @@
+{
+  "framework": "pdpl-ksa",
+  "pack_version": "2023.1",
+  "name_en": "Personal Data Protection Law (KSA) — controller obligations overlay",
+  "pillars": [
+    "cross_border_transfer",
+    "data_subject_rights",
+    "governance_accountability",
+    "lawful_basis",
+    "marketing",
+    "security_breach",
+    "sensitive_data",
+    "transparency_notice"
+  ],
+  "status": "draft",
+  "controls": [
+    {
+      "id": "PDPL-ART-04",
+      "framework": "pdpl-ksa",
+      "pack_version": "2023.1",
+      "pillar": "data_subject_rights",
+      "title_en": "Article 4 — Data subject rights",
+      "requirement_en": "Data Subject rights are honored: to be informed of the legal basis and purpose of collection, to access their Personal Data, to obtain it in a readable format, to request correction/completion/update, and to request destruction (subject to Article 18).",
+      "citation": {
+        "doc": "Personal Data Protection Law (Royal Decree M/19, as amended by M/148, in force 14 Sep 2023)",
+        "section": "Article 4",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/Personal%20Data%20English%20V2-23April2023-%20Reviewed-.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-ART-04"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence PDPL Article 4: Data Subject rights are honored: to be informed of the legal basis and purpose of collection, to access their Personal Data, to obtain it in a readable format, to request correction/completion/update, and to request destruction (subject to Article 18).",
+      "action_en": "Publish and operationalize the five Article 4 data-subject rights (information, access, portability, correction, destruction) with a real intake channel.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached",
+      "owner_role": "privacy",
+      "status": "draft"
+    },
+    {
+      "id": "PDPL-ART-05",
+      "framework": "pdpl-ksa",
+      "pack_version": "2023.1",
+      "pillar": "lawful_basis",
+      "title_en": "Article 5 — Consent and its withdrawal",
+      "requirement_en": "Personal Data is not processed, and its processing purpose is not changed, without the Data Subject's consent (except the Article 6 exceptions); consent can be withdrawn at any time.",
+      "citation": {
+        "doc": "Personal Data Protection Law (Royal Decree M/19, as amended by M/148, in force 14 Sep 2023)",
+        "section": "Article 5",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/Personal%20Data%20English%20V2-23April2023-%20Reviewed-.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-ART-05"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence PDPL Article 5: Personal Data is not processed, and its processing purpose is not changed, without the Data Subject's consent (except the Article 6 exceptions); consent can be withdrawn at any time.",
+      "action_en": "Implement a consent-capture and consent-withdrawal mechanism covering every processing purpose, including purpose changes.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached",
+      "owner_role": "privacy",
+      "status": "draft"
+    },
+    {
+      "id": "PDPL-ART-07",
+      "framework": "pdpl-ksa",
+      "pack_version": "2023.1",
+      "pillar": "lawful_basis",
+      "title_en": "Article 7 — Consent must not be bundled with service",
+      "requirement_en": "Consent is never made a condition of providing a service or benefit unless the service is directly related to the processing for which consent is given.",
+      "citation": {
+        "doc": "Personal Data Protection Law (Royal Decree M/19, as amended by M/148, in force 14 Sep 2023)",
+        "section": "Article 7",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/Personal%20Data%20English%20V2-23April2023-%20Reviewed-.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-ART-07"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence PDPL Article 7: Consent is never made a condition of providing a service or benefit unless the service is directly related to the processing for which consent is given.",
+      "action_en": "Review service terms and remove any consent-for-service bundling that is not directly tied to the processing purpose.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached",
+      "owner_role": "legal",
+      "status": "draft"
+    },
+    {
+      "id": "PDPL-ART-08",
+      "framework": "pdpl-ksa",
+      "pack_version": "2023.1",
+      "pillar": "governance_accountability",
+      "title_en": "Article 8 — Processor due diligence",
+      "requirement_en": "Processors are selected only if they provide the necessary guarantees to implement the Law and Regulations, and the Controller monitors their ongoing compliance.",
+      "citation": {
+        "doc": "Personal Data Protection Law (Royal Decree M/19, as amended by M/148, in force 14 Sep 2023)",
+        "section": "Article 8",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/Personal%20Data%20English%20V2-23April2023-%20Reviewed-.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "vendor-register"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 3.0,
+      "remediation_type": "document",
+      "remediation_en": "Evidence PDPL Article 8: Processors are selected only if they provide the necessary guarantees to implement the Law and Regulations, and the Controller monitors their ongoing compliance.",
+      "action_en": "Run due diligence on every processor and put a data-processing agreement in place naming the compliance obligations you monitor.",
+      "artifact_en": "a processor register with signed data-processing agreements",
+      "acceptance_en": "every processor has a signed DPA on file and appears in the register; monitoring cadence is documented",
+      "owner_role": "legal",
+      "status": "draft"
+    },
+    {
+      "id": "PDPL-ART-09",
+      "framework": "pdpl-ksa",
+      "pack_version": "2023.1",
+      "pillar": "data_subject_rights",
+      "title_en": "Article 9 — Access-request handling",
+      "requirement_en": "Access requests are handled within a defined timeframe, with lawful grounds recorded for any restriction (harm to the Data Subject/others, or a Public Entity's security/judicial restriction).",
+      "citation": {
+        "doc": "Personal Data Protection Law (Royal Decree M/19, as amended by M/148, in force 14 Sep 2023)",
+        "section": "Article 9",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/Personal%20Data%20English%20V2-23April2023-%20Reviewed-.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-ART-09"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence PDPL Article 9: Access requests are handled within a defined timeframe, with lawful grounds recorded for any restriction (harm to the Data Subject/others, or a Public Entity's security/judicial restriction).",
+      "action_en": "Define and publish the access-request handling process, including the timeframe and the narrow grounds on which access may be restricted.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached",
+      "owner_role": "privacy",
+      "status": "draft"
+    },
+    {
+      "id": "PDPL-ART-10",
+      "framework": "pdpl-ksa",
+      "pack_version": "2023.1",
+      "pillar": "lawful_basis",
+      "title_en": "Article 10 — Purpose limitation on collection",
+      "requirement_en": "Personal Data is collected directly from the Data Subject and processed only for the purpose collected, except under the Article 10 exceptions (consent, public source, legal/judicial basis, vital interest, anonymization, legitimate interest without sensitive data).",
+      "citation": {
+        "doc": "Personal Data Protection Law (Royal Decree M/19, as amended by M/148, in force 14 Sep 2023)",
+        "section": "Article 10",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/Personal%20Data%20English%20V2-23April2023-%20Reviewed-.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-ART-10"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence PDPL Article 10: Personal Data is collected directly from the Data Subject and processed only for the purpose collected, except under the Article 10 exceptions (consent, public source, legal/judicial basis, vital interest, anonymization, legitimate interest without sensitive data).",
+      "action_en": "Document which Article 10 exception (if any) justifies each secondary collection source or purpose change, and remove any that lack one.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached",
+      "owner_role": "legal",
+      "status": "draft"
+    },
+    {
+      "id": "PDPL-ART-11",
+      "framework": "pdpl-ksa",
+      "pack_version": "2023.1",
+      "pillar": "lawful_basis",
+      "title_en": "Article 11 — Data minimization and destruction",
+      "requirement_en": "Collection purpose is directly tied to the Controller's purposes, methods are direct/clear/secure, content is minimized to what the purpose needs, and data is destroyed without undue delay once no longer necessary.",
+      "citation": {
+        "doc": "Personal Data Protection Law (Royal Decree M/19, as amended by M/148, in force 14 Sep 2023)",
+        "section": "Article 11",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/Personal%20Data%20English%20V2-23April2023-%20Reviewed-.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-ART-11"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence PDPL Article 11: Collection purpose is directly tied to the Controller's purposes, methods are direct/clear/secure, content is minimized to what the purpose needs, and data is destroyed without undue delay once no longer necessary.",
+      "action_en": "Audit each data field collected against its stated purpose and delete fields that exceed the minimum necessary; wire destruction into the retention schedule.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached",
+      "owner_role": "engineering",
+      "status": "draft"
+    },
+    {
+      "id": "PDPL-ART-12",
+      "framework": "pdpl-ksa",
+      "pack_version": "2023.1",
+      "pillar": "transparency_notice",
+      "title_en": "Article 12 — Published privacy policy",
+      "requirement_en": "A privacy policy is published and made available to Data Subjects before collection, specifying purpose, data collected, means of processing/storage/destruction, and how to exercise Article 4 rights.",
+      "citation": {
+        "doc": "Personal Data Protection Law (Royal Decree M/19, as amended by M/148, in force 14 Sep 2023)",
+        "section": "Article 12",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/Personal%20Data%20English%20V2-23April2023-%20Reviewed-.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "disclosure-notice"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 3.0,
+      "remediation_type": "document",
+      "remediation_en": "Evidence PDPL Article 12: A privacy policy is published and made available to Data Subjects before collection, specifying purpose, data collected, means of processing/storage/destruction, and how to exercise Article 4 rights.",
+      "action_en": "Publish a privacy policy covering purpose, data categories, processing/storage/destruction means, and the rights-exercise process.",
+      "artifact_en": "a published privacy policy meeting all Article 12 content requirements",
+      "acceptance_en": "the policy is live and publicly accessible, and a compliance reviewer has checked it against every Article 12 element",
+      "owner_role": "legal",
+      "status": "draft"
+    },
+    {
+      "id": "PDPL-ART-13",
+      "framework": "pdpl-ksa",
+      "pack_version": "2023.1",
+      "pillar": "transparency_notice",
+      "title_en": "Article 13 — Notice at the point of collection",
+      "requirement_en": "At the point of direct collection, the Data Subject is told: the legal basis, the collection purpose (mandatory vs. optional data), the collector's identity, whether data will be transferred/disclosed/processed outside the Kingdom, the risks of not providing data, and their rights.",
+      "citation": {
+        "doc": "Personal Data Protection Law (Royal Decree M/19, as amended by M/148, in force 14 Sep 2023)",
+        "section": "Article 13",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/Personal%20Data%20English%20V2-23April2023-%20Reviewed-.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-ART-13"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence PDPL Article 13: At the point of direct collection, the Data Subject is told: the legal basis, the collection purpose (mandatory vs. optional data), the collector's identity, whether data will be transferred/disclosed/processed outside the Kingdom, the risks of not providing data, and their rights.",
+      "action_en": "Add an Article 13 notice at every direct-collection point covering legal basis, purpose, mandatory-vs-optional fields, cross-border disclosure, and rights.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached",
+      "owner_role": "product",
+      "status": "draft"
+    },
+    {
+      "id": "PDPL-ART-14",
+      "framework": "pdpl-ksa",
+      "pack_version": "2023.1",
+      "pillar": "governance_accountability",
+      "title_en": "Article 14 — Data accuracy verification",
+      "requirement_en": "Personal Data is not processed without sufficient steps to verify its accuracy, completeness, timeliness, and relevance to the collection purpose.",
+      "citation": {
+        "doc": "Personal Data Protection Law (Royal Decree M/19, as amended by M/148, in force 14 Sep 2023)",
+        "section": "Article 14",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/Personal%20Data%20English%20V2-23April2023-%20Reviewed-.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-ART-14"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence PDPL Article 14: Personal Data is not processed without sufficient steps to verify its accuracy, completeness, timeliness, and relevance to the collection purpose.",
+      "action_en": "Add a data-accuracy verification step before processing (validation rules, periodic review, or subject-confirmed updates).",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached",
+      "owner_role": "data_science",
+      "status": "draft"
+    },
+    {
+      "id": "PDPL-ART-15",
+      "framework": "pdpl-ksa",
+      "pack_version": "2023.1",
+      "pillar": "lawful_basis",
+      "title_en": "Article 15 — Lawful grounds for disclosure",
+      "requirement_en": "Disclosure of Personal Data only occurs on one of the Article 15 lawful grounds (consent, public source, Public Entity security/judicial need, public-health/safety necessity, irreversible de-identification, or legitimate interest without sensitive data) — and never where an Article 16 exclusion applies (national security, foreign relations, criminal proceedings, personal safety, third-party privacy, incapacitated persons' interests, professional obligations, judicial decisions, confidential-source exposure).",
+      "citation": {
+        "doc": "Personal Data Protection Law (Royal Decree M/19, as amended by M/148, in force 14 Sep 2023)",
+        "section": "Article 15",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/Personal%20Data%20English%20V2-23April2023-%20Reviewed-.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-ART-15"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence PDPL Article 15: Disclosure of Personal Data only occurs on one of the Article 15 lawful grounds (consent, public source, Public Entity security/judicial need, public-health/safety necessity, irreversible de-identification, or legitimate interest without sensitive data) — and never where an Article 16 exclusion applies (national security, foreign relations, criminal proceedings, personal safety, third-party privacy, incapacitated persons' interests, professional obligations, judicial decisions, confidential-source exposure).",
+      "action_en": "Add a disclosure-gate check that records which Article 15 ground applies before any release, and screens against the Article 16 exclusions.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached",
+      "owner_role": "legal",
+      "status": "draft"
+    },
+    {
+      "id": "PDPL-ART-17",
+      "framework": "pdpl-ksa",
+      "pack_version": "2023.1",
+      "pillar": "data_subject_rights",
+      "title_en": "Article 17 — Notify recipients of corrections",
+      "requirement_en": "When Personal Data is corrected, completed, or updated, every other entity the data was transferred to is notified of the amendment.",
+      "citation": {
+        "doc": "Personal Data Protection Law (Royal Decree M/19, as amended by M/148, in force 14 Sep 2023)",
+        "section": "Article 17",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/Personal%20Data%20English%20V2-23April2023-%20Reviewed-.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-ART-17"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence PDPL Article 17: When Personal Data is corrected, completed, or updated, every other entity the data was transferred to is notified of the amendment.",
+      "action_en": "Add a downstream-notification step that pushes corrections to every recipient the data was previously shared with.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached",
+      "owner_role": "engineering",
+      "status": "draft"
+    },
+    {
+      "id": "PDPL-ART-18",
+      "framework": "pdpl-ksa",
+      "pack_version": "2023.1",
+      "pillar": "governance_accountability",
+      "title_en": "Article 18 — Retention and destruction",
+      "requirement_en": "Personal Data is destroyed without undue delay once no longer necessary for its collection purpose, except where a legal basis or an active judicial matter requires retention — in which case destruction follows the lapse of that period or the case's conclusion.",
+      "citation": {
+        "doc": "Personal Data Protection Law (Royal Decree M/19, as amended by M/148, in force 14 Sep 2023)",
+        "section": "Article 18",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/Personal%20Data%20English%20V2-23April2023-%20Reviewed-.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 3.0,
+      "remediation_type": "document",
+      "remediation_en": "Evidence PDPL Article 18: Personal Data is destroyed without undue delay once no longer necessary for its collection purpose, except where a legal basis or an active judicial matter requires retention — in which case destruction follows the lapse of that period or the case's conclusion.",
+      "action_en": "Write a retention-and-destruction schedule that names the trigger and timeline for every data category, including the two Article 18(2) retention exceptions.",
+      "artifact_en": "a retention and destruction schedule",
+      "acceptance_en": "every data category has a named retention trigger, timeline, and destruction method, approved by the data-protection owner",
+      "owner_role": "privacy",
+      "status": "draft"
+    },
+    {
+      "id": "PDPL-ART-19",
+      "framework": "pdpl-ksa",
+      "pack_version": "2023.1",
+      "pillar": "security_breach",
+      "title_en": "Article 19 — Security measures",
+      "requirement_en": "All necessary organizational, administrative, and technical measures are implemented to protect Personal Data, including during transfer.",
+      "citation": {
+        "doc": "Personal Data Protection Law (Royal Decree M/19, as amended by M/148, in force 14 Sep 2023)",
+        "section": "Article 19",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/Personal%20Data%20English%20V2-23April2023-%20Reviewed-.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 3.0,
+      "remediation_type": "document",
+      "remediation_en": "Evidence PDPL Article 19: All necessary organizational, administrative, and technical measures are implemented to protect Personal Data, including during transfer.",
+      "action_en": "Implement and document the organizational, administrative, and technical security controls protecting personal data at rest and in transit.",
+      "artifact_en": "a security-measures record covering organizational, administrative, and technical controls",
+      "acceptance_en": "the record lists concrete controls (not policy language alone) and has been reviewed within the current cycle",
+      "owner_role": "security",
+      "status": "draft"
+    },
+    {
+      "id": "PDPL-ART-20",
+      "framework": "pdpl-ksa",
+      "pack_version": "2023.1",
+      "pillar": "security_breach",
+      "title_en": "Article 20 — Breach notification",
+      "requirement_en": "Any breach, damage, or illegal access to Personal Data is reported to the Competent Authority, and to the Data Subject when the breach would damage their data or prejudice their rights/interests.",
+      "citation": {
+        "doc": "Personal Data Protection Law (Royal Decree M/19, as amended by M/148, in force 14 Sep 2023)",
+        "section": "Article 20",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/Personal%20Data%20English%20V2-23April2023-%20Reviewed-.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-ART-20"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 9,
+      "gate": true,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence PDPL Article 20: Any breach, damage, or illegal access to Personal Data is reported to the Competent Authority, and to the Data Subject when the breach would damage their data or prejudice their rights/interests.",
+      "action_en": "Stand up a breach-notification process with defined triggers, timelines, and templates for both the Competent Authority and affected Data Subjects.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached",
+      "owner_role": "security",
+      "status": "draft"
+    },
+    {
+      "id": "PDPL-ART-21",
+      "framework": "pdpl-ksa",
+      "pack_version": "2023.1",
+      "pillar": "data_subject_rights",
+      "title_en": "Article 21 — Response time for data-subject requests",
+      "requirement_en": "Data Subject requests under the Law are responded to within the period and method set by the Regulations.",
+      "citation": {
+        "doc": "Personal Data Protection Law (Royal Decree M/19, as amended by M/148, in force 14 Sep 2023)",
+        "section": "Article 21",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/Personal%20Data%20English%20V2-23April2023-%20Reviewed-.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-ART-21"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence PDPL Article 21: Data Subject requests under the Law are responded to within the period and method set by the Regulations.",
+      "action_en": "Commit to and publish a response-time SLA for data-subject requests, and track adherence to it.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached",
+      "owner_role": "privacy",
+      "status": "draft"
+    },
+    {
+      "id": "PDPL-ART-22",
+      "framework": "pdpl-ksa",
+      "pack_version": "2023.1",
+      "pillar": "governance_accountability",
+      "title_en": "Article 22 — Data-protection impact assessment",
+      "requirement_en": "An impact assessment of Personal Data processing is conducted for any product or service, based on the nature of the Controller's activity.",
+      "citation": {
+        "doc": "Personal Data Protection Law (Royal Decree M/19, as amended by M/148, in force 14 Sep 2023)",
+        "section": "Article 22",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/Personal%20Data%20English%20V2-23April2023-%20Reviewed-.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "impact-assessment"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 3.0,
+      "remediation_type": "document",
+      "remediation_en": "Evidence PDPL Article 22: An impact assessment of Personal Data processing is conducted for any product or service, based on the nature of the Controller's activity.",
+      "action_en": "Conduct and document a data-protection impact assessment for each product or service that processes personal data.",
+      "artifact_en": "a completed data-protection impact assessment (DPIA)",
+      "acceptance_en": "the DPIA covers this product/service, is signed off, and is dated within the current review cycle",
+      "owner_role": "privacy",
+      "status": "draft"
+    },
+    {
+      "id": "PDPL-ART-23",
+      "framework": "pdpl-ksa",
+      "pack_version": "2023.1",
+      "pillar": "sensitive_data",
+      "title_en": "Article 23 — Health data — minimum access",
+      "requirement_en": "If Health Data is processed: access to Health Data (including medical files) is restricted to the minimum number of employees/workers necessary to provide the Health Service, and processing procedures are similarly minimized.",
+      "citation": {
+        "doc": "Personal Data Protection Law (Royal Decree M/19, as amended by M/148, in force 14 Sep 2023)",
+        "section": "Article 23",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/Personal%20Data%20English%20V2-23April2023-%20Reviewed-.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-ART-23"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence PDPL Article 23: If Health Data is processed: access to Health Data (including medical files) is restricted to the minimum number of employees/workers necessary to provide the Health Service, and processing procedures are similarly minimized.",
+      "action_en": "If you process Health Data, restrict access and processing to the minimum staff necessary to deliver the health service; if you do not, record that explicitly.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached",
+      "owner_role": "security",
+      "status": "draft"
+    },
+    {
+      "id": "PDPL-ART-24",
+      "framework": "pdpl-ksa",
+      "pack_version": "2023.1",
+      "pillar": "sensitive_data",
+      "title_en": "Article 24 — Credit data — consent and disclosure notice",
+      "requirement_en": "If Credit Data is processed: explicit consent is verified for its collection, purpose change, disclosure, or publishing (per the PDPL and the Credit Information Law), and the Data Subject is notified whenever a disclosure request for their Credit Data is received.",
+      "citation": {
+        "doc": "Personal Data Protection Law (Royal Decree M/19, as amended by M/148, in force 14 Sep 2023)",
+        "section": "Article 24",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/Personal%20Data%20English%20V2-23April2023-%20Reviewed-.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-ART-24"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence PDPL Article 24: If Credit Data is processed: explicit consent is verified for its collection, purpose change, disclosure, or publishing (per the PDPL and the Credit Information Law), and the Data Subject is notified whenever a disclosure request for their Credit Data is received.",
+      "action_en": "If you process Credit Data, verify explicit consent for every use and notify the subject on each disclosure request; if you do not, record that explicitly.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached",
+      "owner_role": "legal",
+      "status": "draft"
+    },
+    {
+      "id": "PDPL-ART-25",
+      "framework": "pdpl-ksa",
+      "pack_version": "2023.1",
+      "pillar": "marketing",
+      "title_en": "Article 25 — Marketing communications consent and opt-out",
+      "requirement_en": "Advertising/awareness materials are not sent via personal communication channels (post, email) without the recipient's prior consent and a clear opt-out mechanism, except Public Entity awareness materials.",
+      "citation": {
+        "doc": "Personal Data Protection Law (Royal Decree M/19, as amended by M/148, in force 14 Sep 2023)",
+        "section": "Article 25",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/Personal%20Data%20English%20V2-23April2023-%20Reviewed-.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-ART-25"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence PDPL Article 25: Advertising/awareness materials are not sent via personal communication channels (post, email) without the recipient's prior consent and a clear opt-out mechanism, except Public Entity awareness materials.",
+      "action_en": "Gate marketing sends behind explicit prior consent and provide a working opt-out mechanism in every message.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached",
+      "owner_role": "product",
+      "status": "draft"
+    },
+    {
+      "id": "PDPL-ART-26",
+      "framework": "pdpl-ksa",
+      "pack_version": "2023.1",
+      "pillar": "marketing",
+      "title_en": "Article 26 — Marketing processing lawful basis",
+      "requirement_en": "Personal Data (excluding Sensitive Data) is processed for marketing purposes only when collected directly from the Data Subject with their consent.",
+      "citation": {
+        "doc": "Personal Data Protection Law (Royal Decree M/19, as amended by M/148, in force 14 Sep 2023)",
+        "section": "Article 26",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/Personal%20Data%20English%20V2-23April2023-%20Reviewed-.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-ART-26"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence PDPL Article 26: Personal Data (excluding Sensitive Data) is processed for marketing purposes only when collected directly from the Data Subject with their consent.",
+      "action_en": "Restrict marketing processing to data collected directly from the subject with explicit consent, and exclude Sensitive Data entirely.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached",
+      "owner_role": "product",
+      "status": "draft"
+    },
+    {
+      "id": "PDPL-ART-28",
+      "framework": "pdpl-ksa",
+      "pack_version": "2023.1",
+      "pillar": "sensitive_data",
+      "title_en": "Article 28 — Copying of official documents",
+      "requirement_en": "Official documents that identify Data Subjects are not copied, except where required by law or requested by a competent public authority under the Regulations.",
+      "citation": {
+        "doc": "Personal Data Protection Law (Royal Decree M/19, as amended by M/148, in force 14 Sep 2023)",
+        "section": "Article 28",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/Personal%20Data%20English%20V2-23April2023-%20Reviewed-.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-ART-28"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence PDPL Article 28: Official documents that identify Data Subjects are not copied, except where required by law or requested by a competent public authority under the Regulations.",
+      "action_en": "Add a control that blocks copying identifying official documents unless a named legal basis or competent-authority request is on file.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached",
+      "owner_role": "legal",
+      "status": "draft"
+    },
+    {
+      "id": "PDPL-ART-29",
+      "framework": "pdpl-ksa",
+      "pack_version": "2023.1",
+      "pillar": "cross_border_transfer",
+      "title_en": "Article 29 — Cross-border data transfer",
+      "requirement_en": "Personal Data is transferred or disclosed outside the Kingdom only for a permitted purpose (agreement obligation the Kingdom is party to, Kingdom's interests, Data Subject's own agreement, or another Regulations purpose) AND only when the transfer does not prejudice national security or vital interests, the destination provides an adequate level of protection at least equivalent to the PDPL (per Competent Authority assessment), and the transfer is limited to the minimum data necessary.",
+      "citation": {
+        "doc": "Personal Data Protection Law (Royal Decree M/19, as amended by M/148, in force 14 Sep 2023)",
+        "section": "Article 29",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/Personal%20Data%20English%20V2-23April2023-%20Reviewed-.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "scan",
+      "satisfied_by": {
+        "detectors": [
+          "data-residency-signal"
+        ],
+        "intake_questions": [],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 9,
+      "gate": true,
+      "effort_days": 5.0,
+      "remediation_type": "code",
+      "remediation_en": "Evidence PDPL Article 29: Personal Data is transferred or disclosed outside the Kingdom only for a permitted purpose (agreement obligation the Kingdom is party to, Kingdom's interests, Data Subject's own agreement, or another Regulations purpose) AND only when the transfer does not prejudice national security or vital interests, the destination provides an adequate level of protection at least equivalent to the PDPL (per Competent Authority assessment), and the transfer is limited to the minimum data necessary.",
+      "action_en": "Keep inference and data processing within the Kingdom, or route only through destinations with a Competent-Authority-recognized adequate level of protection, and record the Article 29(2) adequacy/necessity basis for any transfer that remains.",
+      "artifact_en": "an in-Kingdom processing configuration, or a recorded Article 29 adequacy assessment and necessity justification for the transfer",
+      "acceptance_en": "no personal data leaves the Kingdom without a documented adequacy basis and a minimum-necessary justification; confirmed on re-scan",
+      "owner_role": "engineering",
+      "status": "draft"
+    },
+    {
+      "id": "PDPL-ART-30",
+      "framework": "pdpl-ksa",
+      "pack_version": "2023.1",
+      "pillar": "governance_accountability",
+      "title_en": "Article 30 — Data protection officer",
+      "requirement_en": "A personal data protection officer (or officers) is appointed where the Regulations require it, with responsibilities set per the Law; the Controller cooperates with the Competent Authority's supervision.",
+      "citation": {
+        "doc": "Personal Data Protection Law (Royal Decree M/19, as amended by M/148, in force 14 Sep 2023)",
+        "section": "Article 30",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/Personal%20Data%20English%20V2-23April2023-%20Reviewed-.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-ART-30"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence PDPL Article 30: A personal data protection officer (or officers) is appointed where the Regulations require it, with responsibilities set per the Law; the Controller cooperates with the Competent Authority's supervision.",
+      "action_en": "Appoint a personal data protection officer (or confirm none is required under the Regulations) and name their responsibilities.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached",
+      "owner_role": "governance",
+      "status": "draft"
+    },
+    {
+      "id": "PDPL-ART-31",
+      "framework": "pdpl-ksa",
+      "pack_version": "2023.1",
+      "pillar": "governance_accountability",
+      "title_en": "Article 31 — Records of processing activities",
+      "requirement_en": "Records of Personal Data processing activities are maintained, containing at minimum: Controller contact details, processing purpose, categories of Data Subjects, any entity data is disclosed to, whether data is/will be transferred or disclosed outside the Kingdom, and the expected retention period.",
+      "citation": {
+        "doc": "Personal Data Protection Law (Royal Decree M/19, as amended by M/148, in force 14 Sep 2023)",
+        "section": "Article 31",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/Personal%20Data%20English%20V2-23April2023-%20Reviewed-.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 3.0,
+      "remediation_type": "document",
+      "remediation_en": "Evidence PDPL Article 31: Records of Personal Data processing activities are maintained, containing at minimum: Controller contact details, processing purpose, categories of Data Subjects, any entity data is disclosed to, whether data is/will be transferred or disclosed outside the Kingdom, and the expected retention period.",
+      "action_en": "Maintain a record of processing activities (ROPA) covering every Article 31 required field for each processing activity.",
+      "artifact_en": "a record of processing activities (ROPA) with all six Article 31 fields per activity",
+      "acceptance_en": "the ROPA is current, covers every processing activity, and is available on request",
+      "owner_role": "privacy",
+      "status": "draft"
+    },
+    {
+      "id": "PDPL-ART-41",
+      "framework": "pdpl-ksa",
+      "pack_version": "2023.1",
+      "pillar": "security_breach",
+      "title_en": "Article 41 — Ongoing confidentiality obligation",
+      "requirement_en": "Anyone who processes Personal Data protects its confidentiality, including after their occupational or contractual relationship ends.",
+      "citation": {
+        "doc": "Personal Data Protection Law (Royal Decree M/19, as amended by M/148, in force 14 Sep 2023)",
+        "section": "Article 41",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/Personal%20Data%20English%20V2-23April2023-%20Reviewed-.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "intake",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [
+          "Q-ART-41"
+        ],
+        "artifact_types": []
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 2.0,
+      "remediation_type": "process",
+      "remediation_en": "Evidence PDPL Article 41: Anyone who processes Personal Data protects its confidentiality, including after their occupational or contractual relationship ends.",
+      "action_en": "Add a post-termination confidentiality obligation to employment and contractor agreements covering personal data handled during the engagement.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached",
+      "owner_role": "legal",
+      "status": "draft"
+    }
+  ]
+}

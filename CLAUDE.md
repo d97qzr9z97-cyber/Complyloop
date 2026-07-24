@@ -71,7 +71,8 @@ This project has a knowledge graph at `graphify-out/`.
 
 ## Next work
 
-1.7 (fixture red→green e2e) is **done** — see `packages/cli/test/e2e.test.ts`
-and PLAN.md §0. Next open item is the **PDPL-KSA overlay pack** (give PDPL
-Article 29 its own control instead of reaching it only via SDAIA PD.17); see
-PLAN.md §0 next-milestones and the §9 checklist.
+1.7 (fixture red→green e2e) and the **PDPL-KSA overlay pack** (`packages/
+frameworks/pdpl-ksa`, 26 Article-cited controls; PDPL Article 29 now has its
+own control instead of only being reachable via SDAIA-PD-17) are both **done**
+— see PLAN.md §0. Next open items: human compliance review of both packs
+before any real client (§9 checklist), then Phase 2 (§6, document generation).

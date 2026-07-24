@@ -1,0 +1,603 @@
+{
+  "intake": "pdpl-ksa-intake",
+  "version": "2023.1",
+  "framework": "pdpl-ksa",
+  "title_en": "PDPL-KSA self-assessment — controller obligations the scanner cannot evidence",
+  "sections": [
+    {
+      "id": "S-ART",
+      "title_en": "Personal Data Protection Law — controller obligations",
+      "questions": [
+        {
+          "id": "Q-ART-04",
+          "type": "select",
+          "text_en": "Data Subject rights are honored: to be informed of the legal basis and purpose of collection, to access their Personal Data, to obtain it in a readable format, to request correction/completion/update, and to request destruction (subject to Article 18).",
+          "help_en": "PDPL · Article 4",
+          "control_refs": [
+            "PDPL-ART-04"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "na",
+              "label_en": "Not applicable to our processing",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-ART-05",
+          "type": "select",
+          "text_en": "Personal Data is not processed, and its processing purpose is not changed, without the Data Subject's consent (except the Article 6 exceptions); consent can be withdrawn at any time.",
+          "help_en": "PDPL · Article 5",
+          "control_refs": [
+            "PDPL-ART-05"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "na",
+              "label_en": "Not applicable to our processing",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-ART-07",
+          "type": "select",
+          "text_en": "Consent is never made a condition of providing a service or benefit unless the service is directly related to the processing for which consent is given.",
+          "help_en": "PDPL · Article 7",
+          "control_refs": [
+            "PDPL-ART-07"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "na",
+              "label_en": "Not applicable to our processing",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-ART-09",
+          "type": "select",
+          "text_en": "Access requests are handled within a defined timeframe, with lawful grounds recorded for any restriction (harm to the Data Subject/others, or a Public Entity's security/judicial restriction).",
+          "help_en": "PDPL · Article 9",
+          "control_refs": [
+            "PDPL-ART-09"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "na",
+              "label_en": "Not applicable to our processing",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-ART-10",
+          "type": "select",
+          "text_en": "Personal Data is collected directly from the Data Subject and processed only for the purpose collected, except under the Article 10 exceptions (consent, public source, legal/judicial basis, vital interest, anonymization, legitimate interest without sensitive data).",
+          "help_en": "PDPL · Article 10",
+          "control_refs": [
+            "PDPL-ART-10"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "na",
+              "label_en": "Not applicable to our processing",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-ART-11",
+          "type": "select",
+          "text_en": "Collection purpose is directly tied to the Controller's purposes, methods are direct/clear/secure, content is minimized to what the purpose needs, and data is destroyed without undue delay once no longer necessary.",
+          "help_en": "PDPL · Article 11",
+          "control_refs": [
+            "PDPL-ART-11"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "na",
+              "label_en": "Not applicable to our processing",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-ART-13",
+          "type": "select",
+          "text_en": "At the point of direct collection, the Data Subject is told: the legal basis, the collection purpose (mandatory vs. optional data), the collector's identity, whether data will be transferred/disclosed/processed outside the Kingdom, the risks of not providing data, and their rights.",
+          "help_en": "PDPL · Article 13",
+          "control_refs": [
+            "PDPL-ART-13"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "na",
+              "label_en": "Not applicable to our processing",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-ART-14",
+          "type": "select",
+          "text_en": "Personal Data is not processed without sufficient steps to verify its accuracy, completeness, timeliness, and relevance to the collection purpose.",
+          "help_en": "PDPL · Article 14",
+          "control_refs": [
+            "PDPL-ART-14"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "na",
+              "label_en": "Not applicable to our processing",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-ART-15",
+          "type": "select",
+          "text_en": "Disclosure of Personal Data only occurs on one of the Article 15 lawful grounds (consent, public source, Public Entity security/judicial need, public-health/safety necessity, irreversible de-identification, or legitimate interest without sensitive data) — and never where an Article 16 exclusion applies (national security, foreign relations, criminal proceedings, personal safety, third-party privacy, incapacitated persons' interests, professional obligations, judicial decisions, confidential-source exposure).",
+          "help_en": "PDPL · Article 15",
+          "control_refs": [
+            "PDPL-ART-15"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "na",
+              "label_en": "Not applicable to our processing",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-ART-17",
+          "type": "select",
+          "text_en": "When Personal Data is corrected, completed, or updated, every other entity the data was transferred to is notified of the amendment.",
+          "help_en": "PDPL · Article 17",
+          "control_refs": [
+            "PDPL-ART-17"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "na",
+              "label_en": "Not applicable to our processing",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-ART-20",
+          "type": "select",
+          "text_en": "Any breach, damage, or illegal access to Personal Data is reported to the Competent Authority, and to the Data Subject when the breach would damage their data or prejudice their rights/interests.",
+          "help_en": "PDPL · Article 20",
+          "control_refs": [
+            "PDPL-ART-20"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "na",
+              "label_en": "Not applicable to our processing",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-ART-21",
+          "type": "select",
+          "text_en": "Data Subject requests under the Law are responded to within the period and method set by the Regulations.",
+          "help_en": "PDPL · Article 21",
+          "control_refs": [
+            "PDPL-ART-21"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "na",
+              "label_en": "Not applicable to our processing",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-ART-23",
+          "type": "select",
+          "text_en": "If Health Data is processed: access to Health Data (including medical files) is restricted to the minimum number of employees/workers necessary to provide the Health Service, and processing procedures are similarly minimized.",
+          "help_en": "PDPL · Article 23",
+          "control_refs": [
+            "PDPL-ART-23"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "na",
+              "label_en": "Not applicable to our processing",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-ART-24",
+          "type": "select",
+          "text_en": "If Credit Data is processed: explicit consent is verified for its collection, purpose change, disclosure, or publishing (per the PDPL and the Credit Information Law), and the Data Subject is notified whenever a disclosure request for their Credit Data is received.",
+          "help_en": "PDPL · Article 24",
+          "control_refs": [
+            "PDPL-ART-24"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "na",
+              "label_en": "Not applicable to our processing",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-ART-25",
+          "type": "select",
+          "text_en": "Advertising/awareness materials are not sent via personal communication channels (post, email) without the recipient's prior consent and a clear opt-out mechanism, except Public Entity awareness materials.",
+          "help_en": "PDPL · Article 25",
+          "control_refs": [
+            "PDPL-ART-25"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "na",
+              "label_en": "Not applicable to our processing",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-ART-26",
+          "type": "select",
+          "text_en": "Personal Data (excluding Sensitive Data) is processed for marketing purposes only when collected directly from the Data Subject with their consent.",
+          "help_en": "PDPL · Article 26",
+          "control_refs": [
+            "PDPL-ART-26"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "na",
+              "label_en": "Not applicable to our processing",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-ART-28",
+          "type": "select",
+          "text_en": "Official documents that identify Data Subjects are not copied, except where required by law or requested by a competent public authority under the Regulations.",
+          "help_en": "PDPL · Article 28",
+          "control_refs": [
+            "PDPL-ART-28"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "na",
+              "label_en": "Not applicable to our processing",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-ART-30",
+          "type": "select",
+          "text_en": "A personal data protection officer (or officers) is appointed where the Regulations require it, with responsibilities set per the Law; the Controller cooperates with the Competent Authority's supervision.",
+          "help_en": "PDPL · Article 30",
+          "control_refs": [
+            "PDPL-ART-30"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "na",
+              "label_en": "Not applicable to our processing",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-ART-41",
+          "type": "select",
+          "text_en": "Anyone who processes Personal Data protects its confidentiality, including after their occupational or contractual relationship ends.",
+          "help_en": "PDPL · Article 41",
+          "control_refs": [
+            "PDPL-ART-41"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "na",
+              "label_en": "Not applicable to our processing",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
