@@ -25,6 +25,37 @@ export const DEFAULT_INTAKE_DEF_PATH = fileURLToPath(
   new URL("../../intake/definitions/sdaia-intake.json", import.meta.url),
 );
 
+/** A framework pack the CLI ships out of the box, paired with its intake
+ * definition. `--pack`/`--intake-def` still accept any path for power users
+ * and third-party packs — this registry only drives the interactive wizard's
+ * framework picker (§0), so a shipped pack is reachable without already
+ * knowing the flag exists. */
+export interface FrameworkChoice {
+  id: string;
+  label: string;
+  packPath: string;
+  intakeDefPath: string;
+}
+
+export const KNOWN_FRAMEWORKS: readonly FrameworkChoice[] = [
+  {
+    id: "sdaia",
+    label: "SDAIA AI Ethics Principles (2025)",
+    packPath: DEFAULT_PACK_PATH,
+    intakeDefPath: DEFAULT_INTAKE_DEF_PATH,
+  },
+  {
+    id: "pdpl-ksa",
+    label: "PDPL-KSA — Personal Data Protection Law",
+    packPath: fileURLToPath(
+      new URL("../../frameworks/pdpl-ksa/controls/pdpl-ksa.json", import.meta.url),
+    ),
+    intakeDefPath: fileURLToPath(
+      new URL("../../intake/definitions/pdpl-ksa-intake.json", import.meta.url),
+    ),
+  },
+];
+
 export interface ScoreCommandOptions {
   findingsPath: string;
   packPath?: string;

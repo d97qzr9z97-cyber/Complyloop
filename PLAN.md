@@ -188,6 +188,23 @@ cross-check + 4 CLI e2e + 1 regression + 5 report/scorecard, see commit).
 scores PDPL obligations only for the AI systems a scan covers, same
 applicability axes as SDAIA, since `SystemKind` has no non-AI axis yet.
 
+**Wizard framework picker — DONE (same session):** the interactive `complyloop`
+no-args wizard (`packages/cli/src/wizard.ts`) hardcoded SDAIA — a user running
+the primary, most-discoverable entrypoint could never reach the pack above
+without already knowing `--pack` exists. `runWizard` now opens with a
+framework picker (`selectFramework`) sourced from a new `KNOWN_FRAMEWORKS`
+registry (`packages/cli/src/score.ts`) pairing each shipped pack with its
+intake definition. Enter/any unrecognized input defaults to the first entry
+(SDAIA) — zero behavior change for the existing Enter-through-everything flow;
+the picker is skipped entirely (no prompt at all) when only one framework is
+registered, so a future single-pack test fixture stays trivial. Findings are
+framework-agnostic (the scan doesn't change), so the picker runs once, up
+front, and the choice threads through both the score and report phases. 4 new
+wizard tests (single-framework skip, listing/defaulting, explicit PDPL
+selection, invalid-input fallback); the 7 pre-existing scripted-answer tests
+got a leading default answer prepended and are otherwise unchanged. 237 tests
+total across 8 packages.
+
 **Next milestones, in order (nothing else blocks them):**
 1. **Distribution** — DONE for local use: `packages/cli/bin/complyloop.mjs` is a
    launcher, installed with `ln -s .../packages/cli/bin/complyloop.mjs ~/.local/bin/complyloop`,

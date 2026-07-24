@@ -19,7 +19,7 @@ import { basename, dirname, resolve } from "node:path";
 import { spawn } from "node:child_process";
 import { runScan } from "./scan.js";
 import type { Engine } from "./engine.js";
-import { runScore } from "./score.js";
+import { KNOWN_FRAMEWORKS, runScore, type FrameworkChoice } from "./score.js";
 import { runReport } from "./report.js";
 import { createScanReporter, createReportReporter } from "./ui/progress.js";
 import { renderScorecard } from "./ui/scorecard.js";
@@ -41,6 +41,9 @@ export interface WizardOptions {
   /** Override the scan engine (same DI as `runScan`) so tests never shell
    *  out to `@systima/comply`. */
   engine?: Engine;
+  /** Override the framework choices offered (test seam). Defaults to
+   *  `KNOWN_FRAMEWORKS` — every pack the CLI ships out of the box. */
+  frameworks?: readonly FrameworkChoice[];
 }
 
 export async function runWizard(opts: WizardOptions = {}): Promise<void> {
@@ -53,6 +56,9 @@ export async function runWizard(opts: WizardOptions = {}): Promise<void> {
   try {
     if (tty) printBrandHeader({ tty });
 
+    const frameworks = opts.frameworks ?? KNOWN_FRAMEWORKS;
+    const framework = await selectFramework(rl, tty, frameworks);
+
     const scanName = tty ? bold(basename(scanPath)) : basename(scanPath);
     const existing = existsSync(findingsPath);
     const firstPrompt = existing
@@ -61,7 +67,7 @@ export async function runWizard(opts: WizardOptions = {}): Promise<void> {
     if (!(await confirm(rl, firstPrompt, true))) {
       if (existing) {
         // Skip to score
-        await scoreAndMaybeReport(findingsPath, tty, rl, open);
+        await scoreAndMaybeReport(findingsPath, framework, tty, rl, open);
       } else {
         out(tty, `\nNothing to score yet — run ${colorCmd("complyloop scan .", tty)} to start.`);
       }
@@ -90,14 +96,42 @@ export async function runWizard(opts: WizardOptions = {}): Promise<void> {
       out(tty, `\nSkipped score. Run ${colorCmd("complyloop score", tty)} when ready.`);
       return;
     }
-    await scoreAndMaybeReport(findingsPath, tty, rl, open, /*skipScorePrompt*/ true);
+    await scoreAndMaybeReport(findingsPath, framework, tty, rl, open, /*skipScorePrompt*/ true);
   } finally {
     if (!opts.rl) rl.close();
   }
 }
 
+/** Ask which shipped framework to score against. Findings are framework-
+ *  agnostic (the scan doesn't change), so this runs once, up front, and
+ *  applies to both the score and report phases. Enter (empty answer) or any
+ *  unrecognized input takes the first entry — SDAIA — so the existing
+ *  Enter-through-everything flow is unchanged for anyone who never notices
+ *  the prompt. */
+async function selectFramework(
+  rl: readline.Interface,
+  tty: boolean,
+  frameworks: readonly FrameworkChoice[],
+): Promise<FrameworkChoice> {
+  const first = frameworks[0]!;
+  if (frameworks.length <= 1) return first;
+  const menu = frameworks.map((f, i) => `  [${i + 1}] ${f.label}`).join("\n");
+  const raw = (
+    await rl.question(`Which framework?\n${menu}\n${dim(`Enter for [1] `)}`)
+  ).trim();
+  if (raw === "") return first;
+  const idx = Number.parseInt(raw, 10);
+  const chosen = Number.isInteger(idx) ? frameworks[idx - 1] : undefined;
+  if (!chosen) {
+    out(tty, dim(`  (unrecognized choice — using ${first.label})`));
+    return first;
+  }
+  return chosen;
+}
+
 async function scoreAndMaybeReport(
   findingsPath: string,
+  framework: FrameworkChoice,
   tty: boolean,
   rl: readline.Interface,
   open: (path: string) => void,
@@ -111,9 +145,11 @@ async function scoreAndMaybeReport(
   }
   const { assessment, pack } = await runScore({
     findingsPath,
+    packPath: framework.packPath,
     assessedAt: new Date().toISOString(),
   });
   out(tty, "");
+  out(tty, dim(`Scored against ${framework.label}.`));
   out(tty, renderScorecard(assessment, pack, { plain: !tty }));
   out(tty, "");
 
@@ -124,6 +160,7 @@ async function scoreAndMaybeReport(
   }
   const { htmlPath, pdfPath } = await runReport({
     findingsPath,
+    packPath: framework.packPath,
     assessedAt: new Date().toISOString(),
     onProgress: createReportReporter({ tty }),
   });
