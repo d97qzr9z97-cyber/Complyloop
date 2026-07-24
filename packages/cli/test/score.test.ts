@@ -119,6 +119,39 @@ describe("runScore — the §5 1.6 teaser on the SDAIA checklist pack", () => {
     expect(state("SDAIA-PD-01")).toBe("satisfied");
     expect(state("SDAIA-PD-05")).toBe("satisfied");
   });
+
+  test("an unanswered intake question reads open_reason 'unassessed', not 'confirmed_gap'", async () => {
+    // Regression: resolveAnswers() returns a full map over every question the
+    // DEFINITION declares (defaulting an unanswered one to "open" — correct
+    // for scoring). loadIntake used to forward that default as-is, which made
+    // every unanswered intake control look ANSWERED to open_reason's
+    // key-presence check — every intake gap in a report would read as a
+    // confirmed failure instead of "you haven't told us yet". The score must
+    // be identical either way; only open_reason should change.
+    const dir = await mkdtemp(join(tmpdir(), "complyloop-"));
+    const intakePath = join(dir, "answers.json");
+    await writeFile(
+      intakePath,
+      JSON.stringify({
+        intake: "sdaia-intake",
+        intake_version: "2025.1",
+        client: "acme-fintech",
+        answered_at: ASSESSED_AT,
+        answers: { "Q-PD-01": "no" }, // answered "no" — a real, confirmed gap
+      }),
+    );
+    const { assessment } = await runScore({
+      findingsPath: await fixtureFindingsPath(),
+      intakePath,
+      assessedAt: ASSESSED_AT,
+    });
+    const control = (id: string) => assessment.controls.find((c) => c.id === id)!;
+    expect(control("SDAIA-PD-01").state).toBe("open");
+    expect(control("SDAIA-PD-01").open_reason).toBe("confirmed_gap");
+    // SDAIA-PD-05 was never in the answers file — unanswered, not failed
+    expect(control("SDAIA-PD-05").state).toBe("open");
+    expect(control("SDAIA-PD-05").open_reason).toBe("unassessed");
+  });
 });
 
 describe("runReport — complyloop report emits HTML next to the findings file", () => {

@@ -54,7 +54,20 @@ async function loadIntake(
   const { states, problems } = resolveAnswers(def, answers);
   const warnings = problems.map((p) => `intake: ${p}`);
   const out: Record<string, "open" | "partial" | "satisfied"> = {};
-  for (const [k, v] of Object.entries(states)) if (v !== "not_applicable") out[k] = v;
+  // resolveAnswers returns a full map over every question the DEFINITION
+  // declares, defaulting an unanswered question to "open" (fail closed — the
+  // score must not benefit from silence). But forwarding that default as-is
+  // makes every unanswered question look ANSWERED to score()'s open_reason
+  // logic, which infers "assessed" purely from key presence — every intake
+  // control would read as a confirmed gap instead of unassessed. Only forward
+  // keys the client actually answered; the score is unaffected either way
+  // (worstState() defaults an absent key to "open" too), but open_reason
+  // becomes honest.
+  for (const [k, v] of Object.entries(states)) {
+    if (v === "not_applicable") continue;
+    if (!(k in answers.answers)) continue;
+    out[k] = v;
+  }
   return { states: out, warnings };
 }
 
