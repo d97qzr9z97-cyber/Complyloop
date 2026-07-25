@@ -84,6 +84,42 @@ describe("sdaia-ethics pack — Annexure C coverage", () => {
     expect(gates).toEqual(["SDAIA-PD-03", "SDAIA-PD-14"]);
   });
 
+  test("every control applies at every risk tier — Annexure C has no tier column", () => {
+    // An earlier revision invented a high-risk-only subset, which made the
+    // PD.14 gate skippable for 2 of 3 tiers. Scoping must come from the source.
+    for (const c of pack.controls) {
+      expect([...c.applicability.risk_tiers].sort(), c.id).toEqual(["high", "limited", "minimal"]);
+    }
+  });
+
+  test("only controls whose question names the scanned mechanism are evidenced by scan alone", () => {
+    // Everything else that carries a detector must ALSO carry an intake
+    // question, so a clean detector cannot credit a broader requirement than
+    // it actually checked (§8 precision rule).
+    const pureScan = pack.controls
+      .filter((c) => c.satisfied_by.detectors.length > 0 && c.satisfied_by.intake_questions.length === 0)
+      .map((c) => c.id);
+    expect(pureScan.sort()).toEqual([
+      "SDAIA-DM-01", // "are the end-users aware ... non-human correspondent"
+      "SDAIA-PD-02", // "necessary human intervention mechanisms"
+      "SDAIA-PD-04", // "abort or intervene in the system"
+      "SDAIA-PD-18", // "design a log mechanism for audit and debug purposes"
+    ]);
+  });
+
+  test("the process-heavy scan controls are hybrids: detector can fail them, silence cannot pass them", () => {
+    const hybrids = pack.controls
+      .filter((c) => c.satisfied_by.detectors.length > 0 && c.satisfied_by.intake_questions.length > 0)
+      .map((c) => c.id);
+    expect(hybrids.sort()).toEqual([
+      "SDAIA-BV-01",  // adversarial testing + tested fallback plan
+      "SDAIA-BV-11",  // stakeholder UAT sign-off before production
+      "SDAIA-BV-12",  // justification for sensitive attributes in the model
+      "SDAIA-PD-17",  // National Data Management + PDP standards generally
+      "SDAIA-PID-03", // dataset reviewed for personal data; minimized training
+    ]);
+  });
+
   test("every pillar declared by the pack is actually used", () => {
     const used = new Set(pack.controls.map((c) => c.pillar));
     expect([...used].sort()).toEqual([...pack.pillars].sort());

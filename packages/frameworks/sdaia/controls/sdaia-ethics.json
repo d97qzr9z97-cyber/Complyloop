@@ -649,7 +649,9 @@
       },
       "applicability": {
         "risk_tiers": [
-          "high"
+          "high",
+          "limited",
+          "minimal"
         ],
         "system_kinds": [
           "ml_model",
@@ -783,7 +785,9 @@
         "detectors": [
           "data-residency-signal"
         ],
-        "intake_questions": [],
+        "intake_questions": [
+          "Q-PD-17"
+        ],
         "artifact_types": []
       },
       "applicability": {
@@ -882,7 +886,9 @@
       },
       "applicability": {
         "risk_tiers": [
-          "high"
+          "high",
+          "limited",
+          "minimal"
         ],
         "system_kinds": [
           "ml_model",
@@ -927,7 +933,9 @@
       },
       "applicability": {
         "risk_tiers": [
-          "high"
+          "high",
+          "limited",
+          "minimal"
         ],
         "system_kinds": [
           "ml_model",
@@ -972,7 +980,9 @@
       },
       "applicability": {
         "risk_tiers": [
-          "high"
+          "high",
+          "limited",
+          "minimal"
         ],
         "system_kinds": [
           "ml_model",
@@ -1252,7 +1262,9 @@
       },
       "applicability": {
         "risk_tiers": [
-          "high"
+          "high",
+          "limited",
+          "minimal"
         ],
         "system_kinds": [
           "ml_model",
@@ -1433,7 +1445,9 @@
         "detectors": [
           "pii-in-prompt"
         ],
-        "intake_questions": [],
+        "intake_questions": [
+          "Q-PID-03"
+        ],
         "artifact_types": []
       },
       "applicability": {
@@ -1997,7 +2011,9 @@
         "detectors": [
           "no-eval-tests"
         ],
-        "intake_questions": [],
+        "intake_questions": [
+          "Q-BV-01"
+        ],
         "artifact_types": []
       },
       "applicability": {
@@ -2467,7 +2483,9 @@
         "detectors": [
           "unpinned-model"
         ],
-        "intake_questions": [],
+        "intake_questions": [
+          "Q-BV-11"
+        ],
         "artifact_types": []
       },
       "applicability": {
@@ -2514,7 +2532,9 @@
         "detectors": [
           "pii-in-prompt"
         ],
-        "intake_questions": [],
+        "intake_questions": [
+          "Q-BV-12"
+        ],
         "artifact_types": []
       },
       "applicability": {

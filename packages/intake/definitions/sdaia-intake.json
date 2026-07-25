@@ -269,6 +269,32 @@
           ]
         },
         {
+          "id": "Q-PD-17",
+          "type": "select",
+          "text_en": "Did you follow established protocols, processes, and procedures to manage and ensure proper data governance? Did you ensure that National Data Management and Personal Data Protection Standards are followed?",
+          "help_en": "SDAIA Annexure C · PD.17 · binding for third parties · also scanned — a code finding can fail this independently of your answer",
+          "control_refs": [
+            "SDAIA-PD-17"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
           "id": "Q-PD-21",
           "type": "select",
           "text_en": "Did you assess whether there is a likelihood that the AI system may unintentionally give wrong results or inaccurate predictions, fail or feed societal biases?",
@@ -489,6 +515,32 @@
           "help_en": "SDAIA Annexure C · PID.2",
           "control_refs": [
             "SDAIA-PID-02"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-PID-03",
+          "type": "select",
+          "text_en": "Has the data been reviewed to check if personal data is evident within the dataset? Is there an established mechanism that allows the AI model to train without or with minimal use of personal or sensitive data?",
+          "help_en": "SDAIA Annexure C · PID.3 · also scanned — a code finding can fail this independently of your answer",
+          "control_refs": [
+            "SDAIA-PID-03"
           ],
           "options": [
             {
@@ -775,6 +827,32 @@
       "title_en": "Phase 3 — Build & Validate",
       "questions": [
         {
+          "id": "Q-BV-01",
+          "type": "select",
+          "text_en": "Has the behavior of the system been tested against unexpected situations and environments? Is there a defined fallback plan if the AI model encounters adversarial attacks or other unexpected situations? Have the fallback plans been tested and confirmed?",
+          "help_en": "SDAIA Annexure C · BV.1 · binding for third parties · also scanned — a code finding can fail this independently of your answer",
+          "control_refs": [
+            "SDAIA-BV-01"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
           "id": "Q-BV-02",
           "type": "select",
           "text_en": "Are there defined processes that outline procedures to describe actions to be taken when an AI system fails in different contexts? Have the processes been tested?",
@@ -963,6 +1041,58 @@
           "help_en": "SDAIA Annexure C · BV.10",
           "control_refs": [
             "SDAIA-BV-10"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-BV-11",
+          "type": "select",
+          "text_en": "Have the stakeholders approved the successful tests and validated rounds of user acceptance testing prior to the production of AI models?",
+          "help_en": "SDAIA Annexure C · BV.11 · binding for third parties · also scanned — a code finding can fail this independently of your answer",
+          "control_refs": [
+            "SDAIA-BV-11"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-BV-12",
+          "type": "select",
+          "text_en": "Did you use any sensitive data/attributes in the model? If so, justify the use of sensitive personal data attributes or their proxies?",
+          "help_en": "SDAIA Annexure C · BV.12 · binding for third parties · also scanned — a code finding can fail this independently of your answer",
+          "control_refs": [
+            "SDAIA-BV-12"
           ],
           "options": [
             {

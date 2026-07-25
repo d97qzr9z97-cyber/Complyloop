@@ -138,6 +138,33 @@ SCAN = {
     "DM.1": ["missing-disclosure"],
 }
 
+# Scan controls where a CLEAN detector is not sufficient evidence, so the
+# control also carries an intake question. The detector can still fail the
+# control outright (a fired detector is a confirmed gap, no questionnaire
+# needed); silence merely leaves it unassessed until the client answers.
+#
+# Criterion for staying pure-scan: the source question names the exact
+# mechanism the detector inspects, so detector silence really does answer it —
+#   PD.2  "necessary human intervention mechanisms"  -> no-human-checkpoint
+#   PD.4  "abort or intervene in the system"         -> no-kill-switch
+#   PD.18 "design a log mechanism for audit"         -> unlogged-model-call
+#   DM.1  "are the end-users aware ... non-human"    -> missing-disclosure
+#
+# The five below ask about review, approval, or analysis PROCESSES that no
+# scanner observes; crediting them on detector silence over-credits the client
+# (§8 precision rule — a false "you are covered" is worse than a false finding):
+#   PD.17 asks about National Data Management + PDP standards generally; the
+#         detector only spots a foreign-region/gateway residency signal.
+#   BV.1  asks whether behaviour was tested against adversarial conditions AND
+#         the fallback plan tested; the detector only finds eval-ish test files.
+#   BV.11 asks for stakeholder UAT sign-off before production; the detector
+#         only sees whether model ids are version-pinned.
+#   PID.3 asks whether the dataset was reviewed for personal data and whether
+#         training minimizes it; the detector only inspects prompt text.
+#   BV.12 asks for justification of sensitive attributes used in the MODEL;
+#         the detector only inspects prompt text.
+SCAN_NEEDS_INTAKE = {"PD.17", "BV.1", "BV.11", "PID.3", "BV.12"}
+
 # Controls whose natural evidence is a written artifact.
 DOCUMENT = {
     "PD.3": ["ai-governance-policy"],
@@ -159,8 +186,15 @@ DOCUMENT = {
 # assessor asks for first — who is accountable, and was impact assessed.
 GATES = {"PD.3", "PD.14"}
 
-# High-risk-only controls. Everything else applies at every tier.
-HIGH_ONLY = {"PD.14", "PD.19", "PD.20", "PD.21", "PD.27"}
+# NOTE: an earlier revision restricted PD.14/19/20/21/27 to the "high" risk tier.
+# That was proportionality invented on SDAIA's behalf — Annexure C has no risk-
+# tier column, and every one of its 75 questions is addressed to the entity
+# building the AI system regardless of tier. It also produced an incoherence:
+# PD.14 was simultaneously the pack's joint-most-important control (a gate) and
+# skippable for two of the three tiers. All controls now apply at every tier.
+# The applicability machinery stays in the schema — if the official SDAIA
+# self-assessment tool turns out to scope questions by tier, that is where the
+# real mapping lands (founder task, §2.1).
 
 EFFORT = {"scan": 5.0, "document": 3.0, "intake": 2.0}
 REMEDIATION = {"scan": "code", "document": "document", "intake": "process"}
@@ -392,11 +426,13 @@ def control(code, binding, principle, question):
         "evidence_source": source,
         "satisfied_by": {
             "detectors": SCAN.get(code, []),
-            "intake_questions": [qid] if source == "intake" else [],
+            # A hybrid carries BOTH a detector and a question: scoring takes the
+            # worst state across every declared channel (see SCAN_NEEDS_INTAKE).
+            "intake_questions": [qid] if source == "intake" or code in SCAN_NEEDS_INTAKE else [],
             "artifact_types": DOCUMENT.get(code, []),
         },
         "applicability": {
-            "risk_tiers": ["high"] if code in HIGH_ONLY else ["high", "limited", "minimal"],
+            "risk_tiers": ["high", "limited", "minimal"],
             "system_kinds": ["ml_model", "llm_api", "agent", "other"],
         },
         "weight": weight,
@@ -437,15 +473,22 @@ SECTION_ID = {"plan_design": "S-PD", "prepare_input_data": "S-PID",
 
 sections = {}
 for c in pack["controls"]:
-    if c["evidence_source"] != "intake":
+    # Driven by the presence of a question, not by evidence_source, so hybrid
+    # scan+intake controls (SCAN_NEEDS_INTAKE) get their question generated too.
+    if not c["satisfied_by"]["intake_questions"]:
         continue
     stage = c["lifecycle_stage"]
+    code = c["citation"]["section"].split("question ")[1].split(" ")[0]
+    help_en = f"SDAIA Annexure C · {code}"
+    if c["third_party_binding"]:
+        help_en += " · binding for third parties"
+    if c["satisfied_by"]["detectors"]:
+        help_en += " · also scanned — a code finding can fail this independently of your answer"
     sections.setdefault(stage, []).append({
         "id": c["satisfied_by"]["intake_questions"][0],
         "type": "select",
         "text_en": c["requirement_en"],
-        "help_en": f"SDAIA Annexure C · {c['citation']['section'].split('question ')[1].split(' ')[0]}"
-                   + (" · binding for third parties" if c["third_party_binding"] else ""),
+        "help_en": help_en,
         "control_refs": [c["id"]],
         "options": [
             {"value": "yes", "label_en": "Yes — in place and evidenced", "state": "satisfied"},
