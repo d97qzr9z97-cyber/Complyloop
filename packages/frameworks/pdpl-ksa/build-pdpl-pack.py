@@ -40,9 +40,65 @@ URL = "https://sdaia.gov.sa/en/SDAIA/about/Documents/Personal%20Data%20English%2
 DOC = "Personal Data Protection Law (Royal Decree M/19, as amended by M/148, in force 14 Sep 2023)"
 RETRIEVED = "2026-07-19"
 
-# (article, pillar, weight_class, evidence_source, requirement, action, owner)
-# weight_class: "gate" -> 9, "core" -> 7, "support" -> 5
-GATES = {"20", "29"}
+# Gates cap the score at 49 while open. A gate is the thing an assessor asks
+# for FIRST — the score is misleading until it closes (same test as the SDAIA
+# pack's PD.3/PD.14).
+#   ART-05 (consent / lawful basis): every other obligation in the Law
+#     presupposes a lawful basis. Processing without one is not a gap in an
+#     otherwise-working programme; it is the programme resting on nothing.
+#   ART-29 (cross-border transfer): KSA's signature enforcement area, and the
+#     one obligation that cannot be walked back once breached — the data has
+#     already left the Kingdom.
+# ART-20 (breach notification) was a gate in the first revision and is now
+# core-7: it is critical but EVENT-TRIGGERED incident response, not a
+# foundation the rest of the programme is built on.
+GATES = {"05", "29"}
+
+# Weight criterion (documented so a reviewer checks one rule, not 26 numbers):
+#   core (7)    — obligations the Competent Authority supervises directly and
+#                 would ask to see evidence of on inspection: rights handling,
+#                 notice, security, breach, DPIA, DPO, ROPA, disclosure
+#                 grounds, destruction, processor guarantees, and the two
+#                 conditional data-category regimes (health, credit).
+#   support (5) — principles that are real obligations but are evidenced
+#                 THROUGH those artifacts rather than inspected on their own:
+#                 purpose limitation, minimization, accuracy, correction
+#                 propagation, marketing rules, document copying,
+#                 confidentiality.
+# Judgement call worth a reviewer's eye: ART-08 (processor due diligence) is
+# core rather than support because this pack is scoped to AI systems, and
+# essentially every AI system in scope routes personal data through a
+# processor (a model API or gateway), so it is effectively unconditional here.
+
+# Articles where a CLEAN scan is not sufficient evidence, so the control also
+# carries an intake question (see the SDAIA pack's SCAN_NEEDS_INTAKE note).
+# ART-29's detector only spots a foreign-region/gateway residency signal in
+# code; the Article also requires a recorded Article 29(2) adequacy assessment
+# and a minimum-necessary justification, which no scanner can observe.
+SCAN_NEEDS_INTAKE = {"29"}
+
+# Articles whose obligation is gated on an ACTIVITY the client may simply not
+# perform — only these may be answered "not applicable" in the intake. Every
+# other article binds any controller processing personal data at all, so
+# offering N/A there would let a client dismiss consent or security with one
+# click and still score full marks.
+CONDITIONAL_ARTICLES = {
+    "23",  # only if Health Data is processed
+    "24",  # only if Credit Data is processed
+    "25",  # only if advertising/awareness materials are sent
+    "26",  # only if personal data is processed for marketing
+    "28",  # only if official documents are copied
+}
+
+# Name the activity being disclaimed rather than offering a bare "N/A", so the
+# answer is a positive statement of fact a reviewer can challenge.
+CONDITIONAL_NA_LABEL = {
+    "23": "Not applicable — we do not process Health Data",
+    "24": "Not applicable — we do not process Credit Data",
+    "25": "Not applicable — we do not send advertising or awareness materials",
+    "26": "Not applicable — we do not process personal data for marketing",
+    "28": "Not applicable — we do not copy official documents",
+}
 
 PILLARS = {
     "lawful_basis": "lawful_basis",
@@ -71,14 +127,18 @@ ROWS = [
      "Consent is never made a condition of providing a service or benefit unless the service is directly related to the processing for which consent is given.",
      "Review service terms and remove any consent-for-service bundling that is not directly tied to the processing purpose.",
      None, None, "legal", None, None),
-    ("08", "governance", "support", "document",
+    ("08", "governance", "core", "document",
      "Processors are selected only if they provide the necessary guarantees to implement the Law and Regulations, and the Controller monitors their ongoing compliance.",
      "Run due diligence on every processor and put a data-processing agreement in place naming the compliance obligations you monitor.",
      "a processor register with signed data-processing agreements", "every processor has a signed DPA on file and appears in the register; monitoring cadence is documented",
      "legal", "vendor-register", None),
+    # Article 9 is permissive about timeframes ("the Controller MAY set time
+    # frames") — the response-time obligation is Article 21, which has its own
+    # control. What Article 9 actually requires is that any RESTRICTION of
+    # access rests on its stated grounds, plus the mandatory Article 16 refusals.
     ("09", "rights", "core", "intake",
-     "Access requests are handled within a defined timeframe, with lawful grounds recorded for any restriction (harm to the Data Subject/others, or a Public Entity's security/judicial restriction).",
-     "Define and publish the access-request handling process, including the timeframe and the narrow grounds on which access may be restricted.",
+     "Access to Personal Data is restricted only on the grounds Article 9 allows (protecting the Data Subject or others from harm, or a Public Entity's security/legal/judicial requirement), and access is refused where Article 16 requires it; any time frame set for exercising access is recorded.",
+     "Document the grounds on which an access request may be restricted or refused, and record the time frame you set for exercising access.",
      None, None, "privacy", None, None),
     ("10", "lawful_basis", "support", "intake",
      "Personal Data is collected directly from the Data Subject and processed only for the purpose collected, except under the Article 10 exceptions (consent, public source, legal/judicial basis, vital interest, anonymization, legitimate interest without sensitive data).",
@@ -119,7 +179,7 @@ ROWS = [
      "Implement and document the organizational, administrative, and technical security controls protecting personal data at rest and in transit.",
      "a security-measures record covering organizational, administrative, and technical controls", "the record lists concrete controls (not policy language alone) and has been reviewed within the current cycle",
      "security", "data-protection-record", None),
-    ("20", "security", "gate", "intake",
+    ("20", "security", "core", "intake",
      "Any breach, damage, or illegal access to Personal Data is reported to the Competent Authority, and to the Data Subject when the breach would damage their data or prejudice their rights/interests.",
      "Stand up a breach-notification process with defined triggers, timelines, and templates for both the Competent Authority and affected Data Subjects.",
      None, None, "security", None, None),
@@ -152,8 +212,8 @@ ROWS = [
      "Official documents that identify Data Subjects are not copied, except where required by law or requested by a competent public authority under the Regulations.",
      "Add a control that blocks copying identifying official documents unless a named legal basis or competent-authority request is on file.",
      None, None, "legal", None, None),
-    ("29", "cross_border", "gate", "scan",
-     "Personal Data is transferred or disclosed outside the Kingdom only for a permitted purpose (agreement obligation the Kingdom is party to, Kingdom's interests, Data Subject's own agreement, or another Regulations purpose) AND only when the transfer does not prejudice national security or vital interests, the destination provides an adequate level of protection at least equivalent to the PDPL (per Competent Authority assessment), and the transfer is limited to the minimum data necessary.",
+    ("29", "cross_border", "core", "scan",
+     "Personal Data is transferred or disclosed outside the Kingdom only for a permitted purpose (agreement obligation the Kingdom is party to, Kingdom's interests, Data Subject's own agreement, or another Regulations purpose) AND only when the transfer does not prejudice national security or vital interests, the destination provides an adequate level of protection at least equivalent to the PDPL (per Competent Authority assessment), and the transfer is limited to the minimum data necessary. Per Article 29(3) those conditions do not apply in cases of extreme necessity to preserve the life or vital interests of the Data Subject, or to prevent, examine, or treat disease.",
      "Keep inference and data processing within the Kingdom, or route only through destinations with a Competent-Authority-recognized adequate level of protection, and record the Article 29(2) adequacy/necessity basis for any transfer that remains.",
      "an in-Kingdom processing configuration, or a recorded Article 29 adequacy assessment and necessity justification for the transfer", "no personal data leaves the Kingdom without a documented adequacy basis and a minimum-necessary justification; confirmed on re-scan",
      "engineering", None, "data-residency-signal"),
@@ -204,7 +264,11 @@ TOPIC = {
     "41": "Ongoing confidentiality obligation",
 }
 
-WEIGHT = {"gate": 9, "core": 7, "support": 5}
+# Gate weight is derived from GATES, never restated per row — the first
+# revision carried "gate" as a row-level weight class too, so demoting a gate
+# in one place silently left the 9-weight behind in the other.
+GATE_WEIGHT = 9
+WEIGHT = {"core": 7, "support": 5}
 EFFORT = {"scan": 5.0, "document": 3.0, "intake": 2.0}
 REMEDIATION = {"scan": "code", "document": "document", "intake": "process"}
 
@@ -221,8 +285,8 @@ def acceptance_for(source, binding_note=""):
 def control(article, pillar_key, weight_class, source, requirement, action,
             artifact_en, acceptance_en, owner_role, artifact_type, detector):
     cid = f"PDPL-ART-{article}"
-    weight = WEIGHT[weight_class]
     gate = article in GATES
+    weight = GATE_WEIGHT if gate else WEIGHT[weight_class]
     artifact_types = [artifact_type] if artifact_type else []
     detectors = [detector] if detector else []
     qid = f"Q-ART-{article}"
@@ -248,7 +312,9 @@ def control(article, pillar_key, weight_class, source, requirement, action,
         "evidence_source": source,
         "satisfied_by": {
             "detectors": detectors,
-            "intake_questions": [qid] if source == "intake" else [],
+            # Hybrids carry BOTH a detector and a question: scoring takes the
+            # worst state across every declared channel (see SCAN_NEEDS_INTAKE).
+            "intake_questions": [qid] if source == "intake" or article in SCAN_NEEDS_INTAKE else [],
             "artifact_types": artifact_types,
         },
         "applicability": {
@@ -284,20 +350,37 @@ print(f"wrote {out} — {len(pack['controls'])} controls")
 # --- intake definition, generated from the same source so the two cannot drift ---
 sections_map = {}
 for c in pack["controls"]:
-    if c["evidence_source"] != "intake":
+    # Driven by the presence of a question, not evidence_source, so the
+    # hybrid scan+intake control (ART-29) gets its question generated too.
+    if not c["satisfied_by"]["intake_questions"]:
         continue
+    article = c["id"].rsplit("-", 1)[1]
+    help_en = f"PDPL · {c['citation']['section']}"
+    if c["satisfied_by"]["detectors"]:
+        help_en += " · also scanned — a code finding can fail this independently of your answer"
+    options = [
+        {"value": "yes", "label_en": "Yes — in place and evidenced", "state": "satisfied"},
+    ]
+    # Only activity-gated articles may be dismissed as not applicable. Offering
+    # N/A on a universal obligation (consent, security, rights) would let a
+    # client clear it in one click with no justification.
+    if article in CONDITIONAL_ARTICLES:
+        options.append({
+            "value": "na",
+            "label_en": CONDITIONAL_NA_LABEL[article],
+            "state": "satisfied",
+        })
+    options += [
+        {"value": "partial", "label_en": "Partially — started, or in place but not evidenced", "state": "partial"},
+        {"value": "no", "label_en": "No", "state": "open"},
+    ]
     sections_map.setdefault("S-ART", []).append({
         "id": c["satisfied_by"]["intake_questions"][0],
         "type": "select",
         "text_en": c["requirement_en"],
-        "help_en": f"PDPL · {c['citation']['section']}",
+        "help_en": help_en,
         "control_refs": [c["id"]],
-        "options": [
-            {"value": "yes", "label_en": "Yes — in place and evidenced", "state": "satisfied"},
-            {"value": "na", "label_en": "Not applicable to our processing", "state": "satisfied"},
-            {"value": "partial", "label_en": "Partially — started, or in place but not evidenced", "state": "partial"},
-            {"value": "no", "label_en": "No", "state": "open"},
-        ],
+        "options": options,
     })
 
 intake = {

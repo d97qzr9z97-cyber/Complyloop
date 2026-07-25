@@ -93,8 +93,8 @@
           "other"
         ]
       },
-      "weight": 7,
-      "gate": false,
+      "weight": 9,
+      "gate": true,
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence PDPL Article 5: Personal Data is not processed, and its processing purpose is not changed, without the Data Subject's consent (except the Article 6 exceptions); consent can be withdrawn at any time.",
@@ -183,7 +183,7 @@
           "other"
         ]
       },
-      "weight": 5,
+      "weight": 7,
       "gate": false,
       "effort_days": 3.0,
       "remediation_type": "document",
@@ -200,7 +200,7 @@
       "pack_version": "2023.1",
       "pillar": "data_subject_rights",
       "title_en": "Article 9 — Access-request handling",
-      "requirement_en": "Access requests are handled within a defined timeframe, with lawful grounds recorded for any restriction (harm to the Data Subject/others, or a Public Entity's security/judicial restriction).",
+      "requirement_en": "Access to Personal Data is restricted only on the grounds Article 9 allows (protecting the Data Subject or others from harm, or a Public Entity's security/legal/judicial requirement), and access is refused where Article 16 requires it; any time frame set for exercising access is recorded.",
       "citation": {
         "doc": "Personal Data Protection Law (Royal Decree M/19, as amended by M/148, in force 14 Sep 2023)",
         "section": "Article 9",
@@ -232,8 +232,8 @@
       "gate": false,
       "effort_days": 2.0,
       "remediation_type": "process",
-      "remediation_en": "Evidence PDPL Article 9: Access requests are handled within a defined timeframe, with lawful grounds recorded for any restriction (harm to the Data Subject/others, or a Public Entity's security/judicial restriction).",
-      "action_en": "Define and publish the access-request handling process, including the timeframe and the narrow grounds on which access may be restricted.",
+      "remediation_en": "Evidence PDPL Article 9: Access to Personal Data is restricted only on the grounds Article 9 allows (protecting the Data Subject or others from harm, or a Public Entity's security/legal/judicial requirement), and access is refused where Article 16 requires it; any time frame set for exercising access is recorded.",
+      "action_en": "Document the grounds on which an access request may be restricted or refused, and record the time frame you set for exercising access.",
       "artifact_en": "a documented process or record evidencing the control",
       "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached",
       "owner_role": "privacy",
@@ -678,8 +678,8 @@
           "other"
         ]
       },
-      "weight": 9,
-      "gate": true,
+      "weight": 7,
+      "gate": false,
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence PDPL Article 20: Any breach, damage, or illegal access to Personal Data is reported to the Competent Authority, and to the Data Subject when the breach would damage their data or prejudice their rights/interests.",
@@ -1010,7 +1010,7 @@
       "pack_version": "2023.1",
       "pillar": "cross_border_transfer",
       "title_en": "Article 29 — Cross-border data transfer",
-      "requirement_en": "Personal Data is transferred or disclosed outside the Kingdom only for a permitted purpose (agreement obligation the Kingdom is party to, Kingdom's interests, Data Subject's own agreement, or another Regulations purpose) AND only when the transfer does not prejudice national security or vital interests, the destination provides an adequate level of protection at least equivalent to the PDPL (per Competent Authority assessment), and the transfer is limited to the minimum data necessary.",
+      "requirement_en": "Personal Data is transferred or disclosed outside the Kingdom only for a permitted purpose (agreement obligation the Kingdom is party to, Kingdom's interests, Data Subject's own agreement, or another Regulations purpose) AND only when the transfer does not prejudice national security or vital interests, the destination provides an adequate level of protection at least equivalent to the PDPL (per Competent Authority assessment), and the transfer is limited to the minimum data necessary. Per Article 29(3) those conditions do not apply in cases of extreme necessity to preserve the life or vital interests of the Data Subject, or to prevent, examine, or treat disease.",
       "citation": {
         "doc": "Personal Data Protection Law (Royal Decree M/19, as amended by M/148, in force 14 Sep 2023)",
         "section": "Article 29",
@@ -1022,7 +1022,9 @@
         "detectors": [
           "data-residency-signal"
         ],
-        "intake_questions": [],
+        "intake_questions": [
+          "Q-ART-29"
+        ],
         "artifact_types": []
       },
       "applicability": {
@@ -1042,7 +1044,7 @@
       "gate": true,
       "effort_days": 5.0,
       "remediation_type": "code",
-      "remediation_en": "Evidence PDPL Article 29: Personal Data is transferred or disclosed outside the Kingdom only for a permitted purpose (agreement obligation the Kingdom is party to, Kingdom's interests, Data Subject's own agreement, or another Regulations purpose) AND only when the transfer does not prejudice national security or vital interests, the destination provides an adequate level of protection at least equivalent to the PDPL (per Competent Authority assessment), and the transfer is limited to the minimum data necessary.",
+      "remediation_en": "Evidence PDPL Article 29: Personal Data is transferred or disclosed outside the Kingdom only for a permitted purpose (agreement obligation the Kingdom is party to, Kingdom's interests, Data Subject's own agreement, or another Regulations purpose) AND only when the transfer does not prejudice national security or vital interests, the destination provides an adequate level of protection at least equivalent to the PDPL (per Competent Authority assessment), and the transfer is limited to the minimum data necessary. Per Article 29(3) those conditions do not apply in cases of extreme necessity to preserve the life or vital interests of the Data Subject, or to prevent, examine, or treat disease.",
       "action_en": "Keep inference and data processing within the Kingdom, or route only through destinations with a Competent-Authority-recognized adequate level of protection, and record the Article 29(2) adequacy/necessity basis for any transfer that remains.",
       "artifact_en": "an in-Kingdom processing configuration, or a recorded Article 29 adequacy assessment and necessity justification for the transfer",
       "acceptance_en": "no personal data leaves the Kingdom without a documented adequacy basis and a minimum-necessary justification; confirmed on re-scan",

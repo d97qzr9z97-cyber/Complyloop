@@ -47,9 +47,40 @@ describe("pdpl-ksa pack — controller obligations overlay", () => {
     expect(a29!.gate).toBe(true);
   });
 
-  test("Article 20 (breach notification) and Article 29 are the two gates", () => {
+  test("the gates are lawful basis (Art 5) and cross-border transfer (Art 29)", () => {
+    // A gate is what an assessor asks for first — the score is misleading
+    // until it closes. Consent is what every other obligation presupposes;
+    // cross-border transfer cannot be walked back once breached. Breach
+    // notification (Art 20) is critical but event-triggered incident response,
+    // so it is core-weighted rather than gating.
     const gates = pack.controls.filter((c) => c.gate).map((c) => c.id);
-    expect(gates.sort()).toEqual(["PDPL-ART-20", "PDPL-ART-29"]);
+    expect(gates.sort()).toEqual(["PDPL-ART-05", "PDPL-ART-29"]);
+    expect(pack.controls.find((c) => c.id === "PDPL-ART-20")!.gate).toBe(false);
+    expect(pack.controls.find((c) => c.id === "PDPL-ART-20")!.weight).toBe(7);
+  });
+
+  test("Article 29 is a hybrid: the detector can fail it, a clean scan cannot pass it", () => {
+    // The detector only spots a foreign-region/gateway residency signal in
+    // code; Article 29(2) also demands a recorded adequacy assessment and a
+    // minimum-necessary justification, which no scanner observes.
+    const a29 = pack.controls.find((c) => c.id === "PDPL-ART-29")!;
+    expect(a29.satisfied_by.detectors).toEqual(["data-residency-signal"]);
+    expect(a29.satisfied_by.intake_questions).toEqual(["Q-ART-29"]);
+  });
+
+  test("Article 29's requirement records the 29(3) life/health carve-out", () => {
+    const a29 = pack.controls.find((c) => c.id === "PDPL-ART-29")!;
+    expect(a29.requirement_en).toContain("29(3)");
+    expect(a29.requirement_en).toContain("extreme necessity");
+  });
+
+  test("Article 9 is about restriction grounds, not response time (that is Article 21)", () => {
+    // Article 9 is permissive about time frames ("the Controller MAY set...");
+    // the response-time obligation lives in Article 21 and has its own control.
+    const a09 = pack.controls.find((c) => c.id === "PDPL-ART-09")!;
+    expect(a09.requirement_en).toContain("restricted only on the grounds");
+    expect(a09.requirement_en).toContain("Article 16");
+    expect(pack.controls.find((c) => c.id === "PDPL-ART-21")).toBeDefined();
   });
 
   test("no unsourced third_party_binding claim — the field is SDAIA-specific and is omitted here", () => {

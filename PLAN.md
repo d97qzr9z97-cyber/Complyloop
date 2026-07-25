@@ -205,6 +205,64 @@ selection, invalid-input fallback); the 7 pre-existing scripted-answer tests
 got a leading default answer prepended and are otherwise unchanged. 237 tests
 total across 8 packages.
 
+**Self-review remediation — DONE (same session).** A structured self-audit of
+both packs (re-reading Annexure C pages 41-48 and PDPL Articles 1-43 fresh, then
+diffing against the shipped JSON) confirmed **75/75 SDAIA controls exact** on
+requirement text, pillar, binding flag and lifecycle stage, and 26/26 PDPL
+citations correct. It also surfaced six defensibility gaps, all now fixed:
+
+1. **Multi-channel evidence resolution** (`packages/scoring`). `resolveControl`
+   now takes the WORST state across every channel a control declares, not just
+   the one named by `evidence_source` (which is now only the *primary* label,
+   used for report grouping and effort defaults). Single-channel controls are
+   provably unaffected — a property test replays the pre-change logic across the
+   whole evidence space and asserts identity.
+2. **Five SDAIA scan controls became scan+intake hybrids** (`SCAN_NEEDS_INTAKE`
+   = PD.17, BV.1, BV.11, PID.3, BV.12). A fired detector still fails them
+   outright; detector *silence* now only leaves them open-and-unassessed. The
+   criterion for staying pure-scan — kept for PD.2, PD.4, PD.18, DM.1 — is that
+   the source question names the exact mechanism the detector inspects. The five
+   hybrids all ask about review/approval/analysis processes no scanner observes;
+   crediting them on silence was the same over-credit bug that shipped a false
+   "residency satisfied" to a real client earlier this session. Intake grew
+   53 → 58 questions; the e2e green fixture answers all 58.
+3. **`HIGH_ONLY` removed.** Annexure C has no risk-tier column, so restricting
+   PD.14/19/20/21/27 to high-risk was proportionality invented on SDAIA's
+   behalf — and it made PD.14 simultaneously a gate and skippable for two of
+   three tiers. All 75 controls now apply at every tier; the applicability
+   machinery stays (tested against a synthetic pack) for frameworks that carry
+   real tier scoping.
+4. **PDPL gates swapped: ART-05 (lawful basis) + ART-29, not ART-20 + ART-29.**
+   A gate is what an assessor asks for first; consent is what every other
+   obligation presupposes, while breach notification is event-triggered incident
+   response (now core-7). Gate weight is derived from `GATES` alone — the first
+   revision restated it as a row-level weight class, so demoting a gate left a
+   stale 9 behind. ART-08 (processor due diligence) 5 → 7: this pack is scoped
+   to AI systems, essentially all of which route data through a processor. The
+   core-vs-support criterion is now written into the generator so a reviewer
+   checks one rule instead of 26 numbers.
+5. **PDPL N/A restricted to activity-gated articles** {23, 24, 25, 26, 28}. The
+   generator had applied a clean-scoring "not applicable" option to all 19
+   questions, letting a client dismiss consent or security in one click and
+   still score full marks. Each remaining N/A now names the activity being
+   disclaimed ("we do not process Health Data") so it is a positive statement a
+   reviewer can challenge.
+6. **PDPL text fixes.** ART-09 rewritten to what Article 9 actually requires
+   (grounds for *restricting* access, plus the mandatory Article 16 refusals) —
+   the response-time obligation it previously led with is Article 21's and
+   already has its own control. ART-29 gained the Article 29(3) life/health
+   carve-out and became a hybrid.
+
+**Headline consequence, deliberate:** a scan-only run can now credit at most 4
+of 75 SDAIA controls, so the director's-chair demo moved 7 → **1/100** (70
+unassessed, 4 confirmed gaps). That is arithmetically exact, not a regression:
+a code scan genuinely cannot evidence 71 of these controls, and the report's
+"Where to start" panel and score-trajectory strip exist to frame precisely this
+("unassessed, not failed"). **Open product question for the founder:** whether a
+scan-only headline should stay a true-denominator score (brutal but honest) or
+be presented as a provisional score over *assessed* controls only, with coverage
+shown separately. Not changed unilaterally — it is a positioning call.
+
 **Next milestones, in order (nothing else blocks them):**
 1. **Distribution** — DONE for local use: `packages/cli/bin/complyloop.mjs` is a
    launcher, installed with `ln -s .../packages/cli/bin/complyloop.mjs ~/.local/bin/complyloop`,
@@ -749,8 +807,10 @@ Web UI in EN + AR. No self-serve billing yet — invoicing is manual.
 - [x] **Review + hardening of the UX pass (Jul 20)** — ANSI-aware box width math (colored gauge panel was ragged), 7 wizard tests via the existing DI seams, fail-fast `scanPath` validation, dead code removed from `progress.ts`. CLI 43 → 60 tests; full suite + typecheck green. **Open:** the `~/.zshrc` aliases `scan`/`score`/`report` are untracked machine-local state and shadow common tooling — namespace them (`cl-scan`) or drop them in favour of the `complyloop` launcher (founder decision, deliberately not changed by the review)
 - [x] 1.7 Fixture repo red→green e2e in CI — DONE July 2026: `packages/cli/test/e2e.test.ts` (4 tests). `runScore`/`runReport` gained an optional `documentsPath` → zod-validated `DocumentsFile` (`packages/shared/documents.ts`). Fixture ships `intake-answers.json` (53 answers) + `documents-red.json`/`documents-green.json` + human-readable `docs/` samples. Green case builds a clean repo in tmp so all 8 detectors go silent; reaching green needs code fixes + full intake + both gate docs together (code-only or docs-only stays red/yellow). Asserts the green **zone** (≥80) and per-control open→satisfied deltas, plus an anti-gaming test (a `partial` impact-assessment keeps PD-14 capped even with clean code + full intake). Deterministic. e2e runs inside the default `pnpm test` gate (no separate CI step — that keeps the red→green proof in the local before/after check). Follow-ups: `docs/*.md` are illustrative only (real doc analysis is Phase 2 §2.1); `inputs.documents` stores a raw path, not a hash
 - [x] PDPL-KSA overlay pack — DONE (this session): `packages/frameworks/pdpl-ksa`, 26 Article-cited controls, gates on ART-20 (breach notification) + ART-29 (cross-border transfer, now its own control instead of only reachable via SDAIA-PD-17). See §0 for full detail. Ran end-to-end via the existing `--pack`/`--intake-def` flags with zero CLI code changes; found and fixed a real `open_reason` bug in `loadIntake` along the way. 26 new tests (233 total across 8 packages)
-- [ ] Human review of SDAIA pack → `status: reviewed`, watermark off
-- [ ] Human review of PDPL-KSA pack → `status: reviewed`, watermark off (same reviewer per §0; needs both AI-ethics and PDPL familiarity)
+- [x] Self-review of both packs against primary sources — DONE (this session): 75/75 SDAIA controls verified exact (requirement text, pillar, binding flag, lifecycle stage) against Annexure C pp.41-48; 26/26 PDPL citations verified against Articles 1-43. Six defensibility gaps found and fixed (multi-channel resolution, 5 scan→hybrid controls, HIGH_ONLY removal, PDPL gate swap + weight criterion, N/A restriction, ART-09/ART-29 text) — see §0. **This is not the sign-off**: it verifies faithfulness to the sources and internal coherence, not that the judgement calls are the right ones
+- [ ] Human review of SDAIA pack → `status: reviewed`, watermark off. **Focus areas** (the calls a self-audit cannot bless): the 9/7/5 weight scheme; PD.3 + PD.14 as the only gates; the pure-scan vs hybrid split (does detector silence really answer PD.2/PD.4/PD.18/DM.1?); `unpinned-model` mapped to BV.11 by inference, not source wording
+- [ ] Human review of PDPL-KSA pack → `status: reviewed`, watermark off (same reviewer per §0; needs both AI-ethics and PDPL familiarity). **Focus areas**: ART-05 + ART-29 as gates (vs ART-20); the core-7/support-5 criterion and ART-08's promotion; whether {23,24,25,26,28} is the complete set of activity-gated articles; and that the pack is scoped to AI systems, not to all personal-data processing
+- [ ] Product call: should a scan-only run report a true-denominator score (currently 1/100 on a real app) or a provisional score over assessed controls with coverage shown separately? See §0 "Headline consequence"
 - [ ] → first real engagement (founder-run pipeline)
 - [ ] Phase 2 items in §6 order
 - [ ] Phase 3 items in §7 order

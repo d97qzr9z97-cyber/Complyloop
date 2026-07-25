@@ -77,9 +77,36 @@ describe("pdpl-ksa pack — scores through the existing pack-agnostic CLI", () =
       outFile: findingsPath,
     });
 
+    // ART-29 is a hybrid: a clean detector clears the CODE half, but Article
+    // 29(2) also demands a recorded adequacy assessment and a minimum-necessary
+    // justification that no scanner can see — so the control stays open, and
+    // honestly labelled "unassessed", until the client answers.
+    const scanOnly = await runScore({
+      findingsPath,
+      packPath: PDPL_PACK_PATH,
+      assessedAt: ASSESSED_AT,
+    });
+    const scanOnly29 = scanOnly.assessment.controls.find((c) => c.id === "PDPL-ART-29")!;
+    expect(scanOnly29.state).toBe("open");
+    expect(scanOnly29.open_reason).toBe("unassessed");
+
+    // answering the questionnaire too closes it
+    const intakePath = join(cleanDir, "answers.json");
+    await writeFile(
+      intakePath,
+      JSON.stringify({
+        intake: "pdpl-ksa-intake",
+        intake_version: "2023.1",
+        client: "clean-region",
+        answered_at: ASSESSED_AT,
+        answers: { "Q-ART-29": "yes" },
+      }),
+    );
     const { assessment } = await runScore({
       findingsPath,
       packPath: PDPL_PACK_PATH,
+      intakePath,
+      intakeDefPath: PDPL_INTAKE_DEF_PATH,
       assessedAt: ASSESSED_AT,
     });
     const art29 = assessment.controls.find((c) => c.id === "PDPL-ART-29")!;

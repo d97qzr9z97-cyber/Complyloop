@@ -23,11 +23,6 @@
               "state": "satisfied"
             },
             {
-              "value": "na",
-              "label_en": "Not applicable to our processing",
-              "state": "satisfied"
-            },
-            {
               "value": "partial",
               "label_en": "Partially — started, or in place but not evidenced",
               "state": "partial"
@@ -51,11 +46,6 @@
             {
               "value": "yes",
               "label_en": "Yes — in place and evidenced",
-              "state": "satisfied"
-            },
-            {
-              "value": "na",
-              "label_en": "Not applicable to our processing",
               "state": "satisfied"
             },
             {
@@ -85,11 +75,6 @@
               "state": "satisfied"
             },
             {
-              "value": "na",
-              "label_en": "Not applicable to our processing",
-              "state": "satisfied"
-            },
-            {
               "value": "partial",
               "label_en": "Partially — started, or in place but not evidenced",
               "state": "partial"
@@ -104,7 +89,7 @@
         {
           "id": "Q-ART-09",
           "type": "select",
-          "text_en": "Access requests are handled within a defined timeframe, with lawful grounds recorded for any restriction (harm to the Data Subject/others, or a Public Entity's security/judicial restriction).",
+          "text_en": "Access to Personal Data is restricted only on the grounds Article 9 allows (protecting the Data Subject or others from harm, or a Public Entity's security/legal/judicial requirement), and access is refused where Article 16 requires it; any time frame set for exercising access is recorded.",
           "help_en": "PDPL · Article 9",
           "control_refs": [
             "PDPL-ART-09"
@@ -113,11 +98,6 @@
             {
               "value": "yes",
               "label_en": "Yes — in place and evidenced",
-              "state": "satisfied"
-            },
-            {
-              "value": "na",
-              "label_en": "Not applicable to our processing",
               "state": "satisfied"
             },
             {
@@ -147,11 +127,6 @@
               "state": "satisfied"
             },
             {
-              "value": "na",
-              "label_en": "Not applicable to our processing",
-              "state": "satisfied"
-            },
-            {
               "value": "partial",
               "label_en": "Partially — started, or in place but not evidenced",
               "state": "partial"
@@ -175,11 +150,6 @@
             {
               "value": "yes",
               "label_en": "Yes — in place and evidenced",
-              "state": "satisfied"
-            },
-            {
-              "value": "na",
-              "label_en": "Not applicable to our processing",
               "state": "satisfied"
             },
             {
@@ -209,11 +179,6 @@
               "state": "satisfied"
             },
             {
-              "value": "na",
-              "label_en": "Not applicable to our processing",
-              "state": "satisfied"
-            },
-            {
               "value": "partial",
               "label_en": "Partially — started, or in place but not evidenced",
               "state": "partial"
@@ -237,11 +202,6 @@
             {
               "value": "yes",
               "label_en": "Yes — in place and evidenced",
-              "state": "satisfied"
-            },
-            {
-              "value": "na",
-              "label_en": "Not applicable to our processing",
               "state": "satisfied"
             },
             {
@@ -271,11 +231,6 @@
               "state": "satisfied"
             },
             {
-              "value": "na",
-              "label_en": "Not applicable to our processing",
-              "state": "satisfied"
-            },
-            {
               "value": "partial",
               "label_en": "Partially — started, or in place but not evidenced",
               "state": "partial"
@@ -299,11 +254,6 @@
             {
               "value": "yes",
               "label_en": "Yes — in place and evidenced",
-              "state": "satisfied"
-            },
-            {
-              "value": "na",
-              "label_en": "Not applicable to our processing",
               "state": "satisfied"
             },
             {
@@ -333,11 +283,6 @@
               "state": "satisfied"
             },
             {
-              "value": "na",
-              "label_en": "Not applicable to our processing",
-              "state": "satisfied"
-            },
-            {
               "value": "partial",
               "label_en": "Partially — started, or in place but not evidenced",
               "state": "partial"
@@ -361,11 +306,6 @@
             {
               "value": "yes",
               "label_en": "Yes — in place and evidenced",
-              "state": "satisfied"
-            },
-            {
-              "value": "na",
-              "label_en": "Not applicable to our processing",
               "state": "satisfied"
             },
             {
@@ -396,7 +336,7 @@
             },
             {
               "value": "na",
-              "label_en": "Not applicable to our processing",
+              "label_en": "Not applicable — we do not process Health Data",
               "state": "satisfied"
             },
             {
@@ -427,7 +367,7 @@
             },
             {
               "value": "na",
-              "label_en": "Not applicable to our processing",
+              "label_en": "Not applicable — we do not process Credit Data",
               "state": "satisfied"
             },
             {
@@ -458,7 +398,7 @@
             },
             {
               "value": "na",
-              "label_en": "Not applicable to our processing",
+              "label_en": "Not applicable — we do not send advertising or awareness materials",
               "state": "satisfied"
             },
             {
@@ -489,7 +429,7 @@
             },
             {
               "value": "na",
-              "label_en": "Not applicable to our processing",
+              "label_en": "Not applicable — we do not process personal data for marketing",
               "state": "satisfied"
             },
             {
@@ -520,7 +460,33 @@
             },
             {
               "value": "na",
-              "label_en": "Not applicable to our processing",
+              "label_en": "Not applicable — we do not copy official documents",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-ART-29",
+          "type": "select",
+          "text_en": "Personal Data is transferred or disclosed outside the Kingdom only for a permitted purpose (agreement obligation the Kingdom is party to, Kingdom's interests, Data Subject's own agreement, or another Regulations purpose) AND only when the transfer does not prejudice national security or vital interests, the destination provides an adequate level of protection at least equivalent to the PDPL (per Competent Authority assessment), and the transfer is limited to the minimum data necessary. Per Article 29(3) those conditions do not apply in cases of extreme necessity to preserve the life or vital interests of the Data Subject, or to prevent, examine, or treat disease.",
+          "help_en": "PDPL · Article 29 · also scanned — a code finding can fail this independently of your answer",
+          "control_refs": [
+            "PDPL-ART-29"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
               "state": "satisfied"
             },
             {
@@ -550,11 +516,6 @@
               "state": "satisfied"
             },
             {
-              "value": "na",
-              "label_en": "Not applicable to our processing",
-              "state": "satisfied"
-            },
-            {
               "value": "partial",
               "label_en": "Partially — started, or in place but not evidenced",
               "state": "partial"
@@ -578,11 +539,6 @@
             {
               "value": "yes",
               "label_en": "Yes — in place and evidenced",
-              "state": "satisfied"
-            },
-            {
-              "value": "na",
-              "label_en": "Not applicable to our processing",
               "state": "satisfied"
             },
             {
