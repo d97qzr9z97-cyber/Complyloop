@@ -146,6 +146,9 @@ async function scoreAndMaybeReport(
   const { assessment, pack } = await runScore({
     findingsPath,
     packPath: framework.packPath,
+    // Carried with the pack so the two can never diverge: answers for one
+    // framework must never be resolved against another's intake definition.
+    intakeDefPath: framework.intakeDefPath,
     assessedAt: new Date().toISOString(),
   });
   out(tty, "");
@@ -161,6 +164,9 @@ async function scoreAndMaybeReport(
   const { htmlPath, pdfPath } = await runReport({
     findingsPath,
     packPath: framework.packPath,
+    // Carried with the pack so the two can never diverge: answers for one
+    // framework must never be resolved against another's intake definition.
+    intakeDefPath: framework.intakeDefPath,
     assessedAt: new Date().toISOString(),
     onProgress: createReportReporter({ tty }),
   });

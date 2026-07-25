@@ -172,6 +172,33 @@ describe("runWizard — the no-args guided flow", () => {
   });
 });
 
+describe("KNOWN_FRAMEWORKS registry", () => {
+  // A typo'd path here compiles, passes typecheck, and only explodes at runtime
+  // for whoever picks that framework — the one failure mode where "option N
+  // doesn't work" is a real bug rather than a misread. Pin every entry.
+  test("every registered pack and intake definition exists on disk and parses", async () => {
+    const { readFile } = await import("node:fs/promises");
+    const { FrameworkPack } = await import("@complyloop/shared");
+    const { IntakeDefinition } = await import("@complyloop/intake");
+    for (const f of KNOWN_FRAMEWORKS) {
+      expect(existsSync(f.packPath), `${f.id} packPath: ${f.packPath}`).toBe(true);
+      expect(existsSync(f.intakeDefPath), `${f.id} intakeDefPath: ${f.intakeDefPath}`).toBe(true);
+      const pack = FrameworkPack.parse(JSON.parse(await readFile(f.packPath, "utf-8")));
+      const def = IntakeDefinition.parse(JSON.parse(await readFile(f.intakeDefPath, "utf-8")));
+      // the pair must belong to the same framework — mixing them silently
+      // resolves one framework's answers against another's questions
+      expect(def.framework, f.id).toBe(pack.framework);
+    }
+  });
+
+  test("ids and labels are unique, so the picker is unambiguous", () => {
+    const ids = KNOWN_FRAMEWORKS.map((f) => f.id);
+    const labels = KNOWN_FRAMEWORKS.map((f) => f.label);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(new Set(labels).size).toBe(labels.length);
+  });
+});
+
 describe("runWizard — framework picker (reaches every shipped pack, not just SDAIA)", () => {
   test("with a single known framework, the picker is skipped entirely (no prompt, no diff for a single-pack world)", async () => {
     const dir = await tmpDir();
