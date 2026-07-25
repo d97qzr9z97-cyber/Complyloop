@@ -3,7 +3,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
 import { FrameworkPack, GATE_CAP } from "@complyloop/shared";
-import { score, type EvidenceInput, type ScoreInput } from "../src/index.js";
+import { resolveControl, score, type EvidenceInput, type ScoreInput } from "../src/index.js";
 
 const packPath = join(
   dirname(fileURLToPath(import.meta.url)),
@@ -41,9 +41,12 @@ const bestEvidence = (): EvidenceInput => ({
     "data-residency-signal": false,
     "no-kill-switch": false,
   },
+  // Keyed off the DECLARED questions, not evidence_source: hybrid scan+intake
+  // controls are labelled "scan" but still need their question answered before
+  // they can be satisfied.
   intake: Object.fromEntries(
-    pack.controls.filter((c) => c.evidence_source === "intake")
-      .map((c) => [c.satisfied_by.intake_questions[0]!, "satisfied" as const]),
+    pack.controls.flatMap((c) => c.satisfied_by.intake_questions)
+      .map((q) => [q, "satisfied" as const]),
   ),
   documents: Object.fromEntries(
     pack.controls.flatMap((c) => c.satisfied_by.artifact_types).map((a) => [a, "satisfied" as const]),
@@ -118,14 +121,48 @@ describe("score — properties", () => {
     expect(prev).toBe(100);
   });
 
-  test("N/A controls do not dilute: minimal-tier client skips high-only controls", () => {
-    const a = score({
+  // The SDAIA pack no longer scopes any control to a single risk tier —
+  // Annexure C has no tier column, so inventing one over-scoped the pack (see
+  // the generator's note where HIGH_ONLY used to live). The applicability
+  // machinery is still load-bearing for packs that DO carry real tier scoping,
+  // so it is exercised here against a synthetic two-control pack instead of
+  // piggybacking on a real SDAIA control.
+  test("N/A controls do not dilute: a tier-scoped control drops out of the denominator", () => {
+    const highOnly = {
+      ...pack.controls.find((c) => c.id === "SDAIA-PD-14")!,
+      id: "SDAIA-ZZ-01",
+      applicability: { risk_tiers: ["high"] as const, system_kinds: ["llm_api"] as const },
+    };
+    const everyTier = {
+      ...pack.controls.find((c) => c.id === "SDAIA-PD-03")!,
+      id: "SDAIA-ZZ-02",
+      gate: false,
+    };
+    const tinyPack = FrameworkPack.parse({
+      ...pack,
+      controls: [highOnly, everyTier],
+    });
+    const minimal = score({
       ...base(bestEvidence()),
+      pack: tinyPack,
       profile: { risk_tier: "minimal", system_kinds: ["llm_api"] },
     });
-    const impactAssessment = a.controls.find((c) => c.id === "SDAIA-PD-14")!;
-    expect(impactAssessment.state).toBe("not_applicable");
-    expect(a.score).toBe(100);
+    expect(minimal.controls.find((c) => c.id === "SDAIA-ZZ-01")!.state).toBe("not_applicable");
+    // the applicable control is satisfied, and the N/A one does not drag the score down
+    expect(minimal.score).toBe(100);
+
+    const high = score({
+      ...base(bestEvidence()),
+      pack: tinyPack,
+      profile: { risk_tier: "high", system_kinds: ["llm_api"] },
+    });
+    expect(high.controls.find((c) => c.id === "SDAIA-ZZ-01")!.state).not.toBe("not_applicable");
+  });
+
+  test("every SDAIA control applies at every risk tier (Annexure C has no tier column)", () => {
+    for (const c of pack.controls) {
+      expect(c.applicability.risk_tiers.sort(), c.id).toEqual(["high", "limited", "minimal"]);
+    }
   });
 
   test("missing evidence never grants satisfaction (unscanned scan control is open)", () => {
@@ -193,6 +230,111 @@ describe("score — properties", () => {
 
   test("determinism: same input, same output", () => {
     expect(score(base(worstEvidence()))).toEqual(score(base(worstEvidence())));
+  });
+});
+
+describe("multi-channel evidence resolution", () => {
+  /** A control declaring one channel must resolve exactly as it did before
+   * multi-channel support existed — the reference implementation below is the
+   * pre-change logic, asserted across the whole evidence space. */
+  const singleChannelReference = (
+    control: (typeof pack.controls)[number],
+    ev: EvidenceInput,
+  ): { state: string; reason?: string } => {
+    const withReason = (state: string, hasEvidence: boolean) =>
+      state === "satisfied" ? { state } : { state, reason: hasEvidence ? "confirmed_gap" : "unassessed" };
+    const worst = (states: (string | undefined)[]) => {
+      const order = ["open", "partial", "satisfied"];
+      let w = "satisfied";
+      for (const s of states) {
+        const st = s ?? "open";
+        if (order.indexOf(st) < order.indexOf(w)) w = st;
+      }
+      return w;
+    };
+    switch (control.evidence_source) {
+      case "scan": {
+        const ds = control.satisfied_by.detectors;
+        if (!ds.some((d) => ev.detector_findings[d] !== undefined))
+          return { state: "open", reason: "unassessed" };
+        return ds.some((d) => ev.detector_findings[d])
+          ? { state: "open", reason: "confirmed_gap" }
+          : { state: "satisfied" };
+      }
+      case "intake": {
+        const s = control.satisfied_by.intake_questions.map((q) => ev.intake[q]);
+        return withReason(worst(s), s.some((x) => x !== undefined));
+      }
+      case "document": {
+        const s = control.satisfied_by.artifact_types.map((a) => ev.documents[a]);
+        return withReason(worst(s), s.some((x) => x !== undefined));
+      }
+    }
+  };
+
+  const isSingleChannel = (c: (typeof pack.controls)[number]): boolean =>
+    [c.satisfied_by.detectors, c.satisfied_by.intake_questions, c.satisfied_by.artifact_types]
+      .filter((ch) => ch.length > 0).length === 1;
+
+  test("single-channel controls resolve identically to the pre-change logic, across the evidence space", () => {
+    const ev = worstEvidence();
+    const best = bestEvidence();
+    const steps: (() => void)[] = [
+      ...Object.keys(ev.detector_findings).map((d) => () => { ev.detector_findings[d] = false; }),
+      ...Object.keys(best.intake).map((q) => () => { ev.intake[q] = "satisfied"; }),
+      ...Object.keys(best.documents).map((a) => () => { ev.documents[a] = "satisfied"; }),
+    ];
+    const checkAll = () => {
+      for (const control of pack.controls) {
+        if (!isSingleChannel(control)) continue;
+        const got = resolveControl(control, ev);
+        const want = singleChannelReference(control, ev);
+        expect({ state: got.state, ...(got.reason && { reason: got.reason }) }, control.id).toEqual(want);
+      }
+    };
+    checkAll();
+    for (const apply of steps) {
+      apply();
+      checkAll();
+    }
+  });
+
+  test("a clean detector alone cannot satisfy a control that also declares an intake question", () => {
+    const hybrid = pack.controls.find(
+      (c) => c.satisfied_by.detectors.length > 0 && c.satisfied_by.intake_questions.length > 0,
+    );
+    if (!hybrid) return; // pack has no hybrids yet — nothing to assert
+    const detector = hybrid.satisfied_by.detectors[0]!;
+    const question = hybrid.satisfied_by.intake_questions[0]!;
+
+    // scan clean, questionnaire unanswered → open, and honestly labelled
+    const cleanScanOnly: EvidenceInput = {
+      detector_findings: { [detector]: false },
+      intake: {},
+      documents: {},
+    };
+    expect(resolveControl(hybrid, cleanScanOnly)).toEqual({
+      state: "open",
+      reason: "unassessed",
+    });
+
+    // both channels clear → satisfied
+    expect(
+      resolveControl(hybrid, {
+        detector_findings: { [detector]: false },
+        intake: { [question]: "satisfied" },
+        documents: {},
+      }),
+    ).toEqual({ state: "satisfied" });
+
+    // detector fires → confirmed gap even with the questionnaire answered well
+    expect(
+      resolveControl(hybrid, {
+        detector_findings: { [detector]: true },
+        intake: { [question]: "satisfied" },
+        documents: {},
+      }),
+    ).toEqual({ state: "open", reason: "confirmed_gap" });
   });
 
   test("output always validates against the AssessmentResult schema", () => {

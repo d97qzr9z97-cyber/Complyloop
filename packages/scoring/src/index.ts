@@ -17,6 +17,8 @@ import {
  *  - pillar score = 100 · Σ(earned weight) / Σ(applicable weight), where
  *    satisfied earns full weight and partial earns half;
  *  - headline = weight-proportional roll-up across pillars;
+ *  - a control resolves to the WORST state across every evidence channel it
+ *    declares, so a narrow clean detector cannot credit a broad requirement;
  *  - open gate controls cap the headline at GATE_CAP (zones per §1.4);
  *  - gap plan ranks open/partial controls by headline points per effort-day. */
 
@@ -60,25 +62,71 @@ function withReason(state: ControlState, hasEvidence: boolean): ResolvedControl 
   return { state, reason: hasEvidence ? "confirmed_gap" : "unassessed" };
 }
 
+/** One evidence channel's verdict. `assessed` distinguishes "we looked and it
+ * falls short" from "nothing came back", which is what `open_reason` reports. */
+interface ChannelResult {
+  state: ControlState;
+  assessed: boolean;
+}
+
+/** Scan channel: a detector that never ran leaves the control unevidenced —
+ * silence from an absent scan is not a pass. */
+function resolveScanChannel(
+  detectors: string[],
+  findings: Record<string, boolean>,
+): ChannelResult {
+  const scanned = detectors.some((d) => findings[d] !== undefined);
+  if (!scanned) return { state: "open", assessed: false }; // never assumed clean
+  const fired = detectors.some((d) => findings[d]);
+  return { state: fired ? "open" : "satisfied", assessed: true };
+}
+
+/** Intake / document channels: worst declared state, missing answers → open. */
+function resolveStateChannel(
+  keys: string[],
+  states: Record<string, ControlState>,
+): ChannelResult {
+  const found = keys.map((k) => states[k]);
+  return { state: worstState(found), assessed: found.some((s) => s !== undefined) };
+}
+
+/** Resolve a control across EVERY channel it declares, taking the worst.
+ *
+ * Most controls declare one channel, and for those this is exactly the old
+ * single-channel behaviour. The reason it takes all of them: a clean detector
+ * is necessary but rarely sufficient. `data-residency-signal` staying silent
+ * means "no foreign-region red flag in the code" — it does not mean the client
+ * follows the National Data Management standards SDAIA PD.17 actually asks
+ * about. Crediting the whole control on the narrow signal is how a scanner
+ * tells a client they are covered when they are not (§8 precision rule).
+ *
+ * So a control may declare a detector AND an intake question: the detector can
+ * still *fail* it outright (confirmed gap, no questionnaire needed), while a
+ * clean scan only leaves it open-and-unassessed until the client answers. The
+ * two states drive different client actions, which is the whole point of
+ * `open_reason`.
+ *
+ * `control.evidence_source` remains the control's PRIMARY channel — it labels
+ * how the control is chiefly evidenced (report grouping, effort/remediation
+ * defaults) and no longer decides, on its own, what gets scored. */
 export function resolveControl(control: Control, evidence: EvidenceInput): ResolvedControl {
-  switch (control.evidence_source) {
-    case "scan": {
-      const scanned = control.satisfied_by.detectors.some(
-        (d) => evidence.detector_findings[d] !== undefined,
-      );
-      if (!scanned) return { state: "open", reason: "unassessed" }; // never assumed clean
-      const fired = control.satisfied_by.detectors.some((d) => evidence.detector_findings[d]);
-      return fired ? { state: "open", reason: "confirmed_gap" } : { state: "satisfied" };
-    }
-    case "intake": {
-      const states = control.satisfied_by.intake_questions.map((q) => evidence.intake[q]);
-      return withReason(worstState(states), states.some((s) => s !== undefined));
-    }
-    case "document": {
-      const states = control.satisfied_by.artifact_types.map((a) => evidence.documents[a]);
-      return withReason(worstState(states), states.some((s) => s !== undefined));
-    }
-  }
+  const { detectors, intake_questions, artifact_types } = control.satisfied_by;
+  const channels: ChannelResult[] = [];
+  if (detectors.length > 0)
+    channels.push(resolveScanChannel(detectors, evidence.detector_findings));
+  if (intake_questions.length > 0)
+    channels.push(resolveStateChannel(intake_questions, evidence.intake));
+  if (artifact_types.length > 0)
+    channels.push(resolveStateChannel(artifact_types, evidence.documents));
+
+  // A control declaring no channel at all cannot be evidenced — fail closed.
+  if (channels.length === 0) return { state: "open", reason: "unassessed" };
+
+  const state = worstState(channels.map((c) => c.state));
+  // An observed shortfall outranks silence: the client's next action is "fix
+  // it", not "tell us about it".
+  const confirmed = channels.some((c) => c.assessed && c.state !== "satisfied");
+  return withReason(state, confirmed);
 }
 
 /** State-only view, kept for callers that do not need the reason. */
