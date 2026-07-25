@@ -9,7 +9,10 @@ import {
 } from "@complyloop/shared";
 import {
   DETECTORS,
+  discoverDocuments,
   discoverHttpAiUsage,
+  discoverPersonalData,
+  extractHeadings,
   runDetectors,
   type ScanContext,
   type ScannedFile,
@@ -30,6 +33,32 @@ import {
 
 const SOURCE_EXTENSIONS = new Set([".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".py"]);
 const MAX_FILE_BYTES = 512 * 1024;
+
+/** Markdown is read separately from source: document discovery falls back to a
+ * file's own headings when its name says nothing (`notes-2024.md` whose H1 is
+ * "Personal Data Impact Assessment"). Only markdown — PDFs and .docx need real
+ * parsers and belong to Phase 2 docanalysis, so those match on filename alone. */
+const MARKDOWN_EXTENSIONS = new Set([".md", ".markdown"]);
+const MAX_DOC_BYTES = 256 * 1024;
+
+async function readDocHeadings(
+  scanPath: string,
+  paths: string[],
+): Promise<Record<string, string[]>> {
+  const out: Record<string, string[]> = {};
+  for (const path of paths) {
+    if (!MARKDOWN_EXTENSIONS.has(ext(path))) continue;
+    try {
+      const content = await readFile(join(scanPath, path), "utf-8");
+      if (Buffer.byteLength(content) > MAX_DOC_BYTES) continue;
+      const headings = extractHeadings(content);
+      if (headings.length > 0) out[path] = headings;
+    } catch {
+      // unreadable file — skip, never abort the scan
+    }
+  }
+  return out;
+}
 
 const ext = (p: string) => p.slice(p.lastIndexOf("."));
 
@@ -133,8 +162,27 @@ export async function runScan(opts: ScanCommandOptions): Promise<ScanCommandResu
     data: r.data ?? {},
   }));
 
+  // Scope discovery: what applies to this client, and what evidence do they
+  // already have? Kept out of `findings` — these feed a question, not a score
+  // (§4.1 `discovered`). Personal-data context lines honour --no-context like
+  // every other source excerpt: the trust boundary has no exceptions.
+  const personalData = discoverPersonalData(files);
+  const docHeadings = await readDocHeadings(opts.scanPath, walked);
+  const documents = discoverDocuments(walked, docHeadings);
+  const discovered = {
+    personal_data: personalData.signals.map((s) => ({
+      category: s.category,
+      path: s.path,
+      line: s.line,
+      match: s.match,
+      ...(opts.includeContext && { context: s.context }),
+    })),
+    documents,
+  };
+
   const file = FindingsFile.parse({
     complyloop_findings: FINDINGS_FORMAT_VERSION,
+    discovered,
     scan: {
       tool_version: ENGINE_VERSION,
       started_at: opts.startedAt,

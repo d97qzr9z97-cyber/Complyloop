@@ -15,8 +15,11 @@
 import * as readline from "node:readline/promises";
 import { stdin as input, stdout as output } from "node:process";
 import { existsSync, mkdirSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import { basename, dirname, resolve } from "node:path";
 import { spawn } from "node:child_process";
+import { FindingsFile, FrameworkPack } from "@complyloop/shared";
+import { proposeScope, renderScope } from "./scope.js";
 import { runScan } from "./scan.js";
 import type { Engine } from "./engine.js";
 import { KNOWN_FRAMEWORKS, runScore, type FrameworkChoice } from "./score.js";
@@ -57,7 +60,6 @@ export async function runWizard(opts: WizardOptions = {}): Promise<void> {
     if (tty) printBrandHeader({ tty });
 
     const frameworks = opts.frameworks ?? KNOWN_FRAMEWORKS;
-    const framework = await selectFramework(rl, tty, frameworks);
 
     const scanName = tty ? bold(basename(scanPath)) : basename(scanPath);
     const existing = existsSync(findingsPath);
@@ -67,7 +69,7 @@ export async function runWizard(opts: WizardOptions = {}): Promise<void> {
     if (!(await confirm(rl, firstPrompt, true))) {
       if (existing) {
         // Skip to score
-        await scoreAndMaybeReport(findingsPath, framework, tty, rl, open);
+        await scoreAndMaybeReport(findingsPath, frameworks, tty, rl, open);
       } else {
         out(tty, `\nNothing to score yet — run ${colorCmd("complyloop scan .", tty)} to start.`);
       }
@@ -96,10 +98,78 @@ export async function runWizard(opts: WizardOptions = {}): Promise<void> {
       out(tty, `\nSkipped score. Run ${colorCmd("complyloop score", tty)} when ready.`);
       return;
     }
-    await scoreAndMaybeReport(findingsPath, framework, tty, rl, open, /*skipScorePrompt*/ true);
+    await scoreAndMaybeReport(findingsPath, frameworks, tty, rl, open, /*skipScorePrompt*/ true);
   } finally {
     if (!opts.rl) rl.close();
   }
+}
+
+/** Show what applies and what evidence exists, confirm any conditional
+ *  framework with the client, then ask which one to score now.
+ *
+ *  Order matters: the scan runs FIRST so this advice is evidence-backed
+ *  ("we found Stripe customer records, so PDPL applies") rather than a bare
+ *  menu. A conditional framework is proposed as applying and only a human "n"
+ *  removes it — a scan can evidence that personal data IS processed and can
+ *  never prove it is not (see scope.ts). */
+async function adviseScopeAndSelect(
+  findingsPath: string,
+  frameworks: readonly FrameworkChoice[],
+  tty: boolean,
+  rl: readline.Interface,
+): Promise<FrameworkChoice> {
+  const loaded = await Promise.all(
+    frameworks.map(async (f) => ({
+      choice: f,
+      pack: FrameworkPack.parse(JSON.parse(await readFile(f.packPath, "utf-8"))),
+    })),
+  );
+  const findings = FindingsFile.parse(JSON.parse(await readFile(findingsPath, "utf-8")));
+
+  let proposal = proposeScope(
+    findings,
+    loaded.map(({ choice, pack }) => ({
+      id: choice.id,
+      label: choice.label,
+      pack,
+      applies_when: choice.appliesWhen,
+    })),
+  );
+
+  // Confirm each conditional framework before treating its scope as settled.
+  const confirmations = new Map<string, boolean>();
+  for (const f of proposal.frameworks) {
+    if (!f.needs_confirmation) continue;
+    out(tty, "");
+    out(tty, f.reason);
+    confirmations.set(
+      f.id,
+      await confirm(rl, `Does ${f.label} apply to you? ${hintYn()}`, true),
+    );
+  }
+  if (confirmations.size > 0) {
+    proposal = proposeScope(
+      findings,
+      loaded.map(({ choice, pack }) => ({
+        id: choice.id,
+        label: choice.label,
+        pack,
+        applies_when: choice.appliesWhen,
+        ...(confirmations.has(choice.id) && { confirmed: confirmations.get(choice.id)! }),
+      })),
+    );
+  }
+
+  out(tty, "");
+  out(tty, renderScope(proposal));
+
+  // Only offer frameworks that actually apply.
+  const inScope = frameworks.filter((f) =>
+    proposal.frameworks.some((p) => p.id === f.id && p.applies),
+  );
+  const offered = inScope.length > 0 ? inScope : frameworks;
+  out(tty, "");
+  return selectFramework(rl, tty, offered);
 }
 
 /** Ask which shipped framework to score against. Findings are framework-
@@ -131,7 +201,7 @@ async function selectFramework(
 
 async function scoreAndMaybeReport(
   findingsPath: string,
-  framework: FrameworkChoice,
+  frameworks: readonly FrameworkChoice[],
   tty: boolean,
   rl: readline.Interface,
   open: (path: string) => void,
@@ -143,6 +213,11 @@ async function scoreAndMaybeReport(
       return;
     }
   }
+
+  // Scope before scoring: what applies, what the client already has, what is
+  // still missing. Runs off the findings file, so it works the same on a fresh
+  // scan and a reused one, and it informs the framework choice that follows.
+  const framework = await adviseScopeAndSelect(findingsPath, frameworks, tty, rl);
   const { assessment, pack } = await runScore({
     findingsPath,
     packPath: framework.packPath,

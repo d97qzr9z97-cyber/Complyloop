@@ -263,6 +263,82 @@ scan-only headline should stay a true-denominator score (brutal but honest) or
 be presented as a provisional score over *assessed* controls only, with coverage
 shown separately. Not changed unilaterally — it is a positioning call.
 
+**Scope advisor (Slice 1 of the "one-stop shop") — DONE (this session).** The
+product direction: the tool should tell the client *what applies to them, what
+evidence they already have, and what is left for them to produce* — before it
+scores anything. Slice 1 delivers that deterministically (no LLM), via two
+discovery passes that are deliberately **not** detectors:
+
+- `discoverPersonalData()` (`packages/detectors/src/discover-personal-data.ts`)
+  — PII-shaped field names, auth/identity infrastructure, person-shaped data
+  models, and third-party processors of personal data, in English **and
+  Arabic**. Categorized (`identifiers`, `contact_data`, `authentication`,
+  `financial_data`, `health_data`, `special_category`, `user_records`,
+  `third_party_processor`), one signal per file per category so a hot `users`
+  table cannot drown the evidence.
+- `discoverDocuments()` (`.../discover-documents.ts`) — maps doc-shaped files to
+  `ArtifactType`s by filename, falling back to the file's own markdown headings
+  (so `notes-2024.md` with an H1 "Personal Data Impact Assessment" is found).
+  `README`/`LICENSE`/`SECURITY` and vendored trees are excluded.
+
+Both land in a new **`discovered`** block on the findings file (§4.1), kept out
+of `findings[]` on purpose: a finding costs points, these feed a *question*.
+Nothing in `discovered` reaches `score()`. `--no-context` strips personal-data
+context lines exactly as it strips finding context — the trust boundary (§1.3)
+has no exceptions, and the schema's superRefine now enforces that for both.
+
+`packages/cli/src/scope.ts` turns those into a `ScopeProposal`: which frameworks
+apply and why, which artifacts exist, which are missing, and how many intake
+questions remain. The wizard now runs **scan → score? → scope advice + confirm →
+framework pick**, so the picker is evidence-informed and only offers frameworks
+that actually apply (answer "no" to PDPL and the picker disappears, because
+SDAIA is then the only one left).
+
+**The non-negotiable rule this slice establishes — propose, never decide.**
+PDPL applicability turns on one fact (Art. 2: is personal data processed?). A
+scanner can prove that it IS and can never prove that it is NOT — personal data
+can arrive via a database the scan never reads, a form it never renders, or a
+partner feed with no code at all. So `applies` defaults to **true** in every
+branch, and only an explicit human "no" removes a framework from scope. Four
+bases are reported so the tool never overstates what it did:
+`unconditional` · `evidenced` · `no_signals_found` (we looked, found nothing) ·
+`not_assessed` (**nothing looked** — the findings file predates discovery).
+That last one exists because the first live run said "the scan found no
+personal-data signals" against a pre-feature findings file, which is a false
+clean of exactly the kind this module exists to prevent.
+
+This also **inverts the repo's precision-over-recall rule, deliberately** — the
+only place that happens. Elsewhere a false finding is worse than a miss (§5
+1.2). Here a false positive costs one extra confirmation click; a false negative
+tells a client that a statute carrying SAR 5M fines does not apply to them. The
+inversion is documented at the top of `discover-personal-data.ts`.
+
+Verified on a real app (an AI video agent): correctly evidences Stripe customer
+records, `billing_address`, a Firestore `users` collection, email fields and
+auth tokens → "personal data is processed", and reports 0 documents found /
+9 needed / 78 questions outstanding. 25 new tests (66 detectors + 85 CLI).
+
+**Remaining slices of the one-stop-shop vision (not built):**
+2. **Adaptive intake** — the intake schema has no conditional visibility
+   (§9 1.4 deferred it as YAGNI). 78 questions is too many to ask flat; skip
+   what the scan answered and branch on N/A to cut it to ~30.
+3. **Remembered state** — persist prior answers under `.complyloop/` so a
+   re-run asks "you answered this last month, still true?" rather than starting
+   cold. Feeds the §6 2.5 monitoring retainer.
+4. **Document adequacy** — Slice 1 says a document of the right SHAPE exists,
+   never that it is adequate. Judging it against its rubric is §6 2.1
+   docanalysis (LLM judge, recorded model/prompt/rubric versions, human
+   override). A discovered candidate must therefore stay a *question*, never a
+   satisfied control.
+5. **Multi-framework assessment** — one scan → N assessments → one report with
+   two headline gauges and a DEDUPLICATED action plan (PDPL-ART-29 and
+   SDAIA-PD-17 share `data-residency-signal`; one code fix closes both and must
+   be listed once, tagged with both citations). Design decided this session:
+   keep the packs separate (citation integrity, conflicting "Sensitive Data"
+   definitions between the two sources, independent versioning, separate human
+   sign-off, and a blended score would hide which half you are failing) and
+   merge only the *experience*. Sketched at §7.3.
+
 **Next milestones, in order (nothing else blocks them):**
 1. **Distribution** — DONE for local use: `packages/cli/bin/complyloop.mjs` is a
    launcher, installed with `ln -s .../packages/cli/bin/complyloop.mjs ~/.local/bin/complyloop`,
@@ -810,6 +886,12 @@ Web UI in EN + AR. No self-serve billing yet — invoicing is manual.
 - [x] Self-review of both packs against primary sources — DONE (this session): 75/75 SDAIA controls verified exact (requirement text, pillar, binding flag, lifecycle stage) against Annexure C pp.41-48; 26/26 PDPL citations verified against Articles 1-43. Six defensibility gaps found and fixed (multi-channel resolution, 5 scan→hybrid controls, HIGH_ONLY removal, PDPL gate swap + weight criterion, N/A restriction, ART-09/ART-29 text) — see §0. **This is not the sign-off**: it verifies faithfulness to the sources and internal coherence, not that the judgement calls are the right ones
 - [ ] Human review of SDAIA pack → `status: reviewed`, watermark off. **Focus areas** (the calls a self-audit cannot bless): the 9/7/5 weight scheme; PD.3 + PD.14 as the only gates; the pure-scan vs hybrid split (does detector silence really answer PD.2/PD.4/PD.18/DM.1?); `unpinned-model` mapped to BV.11 by inference, not source wording
 - [ ] Human review of PDPL-KSA pack → `status: reviewed`, watermark off (same reviewer per §0; needs both AI-ethics and PDPL familiarity). **Focus areas**: ART-05 + ART-29 as gates (vs ART-20); the core-7/support-5 criterion and ART-08's promotion; whether {23,24,25,26,28} is the complete set of activity-gated articles; and that the pack is scoped to AI systems, not to all personal-data processing
+- [x] Scope advisor (Slice 1 of the one-stop shop) — DONE (this session): personal-data discovery + document discovery + `proposeScope()`, wired into the wizard so the framework picker is evidence-informed. Establishes the **propose-never-decide** rule for applicability and the one deliberate inversion of precision-over-recall. See §0
+- [ ] Slice 2 — adaptive intake (conditional visibility in the intake schema; cut 78 flat questions to ~30 by skipping what the scan answered)
+- [ ] Slice 3 — remembered state in `.complyloop/` ("you answered this last month, still true?")
+- [ ] Slice 4 — document adequacy = §6 2.1 docanalysis (a discovered candidate is a question, never a satisfied control)
+- [ ] Slice 5 — multi-framework assessment + one report with two gauges and a deduplicated action plan (§7.3)
+- [ ] **Founder task:** confirm whether SDAIA accreditation / a government tender actually requires PDPL evidence in the *same* submission. Changes whether the multi-framework bundle is a convenience or the default. Not answerable from the two archived PDFs
 - [ ] Product call: should a scan-only run report a true-denominator score (currently 1/100 on a real app) or a provisional score over assessed controls with coverage shown separately? See §0 "Headline consequence"
 - [ ] → first real engagement (founder-run pipeline)
 - [ ] Phase 2 items in §6 order

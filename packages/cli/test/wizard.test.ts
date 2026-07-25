@@ -85,8 +85,8 @@ describe("runWizard — the no-args guided flow", () => {
   test("declining the first prompt with no prior scan exits without writing anything", async () => {
     const dir = await tmpDir();
     const opts = base(dir);
-    // framework? (default) · scan? n
-    await runWizard({ ...opts, rl: scriptedRl(["", "n"]) });
+    // scan? n
+    await runWizard({ ...opts, rl: scriptedRl(["n"]) });
 
     expect(printed()).toContain("Nothing to score yet");
     expect(existsSync(opts.findingsPath)).toBe(false);
@@ -95,8 +95,8 @@ describe("runWizard — the no-args guided flow", () => {
   test("scan → score → decline report stops after the scorecard", async () => {
     const dir = await tmpDir();
     const opts = base(dir);
-    // framework? (default) · scan? y · score? y · report? n
-    await runWizard({ ...opts, rl: scriptedRl(["", "y", "y", "n"]) });
+    // scan? y · score? y · PDPL applies? y · framework (Enter=1) · report? n
+    await runWizard({ ...opts, rl: scriptedRl(["y", "y", "y", "", "n"]) });
 
     expect(existsSync(opts.findingsPath)).toBe(true);
     const text = printed();
@@ -111,11 +111,11 @@ describe("runWizard — the no-args guided flow", () => {
     const findingsPath = await seedFindings(dir);
     const before = await readFile(findingsPath, "utf-8");
 
-    // framework? (default) · re-scan? n → (skips to score) score? y · report? n
-    const rl = scriptedRl(["", "n", "y", "n"]);
+    // re-scan? n → score? y · PDPL applies? y · framework (Enter=1) · report? n
+    const rl = scriptedRl(["n", "y", "y", "", "n"]);
     await runWizard({ ...base(dir), rl });
 
-    expect(rl.prompts[1]).toContain("Found an existing scan");
+    expect(rl.prompts[0]).toContain("Found an existing scan");
     expect(printed()).toContain("Readiness score");
     // the findings file was scored, not overwritten
     expect(await readFile(findingsPath, "utf-8")).toBe(before);
@@ -124,10 +124,10 @@ describe("runWizard — the no-args guided flow", () => {
   test("full flow generates a report and opens it when confirmed", async () => {
     const dir = await tmpDir();
     const opened: string[] = [];
-    // framework? (default) · scan? y · score? y · report? y · open? y
+    // scan? y · score? y · PDPL applies? y · framework (Enter=1) · report? y · open? y
     await runWizard({
       ...base(dir),
-      rl: scriptedRl(["", "y", "y", "y", "y"]),
+      rl: scriptedRl(["y", "y", "y", "", "y", "y"]),
       openFile: (p) => opened.push(p),
     });
 
@@ -141,10 +141,10 @@ describe("runWizard — the no-args guided flow", () => {
   test("declining the open prompt still leaves the report on disk", async () => {
     const dir = await tmpDir();
     const opened: string[] = [];
-    // framework? (default) · scan? y · score? y · report? y · open? n
+    // scan? y · score? y · PDPL applies? y · framework (Enter=1) · report? y · open? n
     await runWizard({
       ...base(dir),
-      rl: scriptedRl(["", "y", "y", "y", "n"]),
+      rl: scriptedRl(["y", "y", "y", "", "y", "n"]),
       openFile: (p) => opened.push(p),
     });
 
@@ -157,7 +157,7 @@ describe("runWizard — the no-args guided flow", () => {
     const opened: string[] = [];
     await runWizard({
       ...base(dir),
-      rl: scriptedRl(["", "", "", "", ""]),
+      rl: scriptedRl(["", "", "", "", "", ""]),
       openFile: (p) => opened.push(p),
     });
 
@@ -167,7 +167,7 @@ describe("runWizard — the no-args guided flow", () => {
 
   test("language discipline (§8.1): the wizard never says 'compliant'", async () => {
     const dir = await tmpDir();
-    await runWizard({ ...base(dir), rl: scriptedRl(["", "y", "y", "n"]) });
+    await runWizard({ ...base(dir), rl: scriptedRl(["y", "y", "y", "", "n"]) });
     expect(printed().toLowerCase()).not.toContain("compliant");
   });
 });
@@ -203,7 +203,7 @@ describe("runWizard — framework picker (reaches every shipped pack, not just S
   test("with a single known framework, the picker is skipped entirely (no prompt, no diff for a single-pack world)", async () => {
     const dir = await tmpDir();
     const opts = base(dir);
-    const rl = scriptedRl(["n"]); // no leading answer needed — nothing to pick
+    const rl = scriptedRl(["y", "y", "y", "n"]); // scan · score · pdpl · report?
     await runWizard({ ...opts, rl, frameworks: [KNOWN_FRAMEWORKS[0]!] });
     expect(rl.prompts[0]).not.toContain("Which framework?");
     expect(rl.prompts[0]).toContain("Scan");
@@ -212,19 +212,22 @@ describe("runWizard — framework picker (reaches every shipped pack, not just S
   test("lists every shipped framework and defaults to the first (SDAIA) on Enter", async () => {
     const dir = await tmpDir();
     const opts = base(dir);
-    const rl = scriptedRl(["", "y", "y", "n"]);
+    const rl = scriptedRl(["y", "y", "y", "", "n"]);
     await runWizard({ ...opts, rl });
-    expect(rl.prompts[0]).toContain("Which framework?");
-    expect(rl.prompts[0]).toContain("SDAIA AI Ethics");
-    expect(rl.prompts[0]).toContain("PDPL-KSA");
+    // located by content, not index — the picker's position in the flow has
+    // moved once already (it now follows the scan so it can be scope-informed)
+    const pick = rl.prompts.find((p) => p.includes("Which framework?"));
+    expect(pick).toBeDefined();
+    expect(pick).toContain("SDAIA AI Ethics");
+    expect(pick).toContain("PDPL-KSA");
     expect(printed()).toContain("Scored against SDAIA AI Ethics Principles (2025).");
   });
 
   test("selecting \"2\" scores against PDPL-KSA instead", async () => {
     const dir = await tmpDir();
     const opts = base(dir);
-    // framework? 2 (PDPL-KSA) · scan? y · score? y · report? n
-    await runWizard({ ...opts, rl: scriptedRl(["2", "y", "y", "n"]) });
+    // scan? y · score? y · PDPL applies? y · framework 2 (PDPL-KSA) · report? n
+    await runWizard({ ...opts, rl: scriptedRl(["y", "y", "y", "2", "n"]) });
     const text = printed();
     expect(text).toContain("Scored against PDPL-KSA — Personal Data Protection Law.");
     expect(text).toContain("pdpl-ksa@");
@@ -233,7 +236,7 @@ describe("runWizard — framework picker (reaches every shipped pack, not just S
   test("an unrecognized choice falls back to the first framework without crashing", async () => {
     const dir = await tmpDir();
     const opts = base(dir);
-    await runWizard({ ...opts, rl: scriptedRl(["nope", "y", "y", "n"]) });
+    await runWizard({ ...opts, rl: scriptedRl(["y", "y", "y", "nope", "n"]) });
     const text = printed();
     expect(text).toContain("unrecognized choice");
     expect(text).toContain("Scored against SDAIA AI Ethics Principles (2025).");

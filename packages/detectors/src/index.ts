@@ -39,6 +39,8 @@ export function runDetectors(
 
 export * from "./types.js";
 export * from "./discover.js";
+export * from "./discover-personal-data.js";
+export * from "./discover-documents.js";
 export * from "./classify.js";
 export {
   unloggedModelCall,

@@ -35,6 +35,10 @@ export interface FrameworkChoice {
   label: string;
   packPath: string;
   intakeDefPath: string;
+  /** How applicability is established. `always` = the framework binds any AI
+   * system in scope. `processes_personal_data` = conditional, and the scope
+   * advisor proposes it (fail-closed) for a human to confirm — see scope.ts. */
+  appliesWhen: "always" | "processes_personal_data";
 }
 
 export const KNOWN_FRAMEWORKS: readonly FrameworkChoice[] = [
@@ -43,6 +47,9 @@ export const KNOWN_FRAMEWORKS: readonly FrameworkChoice[] = [
     label: "SDAIA AI Ethics Principles (2025)",
     packPath: DEFAULT_PACK_PATH,
     intakeDefPath: DEFAULT_INTAKE_DEF_PATH,
+    // Scope, p.9: "shall apply to all AI stakeholders designing, developing,
+    // deploying, implementing, using, or being affected by AI systems within KSA".
+    appliesWhen: "always",
   },
   {
     id: "pdpl-ksa",
@@ -53,6 +60,9 @@ export const KNOWN_FRAMEWORKS: readonly FrameworkChoice[] = [
     intakeDefPath: fileURLToPath(
       new URL("../../intake/definitions/pdpl-ksa-intake.json", import.meta.url),
     ),
+    // Article 2: triggers on processing personal data in the Kingdom, or of
+    // residents from anywhere. Conditional — but never ruled out by a scan.
+    appliesWhen: "processes_personal_data",
   },
 ];
 

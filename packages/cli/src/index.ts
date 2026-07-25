@@ -3,6 +3,7 @@ export * from "./translate.js";
 export * from "./scan.js";
 export * from "./evidence.js";
 export * from "./score.js";
+export * from "./scope.js";
 export * from "./report.js";
 export { renderScorecard, type ScorecardOptions } from "./ui/scorecard.js";
 export { renderBrandHeader, printBrandHeader, supportsColor } from "./ui/brand.js";
