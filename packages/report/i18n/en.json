@@ -113,5 +113,10 @@
     "accountability": "Accountability & Responsibility",
     "reliability_safety": "Reliability & Safety"
   },
-  "pillar_other": "{pillar}"
+  "pillar_other": "{pillar}",
+  "not_scoreable": "Not yet scoreable",
+  "coverage_line": "{assessed} of {applicable} controls assessed — {percent}% of the applicable weight",
+  "not_scoreable_body": "A headline score is withheld until at least half the applicable weight has been assessed. A code scan alone cannot evidence most of these controls — answer the intake and supply the documents below, and the score appears.",
+  "gate_banner_title_nonbinding": "Open gate controls",
+  "gate_banner_body_nonbinding": "The score cannot rise above 49 until the following gate controls close:"
 }

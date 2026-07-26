@@ -9,6 +9,23 @@ export const RED_MAX = 49;
 export const YELLOW_MAX = 79;
 export const GATE_CAP = 49;
 
+/** Share of applicable weight that must be ASSESSED before a headline score
+ * means anything.
+ *
+ * A code scan alone reaches ~5–7% coverage on both shipped packs — and on
+ * PDPL-KSA it can reach at most 0/100, because not one of its 26 controls is
+ * satisfiable by scanning code (they are consent, notice, rights, retention,
+ * DPO, ROPA — organizational practice a codebase cannot show). Rendering
+ * "0/100" there states a verdict where there is only an absence of
+ * measurement, which is the same class of lie as crediting a control on
+ * detector silence.
+ *
+ * Below this line the product reports coverage instead of a number. 0.5 is a
+ * judgement call, not a derived constant: it is the point at which a majority
+ * of the applicable weight has actually been looked at. Tune it here — it is
+ * deliberately one named constant, like GATE_CAP. */
+export const SCOREABLE_MIN_COVERAGE = 0.5;
+
 export const Zone = z.enum(["red", "yellow", "green"]);
 export type Zone = z.infer<typeof Zone>;
 
@@ -73,6 +90,24 @@ export const GapPlanItem = z.object({
 });
 export type GapPlanItem = z.infer<typeof GapPlanItem>;
 
+/** How much of the applicable weight has actually been looked at.
+ *
+ * `assessed` means at least one evidence channel produced something — the
+ * control is satisfied, or it is a CONFIRMED gap. A control whose channels all
+ * stayed silent (`open_reason: "unassessed"`) is not assessed: nobody has
+ * measured it yet, and counting it as a failure would be a verdict we have not
+ * earned. Consumers use `scoreable` to decide whether to show the headline
+ * number at all. */
+export const Coverage = z.object({
+  applicable_controls: z.number().int().nonnegative(),
+  assessed_controls: z.number().int().nonnegative(),
+  /** 0–1 share of applicable WEIGHT that is assessed (not a control count —
+   * weight is what the score is actually computed from) */
+  assessed_weight_share: z.number().min(0).max(1),
+  scoreable: z.boolean(),
+});
+export type Coverage = z.infer<typeof Coverage>;
+
 export const AssessmentResult = z
   .object({
     client: z.string().min(1),
@@ -85,6 +120,10 @@ export const AssessmentResult = z
      * sum of every gap's points always reconciles to 100. The report uses it for
      * the score-trajectory strip and the "full plan reaches 100/100" projection. */
     raw_score: z.number().min(0).max(100),
+    /** Optional so findings/assessments produced before coverage existed still
+     * parse; `score()` always emits it. A consumer seeing `undefined` should
+     * render the score as it always did. */
+    coverage: Coverage.optional(),
     zone: Zone,
     capped_by_gates: z.array(z.string().min(1)).default([]),
     pillars: z.array(PillarScore).min(1),

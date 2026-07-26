@@ -12,7 +12,7 @@
  * fallback for `--plain`/tests; the scorecard is the pretty default. */
 
 import type { AssessmentResult, Control, FrameworkPack, Zone } from "@complyloop/shared";
-import { RED_MAX, YELLOW_MAX } from "@complyloop/shared";
+import { GATE_CAP, RED_MAX, YELLOW_MAX } from "@complyloop/shared";
 import { questionCode } from "@complyloop/report";
 import { bold, color, dim, stripAnsi, supportsColor, zone as zoneColor } from "./theme.js";
 
@@ -27,6 +27,23 @@ const TOP_N = 5;
 /** Fractional points → one decimal, trailing ".0" dropped (see report layout). */
 function fmtPoints(n: number): string {
   return Number.isInteger(n) ? String(n) : n.toFixed(1);
+}
+
+/** Show a headline number only when enough has actually been assessed to make
+ *  one mean something. Assessments produced before `coverage` existed carry no
+ *  field, and keep the old behaviour. */
+function isScoreable(a: AssessmentResult): boolean {
+  return a.coverage?.scoreable ?? true;
+}
+
+/** True only when the gate cap is actually holding the score down.
+ *
+ *  `capped_by_gates` is populated whenever a gate is open, which is not the
+ *  same thing: with a raw score of 0 the 49 cap clamps nothing, and saying
+ *  "capped at 49" there tells the client the gates are what is holding them
+ *  back when the real answer is that almost nothing has been assessed. */
+function capBinds(a: AssessmentResult): boolean {
+  return a.capped_by_gates.length > 0 && a.raw_score > GATE_CAP;
 }
 
 export interface ScorecardOptions {
@@ -48,7 +65,10 @@ export function renderScorecard(
   // headline visualization; the zone bar and pillars sit below it.
   lines.push(renderGaugePanel(a, draft, colored));
   lines.push("");
-  lines.push(renderZoneBar(a, colored));
+  // The zone bar plots a score on a red/yellow/green track — with nothing
+  // assessed there is no position to plot, so it is omitted rather than
+  // parked at 0 where it reads as a failing grade.
+  if (isScoreable(a)) lines.push(renderZoneBar(a, colored));
   if (a.capped_by_gates.length > 0) lines.push(renderGateBanner(a, byId, colored));
   if (a.gap_plan.length > 0) {
     lines.push("");
@@ -83,19 +103,33 @@ const PANEL_WIDTH = 46;
 
 function renderGaugePanel(a: AssessmentResult, draft: boolean, colored: boolean): string {
   const paint = (fn: (s: string) => string, s: string) => (colored ? fn(s) : s);
-  const scoreStr = `${a.score} / 100`;
-  const label = "Readiness score";
+  const scoreable = isScoreable(a);
+  // Below the coverage threshold there is no score to show — only an absence of
+  // measurement. Printing "0 / 100" there states a verdict we have not earned.
+  const scoreStr = scoreable ? `${a.score} / 100` : "not yet scoreable";
+  const label = scoreable ? "Readiness score" : "Readiness";
 
-  const capLine =
-    a.capped_by_gates.length > 0
-      ? `capped by ${a.capped_by_gates.length} open gate${a.capped_by_gates.length === 1 ? "" : "s"}`
-      : draft
-        ? "methodology DRAFT — pack not yet human-reviewed"
-        : "";
+  const capLine = capBinds(a)
+    ? `capped at ${GATE_CAP} by ${a.capped_by_gates.length} open gate${a.capped_by_gates.length === 1 ? "" : "s"}`
+    : draft
+      // 46 columns max — PANEL_WIDTH. The previous wording was 47 and rendered
+      // the box one column ragged; it only surfaced once this line started
+      // appearing in place of a (shorter) binding-cap line.
+      ? "methodology DRAFT — not yet human-reviewed"
+      : "";
+
+  const coverageLine = a.coverage
+    ? `${a.coverage.assessed_controls} of ${a.coverage.applicable_controls} controls assessed (${Math.round(a.coverage.assessed_weight_share * 100)}% of weight)`
+    : "";
 
   const inner: string[] = [
-    justify(paint(bold, label), paint((s) => bold(zoneColor[a.zone](s)), scoreStr)),
-    padTo(`${paint(zoneColor[a.zone], "●")} ${a.zone.toUpperCase()} · ${ZONE_LABEL[a.zone]}`),
+    scoreable
+      ? justify(paint(bold, label), paint((s) => bold(zoneColor[a.zone](s)), scoreStr))
+      : justify(paint(bold, label), paint(dim, scoreStr)),
+    ...(scoreable
+      ? [padTo(`${paint(zoneColor[a.zone], "●")} ${a.zone.toUpperCase()} · ${ZONE_LABEL[a.zone]}`)]
+      : []),
+    ...(coverageLine ? [padTo(paint(dim, coverageLine))] : []),
     ...(capLine ? [padTo(capLine)] : []),
     padTo(paint(dim, a.pack)),
   ];
@@ -150,7 +184,12 @@ function renderGateBanner(
   byId: Map<string, Control>,
   colored: boolean,
 ): string {
-  const head = colored ? zoneColor.red(bold("⚠ Open gate controls cap the score at 49")) : "⚠ Open gate controls cap the score at 49";
+  // Word it by what is actually true: a cap that is not clamping anything is
+  // still a blocker to clear, but it is not the reason the score is where it is.
+  const headline = capBinds(a)
+    ? `⚠ Open gate controls cap the score at ${GATE_CAP}`
+    : `⚠ Open gate controls — the score cannot exceed ${GATE_CAP} until these close`;
+  const head = colored ? zoneColor.red(bold(headline)) : headline;
   const rows = a.capped_by_gates.map((id) => {
     const c = byId.get(id);
     const code = c ? questionCode(c) : id;
@@ -176,7 +215,9 @@ function renderStartHint(
   const head = bold("Where to start");
   const rows = [
     `  ${color.cyan("1.")} Answer the intake — ${bold(String(unassessed))} controls are unassessed, not failed`,
-    `  ${color.cyan("2.")} Close ${bold(String(gates))} open gate${gates === 1 ? "" : "s"} — they cap the score at 49`,
+    // Phrased as the standing rule, not a claim about today's number: with a
+    // raw score under 49 the cap is not what is holding anything down.
+    `  ${color.cyan("2.")} Close ${bold(String(gates))} open gate${gates === 1 ? "" : "s"} — the score cannot exceed ${GATE_CAP} until they close`,
     `  ${color.cyan("3.")} Fix ${bold(String(confirmedCode))} confirmed code finding${confirmedCode === 1 ? "" : "s"} from the scan`,
   ];
   const out = `${head}\n${rows.join("\n")}`;

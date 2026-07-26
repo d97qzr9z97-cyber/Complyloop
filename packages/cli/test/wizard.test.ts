@@ -101,7 +101,7 @@ describe("runWizard — the no-args guided flow", () => {
     expect(existsSync(opts.findingsPath)).toBe(true);
     const text = printed();
     expect(text).toContain("findings written to");
-    expect(text).toContain("Readiness score");
+    expect(text).toContain("Readiness");
     expect(text).toContain("Skipped report");
     expect(text).not.toContain("report written");
   });
@@ -116,7 +116,7 @@ describe("runWizard — the no-args guided flow", () => {
     await runWizard({ ...base(dir), rl });
 
     expect(rl.prompts[0]).toContain("Found an existing scan");
-    expect(printed()).toContain("Readiness score");
+    expect(printed()).toContain("Readiness");
     // the findings file was scored, not overwritten
     expect(await readFile(findingsPath, "utf-8")).toBe(before);
   });

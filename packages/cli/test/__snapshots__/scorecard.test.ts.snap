@@ -2,23 +2,19 @@
 
 exports[`renderScorecard — terminal mirror of the HTML report (§5 1.6) > golden snapshot (plain) 1`] = `
 "╭────────────────────────────────────────────────╮
-│ Readiness score                        0 / 100 │
-│ ● RED · not tender-ready                       │
-│ capped by 2 open gates                         │
+│ Readiness                    not yet scoreable │
+│ 9 of 75 controls assessed (13% of weight)      │
+│ methodology DRAFT — not yet human-reviewed     │
 │ sdaia-ethics@2025.2                            │
 ╰────────────────────────────────────────────────╯
 
-▲
-████████████████████████████████████████
-0                  49         79 100
-0/100 RED · not tender-ready
-⚠ Open gate controls cap the score at 49
+⚠ Open gate controls — the score cannot exceed 49 until these close
   PD.3   Did you define human oversight processes with the appropriate KPIs and assign responsibility to the relevant parties?
   PD.14  Did you conduct an impact analysis on how the AI system affects fundamental human rights and cultural values? Did...
 
 Where to start
   1. Answer the intake — 66 controls are unassessed, not failed
-  2. Close 2 open gates — they cap the score at 49
+  2. Close 2 open gates — the score cannot exceed 49 until they close
   3. Fix 9 confirmed code findings from the scan
 
 Pillars

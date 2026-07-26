@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
-import { FrameworkPack, GATE_CAP } from "@complyloop/shared";
+import { FrameworkPack, GATE_CAP, SCOREABLE_MIN_COVERAGE } from "@complyloop/shared";
 import { resolveControl, score, type EvidenceInput, type ScoreInput } from "../src/index.js";
 
 const packPath = join(
@@ -230,6 +230,48 @@ describe("score — properties", () => {
 
   test("determinism: same input, same output", () => {
     expect(score(base(worstEvidence()))).toEqual(score(base(worstEvidence())));
+  });
+
+  test("coverage counts what was actually looked at, and gates the headline", () => {
+    // Scan-only: every detector fired, nothing else answered. Only the
+    // scan-touched controls have been assessed; the rest are unmeasured, so a
+    // headline number would be a verdict we have not earned.
+    const scanOnly = score(base(worstEvidence()));
+    expect(scanOnly.coverage!.assessed_controls).toBeGreaterThan(0);
+    expect(scanOnly.coverage!.assessed_controls).toBeLessThan(
+      scanOnly.coverage!.applicable_controls,
+    );
+    expect(scanOnly.coverage!.assessed_weight_share).toBeLessThan(SCOREABLE_MIN_COVERAGE);
+    expect(scanOnly.coverage!.scoreable).toBe(false);
+
+    // Everything answered (badly) — fully measured, so the 0 is real and shown.
+    const fullyAssessed = score(
+      base({
+        ...worstEvidence(),
+        intake: Object.fromEntries(
+          pack.controls.flatMap((c) => c.satisfied_by.intake_questions).map((q) => [q, "open" as const]),
+        ),
+        documents: Object.fromEntries(
+          pack.controls.flatMap((c) => c.satisfied_by.artifact_types).map((a) => [a, "open" as const]),
+        ),
+      }),
+    );
+    expect(fullyAssessed.coverage!.assessed_controls).toBe(
+      fullyAssessed.coverage!.applicable_controls,
+    );
+    expect(fullyAssessed.coverage!.assessed_weight_share).toBe(1);
+    expect(fullyAssessed.coverage!.scoreable).toBe(true);
+
+    // Best evidence is also fully assessed — coverage is about being MEASURED,
+    // not about passing.
+    expect(score(base(bestEvidence())).coverage!.scoreable).toBe(true);
+  });
+
+  test("unassessed is exactly the complement of assessed", () => {
+    const a = score(base(worstEvidence()));
+    const applicable = a.controls.filter((c) => c.state !== "not_applicable");
+    const unassessed = applicable.filter((c) => c.open_reason === "unassessed").length;
+    expect(a.coverage!.applicable_controls - a.coverage!.assessed_controls).toBe(unassessed);
   });
 });
 

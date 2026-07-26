@@ -1,6 +1,7 @@
 import {
   AssessmentResult,
   GATE_CAP,
+  SCOREABLE_MIN_COVERAGE,
   zoneForScore,
   type Control,
   type ControlState,
@@ -214,6 +215,19 @@ export function score(input: ScoreInput): AssessmentResult {
 
   const gap_plan: GapPlanItem[] = gapItems.map((item, i) => ({ ...item, rank: i + 1 }));
 
+  // Coverage: how much of the applicable weight anyone has actually looked at.
+  // "unassessed" is precisely the case where every declared channel stayed
+  // silent, so it is the complement of assessed — no separate bookkeeping.
+  const assessed = applicable.filter((r) => r.reason !== "unassessed");
+  const assessedWeight = assessed.reduce((s, r) => s + r.control.weight, 0);
+  const assessedShare = totalWeight === 0 ? 1 : assessedWeight / totalWeight;
+  const coverage = {
+    applicable_controls: applicable.length,
+    assessed_controls: assessed.length,
+    assessed_weight_share: assessedShare,
+    scoreable: assessedShare >= SCOREABLE_MIN_COVERAGE,
+  };
+
   return AssessmentResult.parse({
     client: input.client,
     pack: `${pack.framework}@${pack.pack_version}`,
@@ -221,6 +235,7 @@ export function score(input: ScoreInput): AssessmentResult {
     inputs: { documents: [], ...input.inputs },
     score: cappedScore,
     raw_score: rawScoreExact,
+    coverage,
     zone: zoneForScore(cappedScore),
     capped_by_gates: openGates,
     pillars,

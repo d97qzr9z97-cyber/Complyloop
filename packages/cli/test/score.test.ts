@@ -177,8 +177,12 @@ describe("runReport — complyloop report emits HTML next to the findings file",
     expect(pdfPath).toBeNull();
 
     const html = await readFile(htmlPath!, "utf-8");
-    expect(html).toContain(`<span class="score-number">${assessment.score}`);
-    expect(html).toContain("not tender-ready");
+    // A scan-only run assesses only the scan-touched controls — below the
+    // coverage threshold, so the report withholds the number and says why
+    // rather than printing a verdict it has not earned.
+    expect(html).toContain("Not yet scoreable");
+    expect(html).toContain("controls assessed");
+    expect(html).not.toContain('<span class="score-number">');
     expect(html).toContain("METHODOLOGY DRAFT"); // pack is draft
     expect(html).toContain("PD.3"); // SDAIA gate named by question code
     expect(html).toContain("PD.14");

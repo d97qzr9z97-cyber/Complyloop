@@ -330,6 +330,72 @@ describe("renderHtml — SDAIA real pack", () => {
     });
   });
 
+  test("under-covered assessments withhold the headline number and say why", async () => {
+    // A scan-only PDPL run assesses 1 of 26 controls. Printing "0/100" there
+    // states a verdict where there is only an absence of measurement.
+    const assessment: AssessmentResult = {
+      client: "acme", pack: "sdaia-ethics@2025.2", assessed_at: "2026-07-19T12:00:00.000Z",
+      inputs: { documents: [] }, score: 0, raw_score: 0, zone: "red",
+      coverage: {
+        applicable_controls: 26,
+        assessed_controls: 1,
+        assessed_weight_share: 0.054,
+        scoreable: false,
+      },
+      capped_by_gates: ["SDAIA-PD-03"],
+      pillars: sdaiaPack.pillars.map((p) => ({ pillar: p, score: 0, max: 100 as const })),
+      controls: sdaiaPack.controls.map((c) => ({
+        id: c.id, state: "open" as const, open_reason: "unassessed",
+        points_available: 100 / sdaiaPack.controls.length, evidence: [],
+      })),
+      gap_plan: sdaiaPack.controls.map((c, i) => ({
+        control: c.id, points: 100 / sdaiaPack.controls.length, effort_days: c.effort_days,
+        remediation_type: c.remediation_type, unlocks_cap: c.gate, rank: i + 1,
+      })),
+    } as AssessmentResult;
+    const html = await renderHtml({ assessment, pack: sdaiaPack, locale: "en" });
+
+    expect(html).toContain("Not yet scoreable");
+    expect(html).toContain("1 of 26 controls assessed");
+    expect(html).toContain("5% of the applicable weight");
+    // the bare headline number and the zone verdict are both withheld
+    expect(html).not.toContain(`<span class="score-number">`);
+    expect(html).not.toContain("not tender-ready");
+    // and with no score to plot, no trajectory
+    expect(html).not.toContain("Score trajectory");
+    // the gap plan still renders — the client still needs to know what to do
+    expect(html).toContain("Priority actions");
+  });
+
+  test("the gate banner claims a cap only when the cap actually binds", async () => {
+    const mk = (rawScore: number, scoreable: boolean): AssessmentResult => ({
+      client: "acme", pack: "sdaia-ethics@2025.2", assessed_at: "2026-07-19T12:00:00.000Z",
+      inputs: { documents: [] }, score: Math.min(rawScore, 49), raw_score: rawScore, zone: "red",
+      coverage: { applicable_controls: 75, assessed_controls: 70, assessed_weight_share: 0.93, scoreable },
+      capped_by_gates: ["SDAIA-PD-03"],
+      pillars: sdaiaPack.pillars.map((p) => ({ pillar: p, score: 10, max: 100 as const })),
+      controls: sdaiaPack.controls.map((c) => ({
+        id: c.id, state: "open" as const, open_reason: "confirmed_gap",
+        points_available: (100 - rawScore) / sdaiaPack.controls.length, evidence: [],
+      })),
+      gap_plan: sdaiaPack.controls.map((c, i) => ({
+        control: c.id, points: (100 - rawScore) / sdaiaPack.controls.length,
+        effort_days: c.effort_days, remediation_type: c.remediation_type,
+        unlocks_cap: c.gate, rank: i + 1,
+      })),
+    } as AssessmentResult);
+
+    // raw 70 > cap 49 → the cap really is holding the score down
+    const binding = await renderHtml({ assessment: mk(70, true), pack: sdaiaPack, locale: "en" });
+    expect(binding).toContain("capped at 49");
+
+    // raw 20 < cap 49 → the gates are open but clamp nothing; saying "capped"
+    // would blame them for a number that is simply low on its own merits
+    const nonBinding = await renderHtml({ assessment: mk(20, true), pack: sdaiaPack, locale: "en" });
+    expect(nonBinding).not.toContain("capped at 49");
+    expect(nonBinding).toContain("cannot rise above 49");
+  });
+
   test("renders Where-to-start steps, score trajectory, and the how-scoring explainer", async () => {
     const assessment: AssessmentResult = {
       client: "acme", pack: "sdaia-ethics@2025.2", assessed_at: "2026-07-19T12:00:00.000Z",

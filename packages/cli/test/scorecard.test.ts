@@ -36,10 +36,30 @@ const assessment = score({
   evidence: worstEvidence(),
 });
 
+/** Worst evidence assesses only the 9 scan-touched controls, so it is below the
+ *  coverage threshold and legitimately renders "not yet scoreable". For the
+ *  assertions that are ABOUT the score and zone, answer everything badly
+ *  instead: fully assessed, everything failing → a real, scoreable 0/100. */
+const fullyAssessed = score({
+  client: "acme-fintech",
+  assessed_at: "2026-07-19T13:00:00.000Z",
+  pack,
+  profile: { risk_tier: "high", system_kinds: ["llm_api", "ml_model"] },
+  evidence: {
+    ...worstEvidence(),
+    intake: Object.fromEntries(
+      pack.controls.flatMap((c) => c.satisfied_by.intake_questions).map((q) => [q, "open" as const]),
+    ),
+    documents: Object.fromEntries(
+      pack.controls.flatMap((c) => c.satisfied_by.artifact_types).map((a) => [a, "open" as const]),
+    ),
+  },
+});
+
 describe("renderScorecard — terminal mirror of the HTML report (§5 1.6)", () => {
   test("renders headline score, zone bar with marker, and zone label", () => {
-    const out = stripAnsi(renderScorecard(assessment, pack, { plain: true }));
-    expect(out).toContain(`${assessment.score}/100`);
+    const out = stripAnsi(renderScorecard(fullyAssessed, pack, { plain: true }));
+    expect(out).toContain(`${fullyAssessed.score}/100`);
     expect(out).toContain("RED");
     expect(out).toContain("not tender-ready");
     // zone ticks 49 / 79 from the bar
@@ -49,7 +69,12 @@ describe("renderScorecard — terminal mirror of the HTML report (§5 1.6)", () 
 
   test("renders gate banner with SDAIA question codes (PD.3, PD.14), not internal ids", () => {
     const out = stripAnsi(renderScorecard(assessment, pack, { plain: true }));
-    expect(out).toContain("cap the score at 49");
+    const banner = out.split("\n").find((l) => l.includes("Open gate controls"))!;
+    expect(banner).toBeDefined();
+    // raw score is 0 here, so the 49 cap clamps nothing — the banner must not
+    // claim it is capping, only that it blocks rising above 49
+    expect(banner).toContain("cannot exceed 49");
+    expect(banner).not.toContain("cap the score at 49");
     expect(out).toContain("PD.3");
     expect(out).toContain("PD.14");
     expect(out).not.toMatch(/\bSDAIA-PD-03\b/);
@@ -79,10 +104,10 @@ describe("renderScorecard — terminal mirror of the HTML report (§5 1.6)", () 
   });
 
   test("footer projects the final score and weeks for the full plan", () => {
-    const out = stripAnsi(renderScorecard(assessment, pack, { plain: true }));
-    const totalEffort = assessment.gap_plan.reduce((s, g) => s + g.effort_days, 0);
+    const out = stripAnsi(renderScorecard(fullyAssessed, pack, { plain: true }));
+    const totalEffort = fullyAssessed.gap_plan.reduce((s, g) => s + g.effort_days, 0);
     const weeks = Math.ceil(totalEffort / 5);
-    const projected = Math.min(100, Math.round(assessment.raw_score + assessment.gap_plan.reduce((s, g) => s + g.points, 0)));
+    const projected = Math.min(100, Math.round(fullyAssessed.raw_score + fullyAssessed.gap_plan.reduce((s, g) => s + g.points, 0)));
     expect(out).toContain(`reaches ${projected}/100 in ~${weeks} week`);
     expect(out).toContain("methodology DRAFT");
     expect(out).toContain("Client-confidential");
@@ -128,10 +153,14 @@ describe("renderScorecard — terminal mirror of the HTML report (§5 1.6)", () 
         .filter((l) => /^[│╭╰]/.test(l));
 
     test("every box row is the same visible width as its border", () => {
-      const rows = boxRows(renderScorecard(assessment, pack, { plain: true }));
-      expect(rows.length).toBeGreaterThanOrEqual(3); // top + content + bottom
-      const widths = new Set(rows.map((r) => [...r].length));
-      expect([...widths]).toHaveLength(1);
+      // Both panel modes: the scoreable one, and the "not yet scoreable" one
+      // whose lines differ (no zone row, a coverage row, a draft caption).
+      for (const a of [assessment, fullyAssessed]) {
+        const rows = boxRows(renderScorecard(a, pack, { plain: true }));
+        expect(rows.length).toBeGreaterThanOrEqual(3); // top + content + bottom
+        const widths = new Set(rows.map((r) => [...r].length));
+        expect([...widths], `panel widths for score ${a.score}`).toHaveLength(1);
+      }
     });
 
     test("box corners and edges are well-formed", () => {
@@ -142,10 +171,10 @@ describe("renderScorecard — terminal mirror of the HTML report (§5 1.6)", () 
     });
 
     test("the score is flush to the right edge of the panel", () => {
-      const rows = boxRows(renderScorecard(assessment, pack, { plain: true }));
+      const rows = boxRows(renderScorecard(fullyAssessed, pack, { plain: true }));
       const scoreRow = rows.find((r) => r.includes("Readiness score"));
       expect(scoreRow).toBeDefined();
-      expect(scoreRow).toMatch(new RegExp(`${assessment.score} / 100 │$`));
+      expect(scoreRow).toMatch(new RegExp(`${fullyAssessed.score} / 100 │$`));
     });
 
     // picocolors no-ops under a non-TTY runner, so rendering can't produce

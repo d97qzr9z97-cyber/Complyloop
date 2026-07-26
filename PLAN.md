@@ -339,6 +339,46 @@ auth tokens → "personal data is processed", and reports 0 documents found /
    sign-off, and a blended score would hide which half you are failing) and
    merge only the *experience*. Sketched at §7.3.
 
+**Coverage-gated scoring — DONE (this session), answering the §9 product call.**
+A scan-only PDPL run reported **0/100**, which prompted the question "how come?".
+Running the numbers gave a sharper answer than expected: the PDPL pack has
+**zero controls a code scan can satisfy** — all 26 are consent, notice, rights,
+retention, DPO, ROPA (organizational practice a codebase cannot show), and its
+one scan-touching control (ART-29) is a hybrid that a clean scan cannot pass
+anyway. So the maximum achievable scan-only PDPL score is literally 0/100;
+SDAIA's is 6/100. The number was not wrong, it was meaningless.
+
+This also **killed one of the two options §9 offered**: a "provisional score over
+assessed controls only" would still read 0/100, because the single assessed PDPL
+control (ART-29) *failed*. So the implemented answer is the other one:
+
+- `AssessmentResult.coverage` (`packages/shared`) — `applicable_controls`,
+  `assessed_controls`, `assessed_weight_share`, `scoreable`. A control counts as
+  assessed when at least one channel produced evidence; `open_reason:
+  "unassessed"` is exactly its complement, so there is no separate bookkeeping.
+- `SCOREABLE_MIN_COVERAGE = 0.5` — below half the applicable weight assessed,
+  **both renderers withhold the headline number**, showing "Not yet scoreable"
+  plus "N of M controls assessed (X% of weight)" and, in HTML, a sentence saying
+  the score appears once the intake and documents land. The zone bar and the
+  score-trajectory strip are omitted too — there is no position to plot. The gap
+  plan still renders in full: the client still needs to know what to do.
+  The threshold is one named constant, like `GATE_CAP`, and is a judgement call.
+- **Gate banner now claims a cap only when the cap binds** (`raw_score >
+  GATE_CAP`). `capped_by_gates` is populated whenever a gate is open, which is a
+  different claim: at raw 0 the 49 cap clamps nothing, and saying "capped at 49"
+  blames the gates for a number that is simply unmeasured. Non-binding wording:
+  "the score cannot exceed 49 until these close". The same false claim was found
+  and fixed in the CLI's "Where to start" step 2, which was asserting it in the
+  present tense.
+- Two latent bugs surfaced while doing this: the scorecard's draft caption was
+  **47 columns in a 46-column panel** (only visible once it rendered in place of
+  a shorter cap line — the box-alignment test caught it), and a gate-banner test
+  had been passing off a string that came from the start hint, not the banner.
+  Both fixed; the box test now checks both panel modes.
+
+On the director's chair: SDAIA 5/75 assessed (7%), PDPL 1/26 (5%) — both
+correctly "not yet scoreable" rather than 1/100 and 0/100.
+
 **Next milestones, in order (nothing else blocks them):**
 1. **Distribution** — DONE for local use: `packages/cli/bin/complyloop.mjs` is a
    launcher, installed with `ln -s .../packages/cli/bin/complyloop.mjs ~/.local/bin/complyloop`,
@@ -892,7 +932,7 @@ Web UI in EN + AR. No self-serve billing yet — invoicing is manual.
 - [ ] Slice 4 — document adequacy = §6 2.1 docanalysis (a discovered candidate is a question, never a satisfied control)
 - [ ] Slice 5 — multi-framework assessment + one report with two gauges and a deduplicated action plan (§7.3)
 - [ ] **Founder task:** confirm whether SDAIA accreditation / a government tender actually requires PDPL evidence in the *same* submission. Changes whether the multi-framework bundle is a convenience or the default. Not answerable from the two archived PDFs
-- [ ] Product call: should a scan-only run report a true-denominator score (currently 1/100 on a real app) or a provisional score over assessed controls with coverage shown separately? See §0 "Headline consequence"
+- [x] Product call: scan-only headline — RESOLVED (this session) with coverage-gating. Below `SCOREABLE_MIN_COVERAGE` (0.5) the renderers withhold the number and report coverage instead; the gate banner only claims a cap when the cap binds. The "provisional score over assessed controls" alternative was ruled out by the numbers: PDPL's single assessed control fails, so it would still read 0/100. See §0
 - [ ] → first real engagement (founder-run pipeline)
 - [ ] Phase 2 items in §6 order
 - [ ] Phase 3 items in §7 order

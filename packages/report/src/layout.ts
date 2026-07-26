@@ -16,7 +16,7 @@
  */
 
 import type { AssessmentResult, Control, ControlResult, FrameworkPack, Zone } from "@complyloop/shared";
-import { RED_MAX, YELLOW_MAX } from "@complyloop/shared";
+import { GATE_CAP, RED_MAX, YELLOW_MAX } from "@complyloop/shared";
 import { type Locale, type Strings, directionOf, loadStrings, t } from "./i18n.js";
 import { lifecycleKey, questionCode } from "./question-code.js";
 
@@ -99,7 +99,9 @@ function render(
   const head = renderHead(a, pack, strings, tt, dir, draft);
   const header = renderHeader(a, pack, strings, tt, draft);
   const zoneBar = renderZoneBar(a, strings, tt);
-  const trajectory = totalGaps > 0 ? renderTrajectory(a, startData, tt) : "";
+  // The trajectory plots today's score against milestones; with too little
+  // assessed there is no "today" to plot from.
+  const trajectory = totalGaps > 0 && isScoreable(a) ? renderTrajectory(a, startData, tt) : "";
   const gateBanner = a.capped_by_gates.length > 0 ? renderGateBanner(a, byId, tt) : "";
   const startHere = totalGaps > 0 ? renderStartHere(startData, tt) : "";
   const howScoring = renderHowScoring(tt);
@@ -230,6 +232,34 @@ function renderInputs(
   return bits.join(" · ");
 }
 
+/** A headline number only once enough has been assessed to make one mean
+ *  something. Results predating `coverage` keep the old behaviour. */
+function isScoreable(a: AssessmentResult): boolean {
+  return a.coverage?.scoreable ?? true;
+}
+
+/** True only when the gate cap is actually clamping the score. `capped_by_gates`
+ *  is populated whenever a gate is open, which is a different claim: at a raw
+ *  score of 0 the cap holds nothing back, and saying so blames the gates for a
+ *  number that is really just unmeasured. */
+function capBinds(a: AssessmentResult): boolean {
+  return a.capped_by_gates.length > 0 && a.raw_score > GATE_CAP;
+}
+
+function renderCoverageLine(
+  a: AssessmentResult,
+  tt: (path: string, vars?: Record<string, string | number>) => string,
+): string {
+  if (!a.coverage) return "";
+  return `<p class="coverage">${escape(
+    tt("coverage_line", {
+      assessed: a.coverage.assessed_controls,
+      applicable: a.coverage.applicable_controls,
+      percent: Math.round(a.coverage.assessed_weight_share * 100),
+    }),
+  )}</p>`;
+}
+
 function renderZoneBar(
   a: AssessmentResult,
   strings: Strings,
@@ -245,6 +275,19 @@ function renderZoneBar(
     yellow: "zone-yellow",
     green: "zone-green",
   };
+
+  // Under-covered: report what has been measured, not a number implying a
+  // verdict. The zone bar goes with it — there is no position to plot.
+  if (!isScoreable(a)) {
+    return `  <section class="score not-scoreable">
+    <div class="score-row">
+      <span class="score-pending">${escape(tt("not_scoreable"))}</span>
+    </div>
+    ${renderCoverageLine(a, tt)}
+    <p class="pending-body">${escape(tt("not_scoreable_body"))}</p>
+  </section>`;
+  }
+
   // Marker at left: score% within a 0–100 track.
   const markerLeft = `${a.score}%`;
   return `  <section class="score">
@@ -252,6 +295,7 @@ function renderZoneBar(
       <span class="score-number">${a.score}<span class="score-max">${escape(tt("of_100"))}</span></span>
       <span class="zone-label ${zoneTextClass[a.zone]}">${escape(tt(`zone_label_${a.zone}` as "zone_label_green"))} · ${escape(zoneLabel[a.zone])}</span>
     </div>
+    ${renderCoverageLine(a, tt)}
     <div class="zone-bar" role="img" aria-label="${escape(zoneLabel[a.zone])}">
       <span class="zone-seg red" style="left:0;width:${RED_MAX}%"></span>
       <span class="zone-seg yellow" style="left:${RED_MAX}%;width:${YELLOW_MAX - RED_MAX}%"></span>
@@ -275,9 +319,10 @@ function renderGateBanner(
       return `<li><code>${escape(q)}</code> — ${escape(c?.title_en ?? id)}</li>`;
     })
     .join("\n      ");
+  const binding = capBinds(a);
   return `  <section class="gate-banner">
-    <h2>${escape(tt("gate_banner_title"))}</h2>
-    <p>${escape(tt("gate_banner_body"))}</p>
+    <h2>${escape(tt(binding ? "gate_banner_title" : "gate_banner_title_nonbinding"))}</h2>
+    <p>${escape(tt(binding ? "gate_banner_body" : "gate_banner_body_nonbinding"))}</p>
     <ul>
       ${rows}
     </ul>
@@ -706,6 +751,10 @@ table.overview td.binding { background: #f0f6fc; font-weight: 600; }
 .badge.binding { background: #2b6cb0; color: #fff; }
 .badge.reason-confirmed { background: #7a3010; color: #fff; }
 .badge.reason-unassessed { background: #eee; color: #555; }
+
+p.coverage { margin: 6px 0 0; font-size: 12.5px; color: #666; }
+.not-scoreable .score-pending { font-size: 30px; font-weight: 700; color: #555; letter-spacing: -0.5px; }
+.not-scoreable .pending-body { margin-top: 6px; font-size: 12.5px; color: #555; max-width: 68ch; }
 
 /* score trajectory: now → gates closed → intake answered → full plan */
 .trajectory { margin-top: 22px; }
