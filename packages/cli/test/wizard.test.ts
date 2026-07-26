@@ -124,10 +124,10 @@ describe("runWizard — the no-args guided flow", () => {
   test("full flow generates a report and opens it when confirmed", async () => {
     const dir = await tmpDir();
     const opened: string[] = [];
-    // scan? y · score? y · PDPL applies? y · framework (Enter=1) · report? y · open? y
+    // scan? y · score? y · PDPL applies? y · framework (Enter=1) · intake? n · report? y · open? y
     await runWizard({
       ...base(dir),
-      rl: scriptedRl(["y", "y", "y", "", "y", "y"]),
+      rl: scriptedRl(["y", "y", "y", "", "n", "y", "y"]),
       openFile: (p) => opened.push(p),
     });
 
@@ -141,10 +141,10 @@ describe("runWizard — the no-args guided flow", () => {
   test("declining the open prompt still leaves the report on disk", async () => {
     const dir = await tmpDir();
     const opened: string[] = [];
-    // scan? y · score? y · PDPL applies? y · framework (Enter=1) · report? y · open? n
+    // scan? y · score? y · PDPL applies? y · framework (Enter=1) · intake? n · report? y · open? n
     await runWizard({
       ...base(dir),
-      rl: scriptedRl(["y", "y", "y", "", "y", "n"]),
+      rl: scriptedRl(["y", "y", "y", "", "n", "y", "n"]),
       openFile: (p) => opened.push(p),
     });
 
@@ -152,12 +152,12 @@ describe("runWizard — the no-args guided flow", () => {
     expect(printed()).toMatch(/html: .*\.html/);
   });
 
-  test("empty answers take the Y default — Enter advances the whole flow", async () => {
+  test("empty answers take the default — Enter advances the whole flow (intake is opt-in)", async () => {
     const dir = await tmpDir();
     const opened: string[] = [];
     await runWizard({
       ...base(dir),
-      rl: scriptedRl(["", "", "", "", "", ""]),
+      rl: scriptedRl(["", "", "", "", "", "", ""]),
       openFile: (p) => opened.push(p),
     });
 

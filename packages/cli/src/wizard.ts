@@ -19,7 +19,9 @@ import { readFile } from "node:fs/promises";
 import { basename, dirname, resolve } from "node:path";
 import { spawn } from "node:child_process";
 import { FindingsFile, FrameworkPack } from "@complyloop/shared";
+import { IntakeDefinition, intakeProgress } from "@complyloop/intake";
 import { proposeScope, renderScope } from "./scope.js";
+import { answersPathFor, loadAnswersIfPresent, runInteractiveIntake } from "./intake-runner.js";
 import { runScan } from "./scan.js";
 import type { Engine } from "./engine.js";
 import { KNOWN_FRAMEWORKS, runScore, type FrameworkChoice } from "./score.js";
@@ -172,6 +174,67 @@ async function adviseScopeAndSelect(
   return selectFramework(rl, tty, offered);
 }
 
+/** Offer the questionnaire, resuming any answers already on file.
+ *
+ *  Returns the answers path when there is anything to score with — including
+ *  a partially-answered file, since partial answers still raise coverage.
+ *  Returns undefined only when the client has answered nothing at all, so
+ *  `runScore` is not handed an empty file to resolve. */
+async function offerIntake(
+  findingsPath: string,
+  framework: FrameworkChoice,
+  tty: boolean,
+  rl: readline.Interface,
+): Promise<string | undefined> {
+  const answersPath = answersPathFor(findingsPath, framework.id);
+  const definition = IntakeDefinition.parse(
+    JSON.parse(await readFile(framework.intakeDefPath, "utf-8")),
+  );
+  const existing = await loadAnswersIfPresent(answersPath);
+  const { answered, total } = intakeProgress(definition, existing);
+
+  out(tty, "");
+  // Defaults, deliberately: starting a fresh questionnaire is opt-IN (Enter
+  // should not drop someone 58 questions deep just because they were pressing
+  // through to see what the tool does), continuing one you already started is
+  // opt-OUT, and re-reading a completed one is opt-in again.
+  const fresh = answered === 0;
+  const complete = answered >= total;
+  const prompt = fresh
+    ? `Answer the ${total} questions now? ${dim("— this is where most of the score comes from")} ${dim("[y/N]")} `
+    : complete
+      ? `All ${total} questions answered. Review them? ${dim("[y/N]")} `
+      : `${answered} of ${total} questions answered. Continue where you left off? ${hintYn()}`;
+
+  const wantsIntake = await confirm(rl, prompt, !fresh && !complete);
+  if (!wantsIntake) return existing ? answersPath : undefined;
+
+  const result = await runInteractiveIntake({
+    definitionPath: framework.intakeDefPath,
+    answersPath,
+    client: basename(dirname(dirname(findingsPath))) || "client",
+    answeredAt: new Date().toISOString(),
+    rl,
+    tty,
+    // Resuming a partial run jumps to what is unanswered; a completed run
+    // that the client chose to review walks everything.
+    skipAnswered: answered > 0 && answered < total,
+    out: (s) => out(tty, s),
+  });
+
+  out(tty, "");
+  if (result.stoppedEarly) {
+    out(tty, `${colorGreen(tty, "✓")} stopped — ${Object.keys(result.answers.answers).length} of ${result.total} answered and saved`);
+  } else {
+    out(tty, `${colorGreen(tty, "✓")} ${Object.keys(result.answers.answers).length} of ${result.total} answered`);
+  }
+  out(tty, `  saved to ${dim(relativeOrSelf(result.answersPath))}`);
+  if (result.unanswered.length > 0) {
+    out(tty, dim(`  ${result.unanswered.length} left unanswered — they score as "not yet assessed", not as "no"`));
+  }
+  return answersPath;
+}
+
 /** Ask which shipped framework to score against. Findings are framework-
  *  agnostic (the scan doesn't change), so this runs once, up front, and
  *  applies to both the score and report phases. Enter (empty answer) or any
@@ -218,12 +281,18 @@ async function scoreAndMaybeReport(
   // still missing. Runs off the findings file, so it works the same on a fresh
   // scan and a reused one, and it informs the framework choice that follows.
   const framework = await adviseScopeAndSelect(findingsPath, frameworks, tty, rl);
+  // The questionnaire is where most of the score lives: a scan alone reaches
+  // ~12% coverage, the intake takes it past 80% (PLAN §0.1). Offer it here,
+  // right after the scope summary has told them how many questions are open.
+  const intakePath = await offerIntake(findingsPath, framework, tty, rl);
+
   const { assessment, pack } = await runScore({
     findingsPath,
     packPath: framework.packPath,
     // Carried with the pack so the two can never diverge: answers for one
     // framework must never be resolved against another's intake definition.
     intakeDefPath: framework.intakeDefPath,
+    ...(intakePath !== undefined && { intakePath }),
     assessedAt: new Date().toISOString(),
   });
   out(tty, "");
