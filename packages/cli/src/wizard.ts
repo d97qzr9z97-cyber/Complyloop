@@ -21,6 +21,7 @@ import { spawn } from "node:child_process";
 import { FindingsFile, FrameworkPack } from "@complyloop/shared";
 import { IntakeDefinition, intakeProgress } from "@complyloop/intake";
 import { proposeScope, renderScope } from "./scope.js";
+import { detectorFindings } from "./evidence.js";
 import { answersPathFor, loadAnswersIfPresent, runInteractiveIntake } from "./intake-runner.js";
 import { runScan } from "./scan.js";
 import type { Engine } from "./engine.js";
@@ -180,6 +181,22 @@ async function adviseScopeAndSelect(
  *  a partially-answered file, since partial answers still raise coverage.
  *  Returns undefined only when the client has answered nothing at all, so
  *  `runScore` is not handed an empty file to resolve. */
+/** Detector id → did it fire, for adaptive intake. Returns undefined when the
+ *  findings or pack cannot be read: with no scan result, nothing is hidden and
+ *  the client is asked everything. Never guess a detector clean. */
+async function detectorFindingsFor(
+  findingsPath: string,
+  framework: FrameworkChoice,
+): Promise<Record<string, boolean> | undefined> {
+  try {
+    const findings = FindingsFile.parse(JSON.parse(await readFile(findingsPath, "utf-8")));
+    const pack = FrameworkPack.parse(JSON.parse(await readFile(framework.packPath, "utf-8")));
+    return detectorFindings(findings, pack);
+  } catch {
+    return undefined;
+  }
+}
+
 async function offerIntake(
   findingsPath: string,
   framework: FrameworkChoice,
@@ -191,7 +208,12 @@ async function offerIntake(
     JSON.parse(await readFile(framework.intakeDefPath, "utf-8")),
   );
   const existing = await loadAnswersIfPresent(answersPath);
-  const { answered, total } = intakeProgress(definition, existing);
+  // Adaptive intake (§0.5): the scan has already settled some of these
+  // questions against the client, and those are not put to them again. A
+  // question that is not asked stays UNANSWERED — the control is already an
+  // evidenced gap from the scan channel, so nothing is silently credited.
+  const scanned = await detectorFindingsFor(findingsPath, framework);
+  const { answered, total, full } = intakeProgress(definition, existing, scanned);
 
   out(tty, "");
   // Defaults, deliberately: starting a fresh questionnaire is opt-IN (Enter
@@ -200,6 +222,14 @@ async function offerIntake(
   // opt-OUT, and re-reading a completed one is opt-in again.
   const fresh = answered === 0;
   const complete = answered >= total;
+  const trimmed = full - total;
+  if (trimmed > 0)
+    out(
+      tty,
+      dim(
+        `  ${trimmed} of ${full} question${trimmed === 1 ? "" : "s"} skipped — the scan already found evidence against ${trimmed === 1 ? "it" : "them"}, so ${trimmed === 1 ? "it stays" : "they stay"} an open gap either way.`,
+      ),
+    );
   const prompt = fresh
     ? `Answer the ${total} questions now? ${dim("— this is where most of the score comes from")} ${dim("[y/N]")} `
     : complete
@@ -219,6 +249,7 @@ async function offerIntake(
     // Resuming a partial run jumps to what is unanswered; a completed run
     // that the client chose to review walks everything.
     skipAnswered: answered > 0 && answered < total,
+    ...(scanned !== undefined && { findings: scanned }),
     out: (s) => out(tty, s),
   });
 

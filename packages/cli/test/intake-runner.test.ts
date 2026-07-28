@@ -224,3 +224,73 @@ describe("the payoff: intake makes a real scan scoreable", () => {
     // and it happened with no network call of any kind
   });
 });
+
+describe("adaptive intake — the scan trims the questionnaire", () => {
+  /** The five SDAIA hybrid controls carry both a detector and a question. A
+   *  detector that fired has already evidenced the gap, and scoring takes the
+   *  worst state across channels, so the answer cannot lift the control. The
+   *  question is dropped — and the control stays open, never satisfied. */
+  const HYBRID_DETECTORS = [
+    "data-residency-signal",
+    "no-eval-tests",
+    "unpinned-model",
+    "pii-in-prompt",
+  ];
+
+  test("with no scan on hand, every question is still asked", async () => {
+    const answersPath = await tmpAnswersPath();
+    const result = await runInteractiveIntake({
+      definitionPath: sdaia.intakeDefPath,
+      answersPath,
+      client: "acme",
+      answeredAt: AT,
+      rl: scriptedRl(["q"]),
+      tty: false,
+      out: () => {},
+    });
+    expect(result.total).toBe(58);
+    expect(result.hidden).toEqual([]);
+  });
+
+  test("fired detectors drop their questions, and those controls stay unanswered", async () => {
+    const answersPath = await tmpAnswersPath();
+    const findings = Object.fromEntries(HYBRID_DETECTORS.map((d) => [d, true]));
+    const result = await runInteractiveIntake({
+      definitionPath: sdaia.intakeDefPath,
+      answersPath,
+      client: "acme",
+      answeredAt: AT,
+      rl: scriptedRl(["q"]),
+      tty: false,
+      findings,
+      out: () => {},
+    });
+
+    expect(result.total).toBeLessThan(58);
+    expect(result.hidden.length).toBe(58 - result.total);
+    for (const h of result.hidden) expect(h.why.reason).toBe("scan_answered");
+    // The load-bearing assertion: not asked is not answered.
+    const saved = await loadAnswersIfPresent(answersPath);
+    for (const h of result.hidden) {
+      expect(saved?.answers[h.id]).toBeUndefined();
+      expect(result.unanswered).toContain(h.id);
+    }
+  });
+
+  test("silent detectors hide nothing — detector silence is not evidence", async () => {
+    const answersPath = await tmpAnswersPath();
+    const findings = Object.fromEntries(HYBRID_DETECTORS.map((d) => [d, false]));
+    const result = await runInteractiveIntake({
+      definitionPath: sdaia.intakeDefPath,
+      answersPath,
+      client: "acme",
+      answeredAt: AT,
+      rl: scriptedRl(["q"]),
+      tty: false,
+      findings,
+      out: () => {},
+    });
+    expect(result.total).toBe(58);
+    expect(result.hidden).toEqual([]);
+  });
+});

@@ -276,6 +276,14 @@
           "control_refs": [
             "SDAIA-PD-17"
           ],
+          "ask_when": [
+            {
+              "when": "scan_silent",
+              "detectors": [
+                "data-residency-signal"
+              ]
+            }
+          ],
           "options": [
             {
               "value": "yes",
@@ -541,6 +549,14 @@
           "help_en": "SDAIA Annexure C · PID.3 · also scanned — a code finding can fail this independently of your answer",
           "control_refs": [
             "SDAIA-PID-03"
+          ],
+          "ask_when": [
+            {
+              "when": "scan_silent",
+              "detectors": [
+                "pii-in-prompt"
+              ]
+            }
           ],
           "options": [
             {
@@ -834,6 +850,14 @@
           "control_refs": [
             "SDAIA-BV-01"
           ],
+          "ask_when": [
+            {
+              "when": "scan_silent",
+              "detectors": [
+                "no-eval-tests"
+              ]
+            }
+          ],
           "options": [
             {
               "value": "yes",
@@ -1068,6 +1092,14 @@
           "control_refs": [
             "SDAIA-BV-11"
           ],
+          "ask_when": [
+            {
+              "when": "scan_silent",
+              "detectors": [
+                "unpinned-model"
+              ]
+            }
+          ],
           "options": [
             {
               "value": "yes",
@@ -1093,6 +1125,14 @@
           "help_en": "SDAIA Annexure C · BV.12 · binding for third parties · also scanned — a code finding can fail this independently of your answer",
           "control_refs": [
             "SDAIA-BV-12"
+          ],
+          "ask_when": [
+            {
+              "when": "scan_silent",
+              "detectors": [
+                "pii-in-prompt"
+              ]
+            }
           ],
           "options": [
             {

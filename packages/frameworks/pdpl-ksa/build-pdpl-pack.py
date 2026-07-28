@@ -374,14 +374,22 @@ for c in pack["controls"]:
         {"value": "partial", "label_en": "Partially — started, or in place but not evidenced", "state": "partial"},
         {"value": "no", "label_en": "No", "state": "open"},
     ]
-    sections_map.setdefault("S-ART", []).append({
+    question = {
         "id": c["satisfied_by"]["intake_questions"][0],
         "type": "select",
         "text_en": c["requirement_en"],
         "help_en": help_en,
         "control_refs": [c["id"]],
-        "options": options,
-    })
+    }
+    # Adaptive intake (PLAN §0.5) — see the SDAIA build script's note. ART-29's
+    # detector firing is a confirmed cross-border gap; the question cannot lift
+    # it, so it is not asked.
+    if c["satisfied_by"]["detectors"]:
+        question["ask_when"] = [
+            {"when": "scan_silent", "detectors": c["satisfied_by"]["detectors"]}
+        ]
+    question["options"] = options
+    sections_map.setdefault("S-ART", []).append(question)
 
 intake = {
     "intake": "pdpl-ksa-intake",

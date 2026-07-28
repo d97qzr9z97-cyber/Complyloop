@@ -484,18 +484,30 @@ for c in pack["controls"]:
         help_en += " · binding for third parties"
     if c["satisfied_by"]["detectors"]:
         help_en += " · also scanned — a code finding can fail this independently of your answer"
-    sections.setdefault(stage, []).append({
+    question = {
         "id": c["satisfied_by"]["intake_questions"][0],
         "type": "select",
         "text_en": c["requirement_en"],
         "help_en": help_en,
         "control_refs": [c["id"]],
+    }
+    # Adaptive intake (PLAN §0.5): on a hybrid scan+intake control, a detector
+    # that FIRED has already evidenced the gap. Scoring takes the worst state
+    # across channels, so no answer could lift the control — asking the client
+    # to self-report it is a wasted question. Silence keeps the question, since
+    # detector silence is exactly the case these controls exist to cover.
+    if c["satisfied_by"]["detectors"]:
+        question["ask_when"] = [
+            {"when": "scan_silent", "detectors": c["satisfied_by"]["detectors"]}
+        ]
+    question.update({
         "options": [
             {"value": "yes", "label_en": "Yes — in place and evidenced", "state": "satisfied"},
             {"value": "partial", "label_en": "Partially — started, or in place but not evidenced", "state": "partial"},
             {"value": "no", "label_en": "No", "state": "open"},
         ],
     })
+    sections.setdefault(stage, []).append(question)
 
 intake = {
     "intake": "sdaia-intake",

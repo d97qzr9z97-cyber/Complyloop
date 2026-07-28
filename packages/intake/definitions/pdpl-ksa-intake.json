@@ -483,6 +483,14 @@
           "control_refs": [
             "PDPL-ART-29"
           ],
+          "ask_when": [
+            {
+              "when": "scan_silent",
+              "detectors": [
+                "data-residency-signal"
+              ]
+            }
+          ],
           "options": [
             {
               "value": "yes",

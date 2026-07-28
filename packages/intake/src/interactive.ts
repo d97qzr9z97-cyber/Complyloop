@@ -1,4 +1,5 @@
 import type { AnswersFile, IntakeDefinition, Question } from "./schema.js";
+import { hiddenReason, type HiddenReason, type VisibilityContext } from "./visibility.js";
 
 /** Walk an intake definition as a conversation.
  *
@@ -47,14 +48,20 @@ export interface RunIntakeOptions {
   existing?: AnswersFile | undefined;
   /** when true, questions that already have an answer are not re-asked */
   skipAnswered?: boolean;
+  /** detector id → did it report a finding, for `scan_silent` gating. Omit it
+   *  and no question is ever hidden on scan grounds (no scan = ask everything). */
+  findings?: Record<string, boolean> | undefined;
 }
 
 export interface RunIntakeResult {
   answers: AnswersFile;
   /** how many questions the user actually answered in this run */
   answeredNow: number;
-  /** questions with no answer at all — they score as unassessed, not as "no" */
+  /** questions with no answer at all — they score as unassessed, not as "no".
+   *  Hidden questions are in here too: not asking is not answering. */
   unanswered: string[];
+  /** questions the adaptive rules did not put to the client, and why */
+  hidden: { id: string; why: HiddenReason }[];
   /** true when the user asked to stop early; what they did answer is kept */
   stoppedEarly: boolean;
 }
@@ -107,19 +114,32 @@ export async function runIntake(opts: RunIntakeOptions): Promise<RunIntakeResult
     s.questions.map((q) => ({ q, section: s.title_en })),
   );
   const answers: Record<string, string | boolean> = { ...(opts.existing?.answers ?? {}) };
+  const ctx = (): VisibilityContext => ({ answers, findings: opts.findings });
+
+  // Estimated up front so the counter reads "3 of 31" rather than "3 of 58".
+  // An estimate, not a promise: answer-gated questions can appear or vanish as
+  // the client answers, and the counter follows them.
+  let total = visibleCount(all, ctx());
 
   let answeredNow = 0;
+  let asked = 0;
   let stoppedEarly = false;
 
-  for (const [i, { q, section }] of all.entries()) {
+  for (const { q, section } of all) {
+    // Re-evaluated at ask time, not from a precomputed plan: an answer given
+    // three questions ago may have just gated this one.
+    if (hiddenReason(q, ctx())) continue;
+
     const existing = answers[q.id];
     if (opts.skipAnswered && existing !== undefined) continue;
 
+    asked += 1;
+    if (asked > total) total = asked;
     const choices = choicesFor(q);
     const raw = await opts.ask({
       question: q,
-      index: i + 1,
-      total: all.length,
+      index: asked,
+      total,
       section,
       ...(existing !== undefined && { existing }),
       choices,
@@ -141,6 +161,15 @@ export async function runIntake(opts: RunIntakeOptions): Promise<RunIntakeResult
 
   const unanswered = all.filter(({ q }) => answers[q.id] === undefined).map(({ q }) => q.id);
 
+  // Computed in a final pass over the WHOLE definition rather than accumulated
+  // during the walk: an early quit stops the walk, but the questions past that
+  // point are still hidden or not, and a caller reporting "we skipped N" must
+  // not have that number depend on where the client stopped.
+  const hidden = all.flatMap(({ q }) => {
+    const why = hiddenReason(q, ctx());
+    return why ? [{ id: q.id, why }] : [];
+  });
+
   return {
     answers: {
       intake: opts.definition.intake,
@@ -151,18 +180,40 @@ export async function runIntake(opts: RunIntakeOptions): Promise<RunIntakeResult
     },
     answeredNow,
     unanswered,
+    hidden,
     stoppedEarly,
   };
 }
 
-/** How far through the questionnaire a stored answers file is. */
+/** How many of `all` are currently visible, threading answers forward so a
+ *  chain of gates resolves in one pass. */
+function visibleCount(
+  all: { q: Question }[],
+  ctx: VisibilityContext,
+): number {
+  return all.filter(({ q }) => hiddenReason(q, ctx) === undefined).length;
+}
+
+/** How far through the questionnaire a stored answers file is.
+ *
+ * `findings` makes the total adaptive: with a scan on hand, questions the scan
+ * has already settled are not counted, so the wizard offers "answer the 31
+ * questions" rather than 58. Omit it and the total is the full definition. */
 export function intakeProgress(
   definition: IntakeDefinition,
   answers: AnswersFile | undefined,
-): { answered: number; total: number } {
-  const total = definition.sections.reduce((n, s) => n + s.questions.length, 0);
-  if (!answers) return { answered: 0, total };
-  const ids = new Set(definition.sections.flatMap((s) => s.questions.map((q) => q.id)));
-  const answered = Object.keys(answers.answers).filter((id) => ids.has(id)).length;
-  return { answered, total };
+  findings?: Record<string, boolean> | undefined,
+): { answered: number; total: number; full: number } {
+  const all = definition.sections.flatMap((s) => s.questions);
+  const full = all.length;
+  const given = answers?.answers ?? {};
+  const visible = all.filter(
+    (q) => hiddenReason(q, { answers: given, findings }) === undefined,
+  );
+  const ids = new Set(visible.map((q) => q.id));
+  return {
+    answered: Object.keys(given).filter((id) => ids.has(id)).length,
+    total: visible.length,
+    full,
+  };
 }

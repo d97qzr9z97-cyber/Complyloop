@@ -102,6 +102,9 @@ export interface InteractiveIntakeOptions {
   tty: boolean;
   /** only ask what has no answer yet */
   skipAnswered?: boolean;
+  /** detector id → did it fire, from the scan just run. Drives the adaptive
+   *  skip of questions the scan has already answered against the client. */
+  findings?: Record<string, boolean> | undefined;
   out: (s: string) => void;
 }
 
@@ -117,7 +120,7 @@ export async function runInteractiveIntake(
     JSON.parse(await readFile(opts.definitionPath, "utf-8")),
   );
   const existing = await loadAnswersIfPresent(opts.answersPath);
-  const { total } = intakeProgress(definition, existing);
+  const { total } = intakeProgress(definition, existing, opts.findings);
 
   const result = await runIntake({
     definition,
@@ -125,6 +128,7 @@ export async function runInteractiveIntake(
     answeredAt: opts.answeredAt,
     ...(existing !== undefined && { existing }),
     ...(opts.skipAnswered !== undefined && { skipAnswered: opts.skipAnswered }),
+    ...(opts.findings !== undefined && { findings: opts.findings }),
     ask: async (p) => {
       opts.out(formatPrompt(p, opts.tty));
       const raw = (await opts.rl.question("  > ")).trim();
