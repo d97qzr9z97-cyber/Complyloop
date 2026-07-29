@@ -71,8 +71,28 @@ This project has a knowledge graph at `graphify-out/`.
 
 ## Next work
 
-1.7 (fixture red→green e2e) and the **PDPL-KSA overlay pack** (`packages/
-frameworks/pdpl-ksa`, 26 Article-cited controls; PDPL Article 29 now has its
-own control instead of only being reachable via SDAIA-PD-17) are both **done**
-— see PLAN.md §0. Next open items: human compliance review of both packs
-before any real client (§9 checklist), then Phase 2 (§6, document generation).
+**Read PLAN.md §0 first — it opens with an "Engine agent, start here" block.**
+Current state as of 2026-07-29: the questionnaire is **artifact-first**. It asks
+which documents a client holds (SDAIA 9 questions, PDPL 6 + 5 activity), not one
+question per control — the old 58/20-question walk and `definitions/sdaia-intake.json`
+are deleted, and so is the `ask_when` visibility machinery that briefly existed
+to trim them.
+
+Two rules that came out of it and are now in PLAN §0.3 as 10 and 11:
+
+- **A declaration is never satisfaction.** A client saying "we have an impact
+  assessment" resolves that cluster to `partial` (half weight, unverified).
+  Nothing a client can type reaches `satisfied` — only a detector, a human, or
+  Phase 2 doc analysis. Do not add an option that does.
+- **A claim and its verdict share an evidence channel.** Declarations write a
+  `DocumentsFile` (the DOCUMENT channel) because that is where Phase 2 writes
+  its verdict. Putting the claim on the intake channel would pin the control at
+  `partial` forever under the worst-across rule.
+
+**Buildable now, in order:** (1) the report's i18n still says "answer the intake"
+— stale strings listed in PLAN §0.5 item 4; (2) `npx` packaging (§0.5 item 6);
+(3) findings-file summary + handoff moment (§0.5 item 7).
+
+**Blocked on the founder, do not start and do not decide yourself:** the free
+tier's ~48/red score ceiling (§0.5 item 3), the human review of the
+control→artifact mapping, and the two pack sign-offs (§0.6, §9).

@@ -11,14 +11,24 @@ product from this file alone. Read the whole file before starting any phase.
 
 ---
 
-## 0. Current state & handoff (updated 2026-07-26)
+## 0. Current state & handoff (updated 2026-07-29)
 
 > This section is the handoff. It is restructured, not appended to — git log is
 > the changelog, this is the *state*. Keep it scannable: if it grows past ~200
 > lines again, compress it.
 
 **Repo:** private, github.com/d97qzr9z97-cyber/Complyloop. Work on a branch,
-never `main`. Current branch: `feat/cli-ux-and-1.7-e2e`.
+never `main`. Current branch: `feat/cli-ux-and-1.7-e2e` (unpushed).
+
+> **Engine agent — start here.** Buildable right now, in this order:
+> **(1)** stale intake wording in `packages/report/i18n/{en,ar}.json` — see
+> §0.5 item 4; **(2)** `npx` packaging, §0.5 item 6; **(3)** findings-file
+> summary, §0.5 item 7. Everything else in §0.5 is **blocked on a founder
+> decision** (§0.6) — do not pick those up, and do not decide them yourself.
+> Visual surfaces (`packages/cli/src/ui`, `packages/report` CSS/layout,
+> `apps/platform`) are reserved for Claude Code + Fable; you own the report's
+> data and i18n string *contents*, not its look. See CLAUDE.md.
+
 Run `pnpm install`, then **`pnpm test && pnpm typecheck` before AND after every
 change** — 8 packages, ~320 tests, all must stay green (1 PDF test is opt-in via
 `RUN_PDF_TESTS=1`). Node ≥20, pnpm 9 via corepack. `MODEL.md` covers which model
@@ -199,14 +209,28 @@ only when code fixes + full intake + both gate documents land together.
      "48 verified-basis / 71 self-declared" side by side. No scoring change;
      it is a renderer decision, and the scorecard is Fable's surface.
 
-4. **Self-declared documents → `partial`** — DONE as part of item 2; it is the
+4. **Report still says "answer the intake" — BUILDABLE NOW, engine agent.**
+   Artifact-first changed the questionnaire but not the report's copy.
+   `packages/report/i18n/en.json` still carries `start_step1_title`
+   ("Answer the intake questionnaire"), `start_step1_body`,
+   `start_step1_body_none`, `trajectory_intake` ("Intake answered") and
+   `not_scoreable_body` ("answer the intake and supply the documents below") —
+   all written for the 58-question walk that no longer exists. `intake_id_label`
+   is still right for PDPL's five activity questions, but the primary action a
+   client is being pointed at is now "tell us which documents you hold".
+   Mirror the CLI, which already says "Answer the evidence questions"
+   (`packages/cli/src/ui/scorecard.ts`). Update `ar.json` in step. This is
+   string CONTENT, which is the engine agent's to change; the layout around it
+   is not.
+
+5. **Self-declared documents → `partial`** — DONE as part of item 2; it is the
    resolution rule for every artifact answer, not a separate feature.
 
-5. **`npx` packaging** — add a `tsc` build, point `bin` at `dist/main.js`,
+6. **`npx` packaging** — add a `tsc` build, point `bin` at `dist/main.js`,
    publish. Today it is clone → `pnpm install` → workspace filter, which is too
    much friction for a free tool.
 
-6. **Findings-file summary + handoff moment** — describe what the file contains
+7. **Findings-file summary + handoff moment** — describe what the file contains
    and what it does not, before a client shares it. Deliberately NOT auto-upload:
    that would make ComplyLoop a Processor under the very law it scores (PDPL
    Arts. 8/19/20/31) and would cost the zero-telemetry claim. Upload belongs to
@@ -803,7 +827,8 @@ Web UI in EN + AR. No self-serve billing yet — invoicing is manual.
 - [x] **Artifact-first intake** — DONE (2026-07-29). The questionnaire asks about the DOCUMENTS a client holds, not once per control: **SDAIA 58 → 9 questions, PDPL 20 → 11**, coverage 100%/82.7%, candidates pre-filled from the scan. Every non-pure-scan control names an artifact; declarations write a `DocumentsFile` and resolve the cluster to `partial`. **A declaration is never satisfaction** — nothing a client can type reaches `satisfied`, asserted across both packs. Claim and verdict share the DOCUMENT channel so Phase 2 verification can raise a control (recording the claim on the intake channel would have pinned it at `partial` forever under worst-across). 27 new tests (355 total); the 58-question walk, its definition file, and the e2e's `intake-answers.json` are deleted
 - [ ] **FOUNDER DECISION — free-tier score ceiling is ~48/red** even when every document is declared (measured, both packs; raw score is ~48 too, so it is half-weight arithmetic, not just the gate cap). This makes §1.5's "your self-declared score is 71" unreachable as written. Accept red-always / add a two-step declaration that can reach `satisfied` as a flagged self-attestation / render `raw_score` beside the capped one. See §0.5 item 3
 - [ ] **Human review of the control→artifact mapping** — authored in the build scripts, not in any source document. Higher leverage than the weights: impact-assessment alone carries 22 of SDAIA's 75 controls, so one client answer moves 22 controls at once
-- [ ] Self-declared documents → `partial` (half weight, flagged unverified). Closes the last coverage gap honestly and produces the §1.5 hook locally
+- [x] Self-declared documents → `partial` — DONE (2026-07-29) as the resolution rule for every artifact answer, not a separate feature. See the artifact-first entry above
+- [ ] **Engine agent, buildable now:** report i18n still says "answer the intake" — `start_step1_title/_body/_body_none`, `trajectory_intake`, `not_scoreable_body` in `packages/report/i18n/{en,ar}.json` were written for the deleted 58-question walk. Point them at the artifact questionnaire, mirroring `packages/cli/src/ui/scorecard.ts`. String content only — the layout is Fable's
 - [ ] `npx` packaging — `tsc` build + `bin` → `dist/main.js` + publish. Today's clone → `pnpm install` → workspace-filter is too much friction for a free tool
 - [ ] Findings-file summary + handoff moment — describe what the file holds and what it does not, before a client shares it. Deliberately NOT auto-upload (would make ComplyLoop a Processor under PDPL Arts. 8/19/20/31 and cost the zero-telemetry claim); upload belongs to a contracted engagement, §6 2.5
 - [ ] Document adequacy = §6 2.1 docanalysis (a discovered candidate is a question, never a satisfied control)
