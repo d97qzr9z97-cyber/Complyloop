@@ -28,13 +28,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PD-01"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "human-oversight-procedure"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -216,13 +216,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PD-05"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -263,13 +263,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PD-06"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "ai-governance-policy"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -404,13 +404,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PD-09"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "ai-governance-policy"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -451,13 +451,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PD-10"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "impact-assessment"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -498,13 +498,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PD-11"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "impact-assessment"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -545,13 +545,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PD-12"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "impact-assessment"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -592,13 +592,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PD-13"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "ai-governance-policy"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -686,13 +686,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PD-15"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "impact-assessment"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -733,13 +733,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PD-16"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -780,15 +780,15 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "scan",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [
           "data-residency-signal"
         ],
-        "intake_questions": [
-          "Q-PD-17"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -970,13 +970,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PD-21"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "impact-assessment"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -1017,13 +1017,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PD-22"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "impact-assessment"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -1064,13 +1064,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PD-23"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "ai-governance-policy"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -1111,13 +1111,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PD-24"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "ai-system-inventory"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -1158,13 +1158,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PD-25"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "disclosure-notice"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -1205,13 +1205,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PD-26"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "impact-assessment"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -1299,13 +1299,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PD-28"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -1346,13 +1346,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PID-01"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -1393,13 +1393,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PID-02"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -1440,15 +1440,15 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "scan",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [
           "pii-in-prompt"
         ],
-        "intake_questions": [
-          "Q-PID-03"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -1489,13 +1489,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PID-04"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -1536,13 +1536,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PID-05"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -1583,13 +1583,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PID-06"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "testing-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -1630,13 +1630,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PID-07"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "testing-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -1677,13 +1677,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PID-08"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "impact-assessment"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -1724,13 +1724,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PID-09"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "testing-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -1771,13 +1771,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PID-10"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "impact-assessment"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -1818,13 +1818,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PID-11"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -1865,13 +1865,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PID-12"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "impact-assessment"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -1959,13 +1959,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PID-14"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "testing-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -2006,15 +2006,15 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "scan",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [
           "no-eval-tests"
         ],
-        "intake_questions": [
-          "Q-BV-01"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "testing-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -2055,13 +2055,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-BV-02"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "incident-register"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -2102,13 +2102,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-BV-03"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "incident-register"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -2149,13 +2149,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-BV-04"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "disclosure-notice"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -2196,13 +2196,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-BV-05"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "ai-system-inventory"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -2243,13 +2243,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-BV-06"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "ai-system-inventory"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -2290,13 +2290,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-BV-07"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "testing-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -2337,13 +2337,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-BV-08"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "testing-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -2431,13 +2431,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-BV-10"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "impact-assessment"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -2478,15 +2478,15 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "scan",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [
           "unpinned-model"
         ],
-        "intake_questions": [
-          "Q-BV-11"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "testing-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -2527,15 +2527,15 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "scan",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [
           "pii-in-prompt"
         ],
-        "intake_questions": [
-          "Q-BV-12"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "impact-assessment"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -2576,13 +2576,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-BV-13"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "impact-assessment"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -2670,13 +2670,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-DM-02"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "impact-assessment"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -2717,13 +2717,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-DM-03"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "testing-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -2764,13 +2764,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-DM-04"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "testing-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -2811,13 +2811,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-DM-05"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "training-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -2858,13 +2858,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-DM-06"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "impact-assessment"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -2905,13 +2905,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-DM-07"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "disclosure-notice"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -2952,13 +2952,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-DM-08"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "incident-register"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -3046,13 +3046,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-DM-10"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "impact-assessment"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -3093,13 +3093,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-DM-11"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "testing-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -3140,13 +3140,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-DM-12"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "disclosure-notice"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -3187,13 +3187,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-DM-13"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "impact-assessment"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -3234,13 +3234,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-DM-14"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "impact-assessment"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -3422,13 +3422,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-DM-18"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "disclosure-notice"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -3469,13 +3469,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-DM-19"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -3516,13 +3516,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-DM-20"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "impact-assessment"
+        ]
       },
       "applicability": {
         "risk_tiers": [

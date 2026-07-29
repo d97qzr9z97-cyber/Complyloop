@@ -53,12 +53,14 @@ describe("sdaia-ethics pack — Annexure C coverage", () => {
     expect(pack.status).toBe("draft");
   });
 
-  test("covers all three evidence sources; most controls are NOT scannable", () => {
+  test("evidence is artifacts plus a little scan; the codebase is a minority", () => {
     const bySource = pack.controls.reduce<Record<string, number>>(
       (acc, c) => ({ ...acc, [c.evidence_source]: (acc[c.evidence_source] ?? 0) + 1 }),
       {},
     );
-    expect(Object.keys(bySource).sort()).toEqual(["document", "intake", "scan"]);
+    // Artifact-first (PLAN §0.5): there is no per-control `intake` channel any
+    // more — a control is evidenced by a document, by a detector, or by both.
+    expect(Object.keys(bySource).sort()).toEqual(["document", "scan"]);
     // guards the pitch: the codebase is a minority of the evidence (§1.2)
     expect(bySource["scan"]!).toBeLessThan(pack.controls.length * 0.3);
   });
@@ -93,11 +95,11 @@ describe("sdaia-ethics pack — Annexure C coverage", () => {
   });
 
   test("only controls whose question names the scanned mechanism are evidenced by scan alone", () => {
-    // Everything else that carries a detector must ALSO carry an intake
-    // question, so a clean detector cannot credit a broader requirement than
-    // it actually checked (§8 precision rule).
+    // Everything else that carries a detector must ALSO name an artifact, so a
+    // clean detector cannot credit a broader requirement than it actually
+    // checked (§8 precision rule).
     const pureScan = pack.controls
-      .filter((c) => c.satisfied_by.detectors.length > 0 && c.satisfied_by.intake_questions.length === 0)
+      .filter((c) => c.satisfied_by.detectors.length > 0 && c.satisfied_by.artifact_types.length === 0)
       .map((c) => c.id);
     expect(pureScan.sort()).toEqual([
       "SDAIA-DM-01", // "are the end-users aware ... non-human correspondent"
@@ -109,7 +111,7 @@ describe("sdaia-ethics pack — Annexure C coverage", () => {
 
   test("the process-heavy scan controls are hybrids: detector can fail them, silence cannot pass them", () => {
     const hybrids = pack.controls
-      .filter((c) => c.satisfied_by.detectors.length > 0 && c.satisfied_by.intake_questions.length > 0)
+      .filter((c) => c.satisfied_by.detectors.length > 0 && c.satisfied_by.artifact_types.length > 0)
       .map((c) => c.id);
     expect(hybrids.sort()).toEqual([
       "SDAIA-BV-01",  // adversarial testing + tested fallback plan

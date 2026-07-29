@@ -209,12 +209,18 @@ function renderStartHint(
 ): string {
   const unassessed = a.controls.filter((c) => c.open_reason === "unassessed").length;
   const gates = a.capped_by_gates.length;
+  // Count a code finding by whether a DETECTOR backs the control, not by its
+  // `evidence_source` label. Since artifact-first (§0.5) the five hybrid
+  // controls are labelled `document` while still carrying a detector, so
+  // reading the label under-reported real code findings by five.
   const confirmedCode = a.controls.filter(
-    (c) => c.open_reason === "confirmed_gap" && byId.get(c.id)?.evidence_source === "scan",
+    (c) =>
+      c.open_reason === "confirmed_gap" &&
+      (byId.get(c.id)?.satisfied_by.detectors.length ?? 0) > 0,
   ).length;
   const head = bold("Where to start");
   const rows = [
-    `  ${color.cyan("1.")} Answer the intake — ${bold(String(unassessed))} controls are unassessed, not failed`,
+    `  ${color.cyan("1.")} Answer the evidence questions — ${bold(String(unassessed))} controls are unassessed, not failed`,
     // Phrased as the standing rule, not a claim about today's number: with a
     // raw score under 49 the cap is not what is holding anything down.
     `  ${color.cyan("2.")} Close ${bold(String(gates))} open gate${gates === 1 ? "" : "s"} — the score cannot exceed ${GATE_CAP} until they close`,

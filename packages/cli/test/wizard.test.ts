@@ -182,6 +182,9 @@ describe("KNOWN_FRAMEWORKS registry", () => {
     const { IntakeDefinition } = await import("@complyloop/intake");
     for (const f of KNOWN_FRAMEWORKS) {
       expect(existsSync(f.packPath), `${f.id} packPath: ${f.packPath}`).toBe(true);
+      // Only packs with business-fact questions ship a definition; SDAIA is
+      // entirely artifact-evidenced (§0.5) and correctly has none.
+      if (f.intakeDefPath === undefined) continue;
       expect(existsSync(f.intakeDefPath), `${f.id} intakeDefPath: ${f.intakeDefPath}`).toBe(true);
       const pack = FrameworkPack.parse(JSON.parse(await readFile(f.packPath, "utf-8")));
       const def = IntakeDefinition.parse(JSON.parse(await readFile(f.intakeDefPath, "utf-8")));

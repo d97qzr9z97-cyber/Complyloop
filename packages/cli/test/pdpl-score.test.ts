@@ -90,23 +90,38 @@ describe("pdpl-ksa pack — scores through the existing pack-agnostic CLI", () =
     expect(scanOnly29.state).toBe("open");
     expect(scanOnly29.open_reason).toBe("unassessed");
 
-    // answering the questionnaire too closes it
-    const intakePath = join(cleanDir, "answers.json");
+    // Declaring the data-protection record is a CLAIM, not evidence: it moves
+    // ART-29 to partial, and a gate that is only partial still caps.
+    const documentsPath = join(cleanDir, "documents.json");
     await writeFile(
-      intakePath,
+      documentsPath,
       JSON.stringify({
-        intake: "pdpl-ksa-intake",
-        intake_version: "2023.1",
         client: "clean-region",
-        answered_at: ASSESSED_AT,
-        answers: { "Q-ART-29": "yes" },
+        assessed_at: ASSESSED_AT,
+        documents: { "data-protection-record": "partial" },
+      }),
+    );
+    const declared = await runScore({
+      findingsPath,
+      packPath: PDPL_PACK_PATH,
+      documentsPath,
+      assessedAt: ASSESSED_AT,
+    });
+    expect(declared.assessment.controls.find((c) => c.id === "PDPL-ART-29")!.state).toBe("partial");
+
+    // A reviewed record closes it — the upgrade path a declaration cannot take.
+    await writeFile(
+      documentsPath,
+      JSON.stringify({
+        client: "clean-region",
+        assessed_at: ASSESSED_AT,
+        documents: { "data-protection-record": "satisfied" },
       }),
     );
     const { assessment } = await runScore({
       findingsPath,
       packPath: PDPL_PACK_PATH,
-      intakePath,
-      intakeDefPath: PDPL_INTAKE_DEF_PATH,
+      documentsPath,
       assessedAt: ASSESSED_AT,
     });
     const art29 = assessment.controls.find((c) => c.id === "PDPL-ART-29")!;
@@ -114,7 +129,7 @@ describe("pdpl-ksa pack — scores through the existing pack-agnostic CLI", () =
     expect(assessment.capped_by_gates).not.toContain("PDPL-ART-29");
   });
 
-  test("intake answers move the intake-sourced PDPL controls, using the pdpl-ksa-intake definition", async () => {
+  test("the activity questions move the five conditional articles, using the pdpl-ksa-intake definition", async () => {
     const dir = await mkdtemp(join(tmpdir(), "complyloop-pdpl-intake-"));
     const findingsPath = join(dir, "findings.json");
     await scanFixture(FIXTURE_DIR, findingsPath);
@@ -127,7 +142,9 @@ describe("pdpl-ksa pack — scores through the existing pack-agnostic CLI", () =
         intake_version: "2023.1",
         client: "acme-fintech",
         answered_at: ASSESSED_AT,
-        answers: { "Q-ART-04": "yes", "Q-ART-05": "yes", "Q-ART-23": "na", "Q-ART-24": "na" },
+        // Only the activity-gated articles still ask a question — everything
+        // else in this pack is artifact-evidenced (PLAN §0.5).
+        answers: { "Q-ART-23": "na", "Q-ART-24": "na", "Q-ART-25": "yes" },
       }),
     );
 
@@ -139,11 +156,13 @@ describe("pdpl-ksa pack — scores through the existing pack-agnostic CLI", () =
       assessedAt: ASSESSED_AT,
     });
     const state = (id: string) => assessment.controls.find((c) => c.id === id)?.state;
-    expect(state("PDPL-ART-04")).toBe("satisfied");
-    expect(state("PDPL-ART-05")).toBe("satisfied");
-    // "not applicable" (health/credit data not processed) also resolves clean
+    // "not applicable" (health/credit data not processed) is a scoping FACT
+    // with nothing left to verify, so it resolves clean.
     expect(state("PDPL-ART-23")).toBe("satisfied");
     expect(state("PDPL-ART-24")).toBe("satisfied");
+    // But claiming the practice IS in place is a self-declaration — partial,
+    // exactly like a self-declared document.
+    expect(state("PDPL-ART-25")).toBe("partial");
     // unanswered PDPL questions stay open and unassessed, never silently satisfied
     expect(state("PDPL-ART-09")).toBe("open");
     expect(assessment.controls.find((c) => c.id === "PDPL-ART-09")?.open_reason).toBe("unassessed");

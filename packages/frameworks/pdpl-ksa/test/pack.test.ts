@@ -42,7 +42,7 @@ describe("pdpl-ksa pack — controller obligations overlay", () => {
     expect(a29!.pillar).toBe("cross_border_transfer");
     // reuses the same hardened detector as SDAIA-PD-17, but as its own
     // legally-cited control — not a paraphrase buried in an ethics checklist
-    expect(a29!.evidence_source).toBe("scan");
+    expect(a29!.evidence_source).toBe("document");
     expect(a29!.satisfied_by.detectors).toEqual(["data-residency-signal"]);
     expect(a29!.gate).toBe(true);
   });
@@ -65,7 +65,7 @@ describe("pdpl-ksa pack — controller obligations overlay", () => {
     // minimum-necessary justification, which no scanner observes.
     const a29 = pack.controls.find((c) => c.id === "PDPL-ART-29")!;
     expect(a29.satisfied_by.detectors).toEqual(["data-residency-signal"]);
-    expect(a29.satisfied_by.intake_questions).toEqual(["Q-ART-29"]);
+    expect(a29.satisfied_by.artifact_types).toEqual(["data-protection-record"]);
   });
 
   test("Article 29's requirement records the 29(3) life/health carve-out", () => {
@@ -130,12 +130,15 @@ describe("pdpl-ksa pack — controller obligations overlay", () => {
     }
   });
 
-  test("mostly intake-sourced, like the SDAIA pack — the codebase is a minority of the evidence", () => {
+  test("mostly document-evidenced, like the SDAIA pack — the codebase is a minority of the evidence", () => {
     const bySource = pack.controls.reduce<Record<string, number>>(
       (acc, c) => ({ ...acc, [c.evidence_source]: (acc[c.evidence_source] ?? 0) + 1 }),
       {},
     );
-    expect(bySource["scan"]!).toBeLessThan(pack.controls.length * 0.3);
-    expect(bySource["intake"]!).toBeGreaterThan(pack.controls.length * 0.5);
+    expect(bySource["scan"] ?? 0).toBeLessThan(pack.controls.length * 0.3);
+    expect(bySource["document"]!).toBeGreaterThan(pack.controls.length * 0.5);
+    // The five activity-gated articles still ask a real question — no document
+    // can answer "do you process Health Data?" (see CONDITIONAL_ARTICLES).
+    expect(bySource["intake"]!).toBe(5);
   });
 });

@@ -19,10 +19,20 @@ import { readFile } from "node:fs/promises";
 import { basename, dirname, resolve } from "node:path";
 import { spawn } from "node:child_process";
 import { FindingsFile, FrameworkPack } from "@complyloop/shared";
-import { IntakeDefinition, intakeProgress } from "@complyloop/intake";
+import {
+  IntakeDefinition,
+  artifactProgress,
+  artifactQuestions,
+  intakeProgress,
+} from "@complyloop/intake";
 import { proposeScope, renderScope } from "./scope.js";
 import { detectorFindings } from "./evidence.js";
 import { answersPathFor, loadAnswersIfPresent, runInteractiveIntake } from "./intake-runner.js";
+import {
+  documentsPathFor,
+  loadDocumentsIfPresent,
+  runInteractiveArtifacts,
+} from "./artifact-runner.js";
 import { runScan } from "./scan.js";
 import type { Engine } from "./engine.js";
 import { KNOWN_FRAMEWORKS, runScore, type FrameworkChoice } from "./score.js";
@@ -175,94 +185,130 @@ async function adviseScopeAndSelect(
   return selectFramework(rl, tty, offered);
 }
 
-/** Offer the questionnaire, resuming any answers already on file.
+/** Ask what evidence the client holds — artifact-first (PLAN §0.5).
  *
- *  Returns the answers path when there is anything to score with — including
- *  a partially-answered file, since partial answers still raise coverage.
- *  Returns undefined only when the client has answered nothing at all, so
- *  `runScore` is not handed an empty file to resolve. */
-/** Detector id → did it fire, for adaptive intake. Returns undefined when the
- *  findings or pack cannot be read: with no scan result, nothing is hidden and
- *  the client is asked everything. Never guess a detector clean. */
-async function detectorFindingsFor(
-  findingsPath: string,
-  framework: FrameworkChoice,
-): Promise<Record<string, boolean> | undefined> {
-  try {
-    const findings = FindingsFile.parse(JSON.parse(await readFile(findingsPath, "utf-8")));
-    const pack = FrameworkPack.parse(JSON.parse(await readFile(framework.packPath, "utf-8")));
-    return detectorFindings(findings, pack);
-  } catch {
-    return undefined;
-  }
-}
-
-async function offerIntake(
+ *  Asking one question per control meant 58 questions for SDAIA and 20 for
+ *  PDPL, which is where people quit. Clients do not hold 78 separate answers;
+ *  they hold a handful of documents, each evidencing a cluster of controls. So
+ *  this asks about the documents, and the scan pre-fills what it already found.
+ *
+ *  A declaration is a claim, not evidence: "yes" resolves the cluster to
+ *  `partial` (half weight, flagged unverified) and nothing here can reach
+ *  `satisfied` — the free tier cannot read a document and must not pretend to.
+ *  Skipping records nothing, leaving the cluster unassessed rather than "no". */
+async function offerEvidence(
   findingsPath: string,
   framework: FrameworkChoice,
   tty: boolean,
   rl: readline.Interface,
-): Promise<string | undefined> {
-  const answersPath = answersPathFor(findingsPath, framework.id);
-  const definition = IntakeDefinition.parse(
-    JSON.parse(await readFile(framework.intakeDefPath, "utf-8")),
-  );
-  const existing = await loadAnswersIfPresent(answersPath);
-  // Adaptive intake (§0.5): the scan has already settled some of these
-  // questions against the client, and those are not put to them again. A
-  // question that is not asked stays UNANSWERED — the control is already an
-  // evidenced gap from the scan channel, so nothing is silently credited.
-  const scanned = await detectorFindingsFor(findingsPath, framework);
-  const { answered, total, full } = intakeProgress(definition, existing, scanned);
+): Promise<{ documentsPath?: string; intakePath?: string }> {
+  const client = basename(dirname(dirname(findingsPath))) || "client";
+  const documentsPath = documentsPathFor(findingsPath);
+  const pack = FrameworkPack.parse(JSON.parse(await readFile(framework.packPath, "utf-8")));
+
+  // A candidate the scan found is offered back for confirmation, never taken
+  // as the answer — the tool has not read it, and a promising filename is not
+  // evidence (§9: a discovered candidate is a question, never a satisfied
+  // control).
+  let discovered: { artifact_type: string; path: string }[] = [];
+  try {
+    const findings = FindingsFile.parse(JSON.parse(await readFile(findingsPath, "utf-8")));
+    discovered = findings.discovered?.documents ?? [];
+  } catch {
+    discovered = [];
+  }
+
+  const questions = artifactQuestions([pack], discovered);
+  const existingDocs = await loadDocumentsIfPresent(documentsPath);
+  const { answered, total } = artifactProgress(questions, existingDocs);
 
   out(tty, "");
-  // Defaults, deliberately: starting a fresh questionnaire is opt-IN (Enter
-  // should not drop someone 58 questions deep just because they were pressing
-  // through to see what the tool does), continuing one you already started is
-  // opt-OUT, and re-reading a completed one is opt-in again.
+  const found = questions.filter((q) => q.discovered.length > 0).length;
+  if (found > 0)
+    out(tty, dim(`  the scan found ${found} likely document${found === 1 ? "" : "s"} in your repo — confirm below`));
+
+  // Starting fresh is opt-IN, continuing is opt-OUT: Enter should not drop
+  // someone into a questionnaire they were only pressing through to see.
   const fresh = answered === 0;
   const complete = answered >= total;
-  const trimmed = full - total;
-  if (trimmed > 0)
-    out(
-      tty,
-      dim(
-        `  ${trimmed} of ${full} question${trimmed === 1 ? "" : "s"} skipped — the scan already found evidence against ${trimmed === 1 ? "it" : "them"}, so ${trimmed === 1 ? "it stays" : "they stay"} an open gap either way.`,
-      ),
-    );
   const prompt = fresh
-    ? `Answer the ${total} questions now? ${dim("— this is where most of the score comes from")} ${dim("[y/N]")} `
+    ? `Answer ${total} questions about the evidence you hold? ${dim("— this is where most of the score comes from")} ${dim("[y/N]")} `
     : complete
-      ? `All ${total} questions answered. Review them? ${dim("[y/N]")} `
-      : `${answered} of ${total} questions answered. Continue where you left off? ${hintYn()}`;
+      ? `All ${total} answered. Review them? ${dim("[y/N]")} `
+      : `${answered} of ${total} answered. Continue where you left off? ${hintYn()}`;
 
-  const wantsIntake = await confirm(rl, prompt, !fresh && !complete);
-  if (!wantsIntake) return existing ? answersPath : undefined;
+  let usedDocuments = existingDocs !== undefined;
+  if (await confirm(rl, prompt, !fresh && !complete)) {
+    const result = await runInteractiveArtifacts({
+      questions,
+      documentsPath,
+      client,
+      assessedAt: new Date().toISOString(),
+      rl,
+      tty,
+      skipAnswered: answered > 0 && answered < total,
+      out: (s) => out(tty, s),
+    });
+    usedDocuments = true;
+
+    out(tty, "");
+    const done = result.total - result.unanswered.length;
+    const stopped = result.stoppedEarly ? "stopped — " : "";
+    out(tty, `${colorGreen(tty, "✓")} ${stopped}${done} of ${result.total} answered`);
+    out(tty, `  saved to ${dim(relativeOrSelf(result.documentsPath))}`);
+    if (result.unanswered.length > 0)
+      out(tty, dim(`  ${result.unanswered.length} left unanswered — they score as "not yet assessed", not as "no"`));
+  }
+
+  // Business-fact questions no artifact can answer — PDPL's activity-gated
+  // articles ("do you process Health Data?"). Only packs that have them ship
+  // an intake definition.
+  const intakePath = framework.intakeDefPath
+    ? await offerActivityQuestions(findingsPath, framework, framework.intakeDefPath, client, tty, rl)
+    : undefined;
+
+  return {
+    ...(usedDocuments && { documentsPath }),
+    ...(intakePath !== undefined && { intakePath }),
+  };
+}
+
+async function offerActivityQuestions(
+  findingsPath: string,
+  framework: FrameworkChoice,
+  intakeDefPath: string,
+  client: string,
+  tty: boolean,
+  rl: readline.Interface,
+): Promise<string | undefined> {
+  const answersPath = answersPathFor(findingsPath, framework.id);
+  const definition = IntakeDefinition.parse(JSON.parse(await readFile(intakeDefPath, "utf-8")));
+  const existing = await loadAnswersIfPresent(answersPath);
+  const { answered, total } = intakeProgress(definition, existing);
+
+  out(tty, "");
+  const prompt =
+    answered === 0
+      ? `${total} more questions about what your organization actually does? ${dim("[y/N]")} `
+      : `${answered} of ${total} answered. Continue? ${hintYn()}`;
+  if (!(await confirm(rl, prompt, answered > 0 && answered < total)))
+    return existing ? answersPath : undefined;
 
   const result = await runInteractiveIntake({
-    definitionPath: framework.intakeDefPath,
+    definitionPath: intakeDefPath,
     answersPath,
-    client: basename(dirname(dirname(findingsPath))) || "client",
+    client,
     answeredAt: new Date().toISOString(),
     rl,
     tty,
-    // Resuming a partial run jumps to what is unanswered; a completed run
-    // that the client chose to review walks everything.
     skipAnswered: answered > 0 && answered < total,
-    ...(scanned !== undefined && { findings: scanned }),
     out: (s) => out(tty, s),
   });
 
   out(tty, "");
-  if (result.stoppedEarly) {
-    out(tty, `${colorGreen(tty, "✓")} stopped — ${Object.keys(result.answers.answers).length} of ${result.total} answered and saved`);
-  } else {
-    out(tty, `${colorGreen(tty, "✓")} ${Object.keys(result.answers.answers).length} of ${result.total} answered`);
-  }
+  const done = Object.keys(result.answers.answers).length;
+  out(tty, `${colorGreen(tty, "✓")} ${result.stoppedEarly ? "stopped — " : ""}${done} of ${result.total} answered`);
   out(tty, `  saved to ${dim(relativeOrSelf(result.answersPath))}`);
-  if (result.unanswered.length > 0) {
-    out(tty, dim(`  ${result.unanswered.length} left unanswered — they score as "not yet assessed", not as "no"`));
-  }
   return answersPath;
 }
 
@@ -315,15 +361,16 @@ async function scoreAndMaybeReport(
   // The questionnaire is where most of the score lives: a scan alone reaches
   // ~12% coverage, the intake takes it past 80% (PLAN §0.1). Offer it here,
   // right after the scope summary has told them how many questions are open.
-  const intakePath = await offerIntake(findingsPath, framework, tty, rl);
+  const evidence = await offerEvidence(findingsPath, framework, tty, rl);
 
   const { assessment, pack } = await runScore({
     findingsPath,
     packPath: framework.packPath,
     // Carried with the pack so the two can never diverge: answers for one
     // framework must never be resolved against another's intake definition.
-    intakeDefPath: framework.intakeDefPath,
-    ...(intakePath !== undefined && { intakePath }),
+    ...(framework.intakeDefPath !== undefined && { intakeDefPath: framework.intakeDefPath }),
+    ...(evidence.intakePath !== undefined && { intakePath: evidence.intakePath }),
+    ...(evidence.documentsPath !== undefined && { documentsPath: evidence.documentsPath }),
     assessedAt: new Date().toISOString(),
   });
   out(tty, "");
@@ -341,7 +388,9 @@ async function scoreAndMaybeReport(
     packPath: framework.packPath,
     // Carried with the pack so the two can never diverge: answers for one
     // framework must never be resolved against another's intake definition.
-    intakeDefPath: framework.intakeDefPath,
+    ...(framework.intakeDefPath !== undefined && { intakeDefPath: framework.intakeDefPath }),
+    ...(evidence.intakePath !== undefined && { intakePath: evidence.intakePath }),
+    ...(evidence.documentsPath !== undefined && { documentsPath: evidence.documentsPath }),
     assessedAt: new Date().toISOString(),
     onProgress: createReportReporter({ tty }),
   });

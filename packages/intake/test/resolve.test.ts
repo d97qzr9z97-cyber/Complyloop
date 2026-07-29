@@ -8,11 +8,14 @@ import { IntakeDefinition, resolveAnswers, type AnswersFile } from "../src/index
 import { testDefinition } from "./fixture-definition.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
+// The integration runs on PDPL: since artifact-first (PLAN §0.5) it is the
+// only pack with intake questions left — the five activity-gated articles no
+// document can answer ("do you process Health Data?").
 const pack = FrameworkPack.parse(
-  JSON.parse(readFileSync(join(here, "../../frameworks/sdaia/controls/sdaia-ethics.json"), "utf-8")),
+  JSON.parse(readFileSync(join(here, "../../frameworks/pdpl-ksa/controls/pdpl-ksa.json"), "utf-8")),
 );
-const sdaiaDef = IntakeDefinition.parse(
-  JSON.parse(readFileSync(join(here, "..", "definitions", "sdaia-intake.json"), "utf-8")),
+const packDef = IntakeDefinition.parse(
+  JSON.parse(readFileSync(join(here, "..", "definitions", "pdpl-ksa-intake.json"), "utf-8")),
 );
 
 const ANSWERED_AT = "2026-07-19T12:00:00.000Z";
@@ -83,8 +86,8 @@ describe("resolveAnswers — state rules (fail closed, §0 handoff)", () => {
 describe("resolveAnswers → score() integration (the 1.4 contract)", () => {
   /** Runs against the SHIPPED SDAIA definition + pack: this is the contract
    * that must hold end to end, not resolver mechanics. */
-  const sdaiaAnswers = (answers: AnswersFile["answers"]): AnswersFile =>
-    answersFor(answers, { intake: "sdaia-intake", intake_version: sdaiaDef.version });
+  const packAnswers = (answers: AnswersFile["answers"]): AnswersFile =>
+    answersFor(answers, { intake: packDef.intake, intake_version: packDef.version });
 
   /** scans clean and gate documents satisfied, so the gate cap cannot mask
    * intake movement — intake is the only variable */
@@ -114,33 +117,35 @@ describe("resolveAnswers → score() integration (the 1.4 contract)", () => {
 
   test("resolved answers feed the intake-sourced controls", () => {
     const { states, problems } = resolveAnswers(
-      sdaiaDef,
-      sdaiaAnswers({ "Q-PD-01": "yes", "Q-PD-05": "yes" }),
+      packDef,
+      packAnswers({ "Q-ART-23": "na", "Q-ART-25": "yes" }),
     );
     expect(problems).toEqual([]);
     const a = scoreWith(states);
-    expect(controlState(a, "SDAIA-PD-01")).toBe("satisfied");
-    expect(controlState(a, "SDAIA-PD-05")).toBe("satisfied");
+    // N/A is a scoping fact with nothing left to verify — clean.
+    expect(controlState(a, "PDPL-ART-23")).toBe("satisfied");
+    // Claiming the practice is in place is a self-declaration — partial.
+    expect(controlState(a, "PDPL-ART-25")).toBe("partial");
   });
 
   test("an empty answers file leaves intake controls open and scores strictly worse", () => {
-    const empty = scoreWith(resolveAnswers(sdaiaDef, sdaiaAnswers({})).states);
+    const empty = scoreWith(resolveAnswers(packDef, packAnswers({})).states);
     const filled = scoreWith(
       resolveAnswers(
-        sdaiaDef,
-        sdaiaAnswers(
+        packDef,
+        packAnswers(
           Object.fromEntries(
-            sdaiaDef.sections.flatMap((s) => s.questions.map((q) => [q.id, "yes"])),
+            packDef.sections.flatMap((s) => s.questions.map((q) => [q.id, "na"])),
           ),
         ),
       ).states,
     );
-    expect(controlState(empty, "SDAIA-PD-01")).toBe("open");
+    expect(controlState(empty, "PDPL-ART-23")).toBe("open");
     expect(filled.score).toBeGreaterThan(empty.score);
   });
 
   test("partial answer earns partial state on the control", () => {
-    const a = scoreWith(resolveAnswers(sdaiaDef, sdaiaAnswers({ "Q-PD-01": "partial" })).states);
-    expect(controlState(a, "SDAIA-PD-01")).toBe("partial");
+    const a = scoreWith(resolveAnswers(packDef, packAnswers({ "Q-ART-23": "partial" })).states);
+    expect(controlState(a, "PDPL-ART-23")).toBe("partial");
   });
 });

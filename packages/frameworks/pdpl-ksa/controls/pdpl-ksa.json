@@ -27,13 +27,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/Personal%20Data%20English%20V2-23April2023-%20Reviewed-.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-ART-04"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "disclosure-notice"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -72,13 +72,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/Personal%20Data%20English%20V2-23April2023-%20Reviewed-.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-ART-05"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -117,13 +117,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/Personal%20Data%20English%20V2-23April2023-%20Reviewed-.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-ART-07"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -207,13 +207,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/Personal%20Data%20English%20V2-23April2023-%20Reviewed-.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-ART-09"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -252,13 +252,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/Personal%20Data%20English%20V2-23April2023-%20Reviewed-.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-ART-10"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -297,13 +297,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/Personal%20Data%20English%20V2-23April2023-%20Reviewed-.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-ART-11"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -387,13 +387,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/Personal%20Data%20English%20V2-23April2023-%20Reviewed-.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-ART-13"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "disclosure-notice"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -432,13 +432,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/Personal%20Data%20English%20V2-23April2023-%20Reviewed-.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-ART-14"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -477,13 +477,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/Personal%20Data%20English%20V2-23April2023-%20Reviewed-.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-ART-15"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -522,13 +522,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/Personal%20Data%20English%20V2-23April2023-%20Reviewed-.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-ART-17"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -657,13 +657,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/Personal%20Data%20English%20V2-23April2023-%20Reviewed-.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-ART-20"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "incident-register"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -702,13 +702,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/Personal%20Data%20English%20V2-23April2023-%20Reviewed-.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-ART-21"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "disclosure-notice"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -1017,15 +1017,15 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/Personal%20Data%20English%20V2-23April2023-%20Reviewed-.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "scan",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [
           "data-residency-signal"
         ],
-        "intake_questions": [
-          "Q-ART-29"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -1064,13 +1064,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/Personal%20Data%20English%20V2-23April2023-%20Reviewed-.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-ART-30"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "ai-governance-policy"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -1154,13 +1154,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/Personal%20Data%20English%20V2-23April2023-%20Reviewed-.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-ART-41"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [

@@ -97,60 +97,78 @@ describe("runScore — the §5 1.6 teaser on the SDAIA checklist pack", () => {
     expect(clean.assessment.gap_plan.length).toBeLessThan(dirty.assessment.gap_plan.length);
   });
 
-  test("intake answers flow through --intake and move intake-sourced controls", async () => {
+  test("declared documents flow through --documents and move their whole control cluster", async () => {
+    // Artifact-first (PLAN §0.5): one document answer moves every control that
+    // names it. SDAIA's 58 per-control questions are gone; this is the channel
+    // that replaced them.
     const dir = await mkdtemp(join(tmpdir(), "complyloop-"));
-    const intakePath = join(dir, "answers.json");
+    const documentsPath = join(dir, "documents.json");
     await writeFile(
-      intakePath,
+      documentsPath,
       JSON.stringify({
-        intake: "sdaia-intake",
-        intake_version: "2025.1",
         client: "acme-fintech",
-        answered_at: ASSESSED_AT,
-        answers: { "Q-PD-01": "yes", "Q-PD-05": "yes" },
+        assessed_at: ASSESSED_AT,
+        documents: { "human-oversight-procedure": "satisfied", "training-record": "satisfied" },
       }),
     );
     const { assessment } = await runScore({
       findingsPath: await fixtureFindingsPath(),
-      intakePath,
+      documentsPath,
       assessedAt: ASSESSED_AT,
     });
     const state = (id: string) => assessment.controls.find((c) => c.id === id)!.state;
-    expect(state("SDAIA-PD-01")).toBe("satisfied");
-    expect(state("SDAIA-PD-05")).toBe("satisfied");
+    expect(state("SDAIA-PD-01")).toBe("satisfied"); // human-oversight-procedure
+    expect(state("SDAIA-PD-07")).toBe("satisfied"); // training-record
+    expect(state("SDAIA-DM-05")).toBe("satisfied"); // training-record, other end of the cluster
   });
 
-  test("an unanswered intake question reads open_reason 'unassessed', not 'confirmed_gap'", async () => {
-    // Regression: resolveAnswers() returns a full map over every question the
-    // DEFINITION declares (defaulting an unanswered one to "open" — correct
-    // for scoring). loadIntake used to forward that default as-is, which made
-    // every unanswered intake control look ANSWERED to open_reason's
-    // key-presence check — every intake gap in a report would read as a
-    // confirmed failure instead of "you haven't told us yet". The score must
-    // be identical either way; only open_reason should change.
+  test("a self-declared document is partial, never satisfied", async () => {
+    // The free tier cannot read the document, so it must not claim to have.
+    // Only a human or Phase 2 doc analysis writes `satisfied` (§6 2.1).
     const dir = await mkdtemp(join(tmpdir(), "complyloop-"));
-    const intakePath = join(dir, "answers.json");
+    const documentsPath = join(dir, "documents.json");
     await writeFile(
-      intakePath,
+      documentsPath,
       JSON.stringify({
-        intake: "sdaia-intake",
-        intake_version: "2025.1",
         client: "acme-fintech",
-        answered_at: ASSESSED_AT,
-        answers: { "Q-PD-01": "no" }, // answered "no" — a real, confirmed gap
+        assessed_at: ASSESSED_AT,
+        documents: { "human-oversight-procedure": "partial" },
       }),
     );
     const { assessment } = await runScore({
       findingsPath: await fixtureFindingsPath(),
-      intakePath,
+      documentsPath,
+      assessedAt: ASSESSED_AT,
+    });
+    expect(assessment.controls.find((c) => c.id === "SDAIA-PD-01")!.state).toBe("partial");
+  });
+
+  test("an artifact nobody was asked about reads 'unassessed', one answered 'no' reads 'confirmed_gap'", async () => {
+    // The distinction that keeps the report honest: "you have not told us yet"
+    // is not "we checked and it falls short". Both earn zero; only the client
+    // action differs.
+    const dir = await mkdtemp(join(tmpdir(), "complyloop-"));
+    const documentsPath = join(dir, "documents.json");
+    await writeFile(
+      documentsPath,
+      JSON.stringify({
+        client: "acme-fintech",
+        assessed_at: ASSESSED_AT,
+        // answered "we do not have one" — a real, confirmed gap
+        documents: { "human-oversight-procedure": "open" },
+      }),
+    );
+    const { assessment } = await runScore({
+      findingsPath: await fixtureFindingsPath(),
+      documentsPath,
       assessedAt: ASSESSED_AT,
     });
     const control = (id: string) => assessment.controls.find((c) => c.id === id)!;
     expect(control("SDAIA-PD-01").state).toBe("open");
     expect(control("SDAIA-PD-01").open_reason).toBe("confirmed_gap");
-    // SDAIA-PD-05 was never in the answers file — unanswered, not failed
-    expect(control("SDAIA-PD-05").state).toBe("open");
-    expect(control("SDAIA-PD-05").open_reason).toBe("unassessed");
+    // training-record was never answered — unanswered, not failed
+    expect(control("SDAIA-PD-07").state).toBe("open");
+    expect(control("SDAIA-PD-07").open_reason).toBe("unassessed");
   });
 });
 

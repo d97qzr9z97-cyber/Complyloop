@@ -8,8 +8,10 @@ import {
   AnswersFile,
   IntakeDefinition,
   QUIT,
+  artifactQuestions,
   intakeProgress,
   resolveAnswers,
+  runArtifacts,
   runIntake,
   type AskFn,
   type IntakePrompt,
@@ -17,7 +19,7 @@ import {
 
 const here = dirname(fileURLToPath(import.meta.url));
 const def = IntakeDefinition.parse(
-  JSON.parse(readFileSync(join(here, "..", "definitions", "sdaia-intake.json"), "utf-8")),
+  JSON.parse(readFileSync(join(here, "..", "definitions", "pdpl-ksa-intake.json"), "utf-8")),
 );
 const pack = FrameworkPack.parse(
   JSON.parse(readFileSync(join(here, "../../frameworks/sdaia/controls/sdaia-ethics.json"), "utf-8")),
@@ -98,13 +100,13 @@ describe("runIntake — walking the questionnaire", () => {
   });
 
   test("QUIT stops early and keeps what was already answered", async () => {
-    const { ask, seen } = scripted((p) => (p.index <= 5 ? "1" : QUIT));
+    const { ask, seen } = scripted((p) => (p.index <= 2 ? "1" : QUIT));
     const out = await runIntake({ definition: def, ask, client: "acme", answeredAt: AT });
 
     expect(out.stoppedEarly).toBe(true);
-    expect(out.answeredNow).toBe(5);
-    expect(seen).toHaveLength(6); // 5 answered + the one that quit
-    expect(Object.keys(out.answers.answers)).toHaveLength(5);
+    expect(out.answeredNow).toBe(2);
+    expect(seen).toHaveLength(3); // 2 answered + the one that quit
+    expect(Object.keys(out.answers.answers)).toHaveLength(2);
     expect(() => AnswersFile.parse(out.answers)).not.toThrow();
   });
 
@@ -145,7 +147,7 @@ describe("runIntake — resuming", () => {
   test("skipAnswered jumps straight to the unanswered questions", async () => {
     const partial = await runIntake({
       definition: def,
-      ask: scripted((p) => (p.index <= 10 ? "1" : QUIT)).ask,
+      ask: scripted((p) => (p.index <= 2 ? "1" : QUIT)).ask,
       client: "acme",
       answeredAt: AT,
     });
@@ -161,7 +163,7 @@ describe("runIntake — resuming", () => {
     });
 
     const total = def.sections.reduce((n, s) => n + s.questions.length, 0);
-    expect(seen).toHaveLength(total - 10);
+    expect(seen).toHaveLength(total - 2);
     expect(seen[0]!.question.id).not.toBe(def.sections[0]!.questions[0]!.id);
     expect(resumed.unanswered).toEqual([]);
   });
@@ -192,48 +194,68 @@ describe("intakeProgress", () => {
     expect(intakeProgress(def, undefined).answered).toBe(0);
     const partial = await runIntake({
       definition: def,
-      ask: scripted((p) => (p.index <= 7 ? "1" : QUIT)).ask,
+      ask: scripted((p) => (p.index <= 2 ? "1" : QUIT)).ask,
       client: "acme",
       answeredAt: AT,
     });
     const p = intakeProgress(def, partial.answers);
-    expect(p.answered).toBe(7);
+    expect(p.answered).toBe(2);
     expect(p.total).toBe(def.sections.reduce((n, s) => n + s.questions.length, 0));
   });
 });
 
-describe("the point of all this: intake lifts coverage past the scoreable line", () => {
-  test("a full 'yes' run takes SDAIA from unscoreable to a real score, with no API call", async () => {
-    const out = await runIntake({
-      definition: def,
-      ask: scripted(() => "1").ask,
-      client: "acme",
-      answeredAt: AT,
-    });
-    const intake = resolveAnswers(def, out.answers).states;
-
-    // A real scan reports every detector — fired or not — so all 8 are present.
-    // (Supplying only one leaves the other scan controls unassessed and lands
-    // coverage at ~71%, which is why this fixture matters.)
-    const detector_findings = Object.fromEntries(
-      ["unlogged-model-call","pii-in-prompt","unpinned-model","no-eval-tests",
-       "no-human-checkpoint","missing-disclosure","data-residency-signal","no-kill-switch"]
-        .map((d) => [d, d === "unlogged-model-call"]),
+describe("the point of all this: the artifact questionnaire lifts coverage past the scoreable line", () => {
+  /** What makes the free tier work (PLAN §0.1): a scan alone reaches ~12%
+   * coverage and no score shows. Declaring the documents you hold — about ten
+   * questions, no server, no model — takes it past the scoreable line.
+   *
+   * Nothing here reaches `satisfied`: a declaration is a claim. The score that
+   * appears is built from `partial`s, which is the honest number and the §1.5
+   * sales conversation ("here is which of those claims has evidence"). */
+  test("declaring the documents takes SDAIA from unscoreable to a real score, with no API call", async () => {
+    const sdaiaPack = FrameworkPack.parse(
+      JSON.parse(
+        readFileSync(join(here, "../../frameworks/sdaia/controls/sdaia-ethics.json"), "utf-8"),
+      ),
     );
+    const detector_findings = Object.fromEntries(
+      [...new Set(sdaiaPack.controls.flatMap((c) => c.satisfied_by.detectors))].map((d) => [d, false]),
+    );
+    const questions = artifactQuestions([sdaiaPack]);
+    // The whole point: ten-ish questions, not fifty-eight.
+    expect(questions.length).toBeLessThan(12);
+
+    const declared = await runArtifacts({
+      questions,
+      client: "acme",
+      assessedAt: AT,
+      ask: async () => "1", // "yes, we have this"
+    });
+
+    const profile = { risk_tier: "high" as const, system_kinds: ["llm_api" as const] };
     const scanOnly = score({
-      client: "acme", assessed_at: AT, pack,
-      profile: { risk_tier: "high", system_kinds: ["llm_api"] },
+      client: "acme", assessed_at: AT, pack: sdaiaPack, profile,
       evidence: { detector_findings, intake: {}, documents: {} },
     });
-    const withIntake = score({
-      client: "acme", assessed_at: AT, pack,
-      profile: { risk_tier: "high", system_kinds: ["llm_api"] },
-      evidence: { detector_findings, intake, documents: {} },
+    const withDocs = score({
+      client: "acme", assessed_at: AT, pack: sdaiaPack, profile,
+      evidence: {
+        detector_findings,
+        intake: {},
+        documents: declared.documents.documents as Record<string, "open" | "partial" | "satisfied">,
+      },
     });
 
     expect(scanOnly.coverage!.scoreable).toBe(false);
-    expect(withIntake.coverage!.scoreable).toBe(true);
-    expect(withIntake.coverage!.assessed_weight_share).toBeGreaterThan(0.8);
-    expect(withIntake.score).toBeGreaterThan(scanOnly.score);
+    expect(withDocs.coverage!.scoreable).toBe(true);
+    expect(withDocs.coverage!.assessed_weight_share).toBeGreaterThan(0.8);
+    expect(withDocs.score).toBeGreaterThan(scanOnly.score);
+    // Declared is never verified: no artifact-only control reaches satisfied.
+    for (const c of withDocs.controls)
+      if (c.state === "satisfied")
+        expect(
+          sdaiaPack.controls.find((x) => x.id === c.id)!.satisfied_by.detectors.length,
+          `${c.id} reached satisfied on a self-declaration`,
+        ).toBeGreaterThan(0);
   });
 });

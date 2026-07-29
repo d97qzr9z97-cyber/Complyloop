@@ -4,7 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type * as readline from "node:readline/promises";
 import { describe, expect, test } from "vitest";
-import { AnswersFile } from "@complyloop/intake";
+import { AnswersFile, artifactQuestions } from "@complyloop/intake";
+import { DocumentsFile, FrameworkPack } from "@complyloop/shared";
 import {
   KNOWN_FRAMEWORKS,
   answersPathFor,
@@ -13,11 +14,20 @@ import {
   runInteractiveIntake,
   runScan,
   runScore,
+  documentsPathFor,
+  formatArtifactPrompt,
+  runInteractiveArtifacts,
 } from "../src/index.js";
 import { FIXTURE_DIR, fakeDetection, fakeEngine } from "./helpers.js";
 
 const AT = "2026-07-26T00:00:00.000Z";
-const sdaia = KNOWN_FRAMEWORKS.find((f) => f.id === "sdaia")!;
+// PDPL is the only pack that still asks questions: SDAIA is entirely
+// artifact-evidenced now (PLAN §0.5), and its PDPL_QUESTIONS-question definition is gone.
+// What survives here are the five PDPL activity-gated articles — business
+// facts ("do you process Health Data?") that no document can answer.
+const pdpl = KNOWN_FRAMEWORKS.find((f) => f.id === "pdpl-ksa")!;
+const PDPL_DEF = pdpl.intakeDefPath!;
+const PDPL_QUESTIONS = 5;
 
 const scriptedRl = (answers: string[]): readline.Interface => {
   let i = 0;
@@ -29,7 +39,7 @@ const scriptedRl = (answers: string[]): readline.Interface => {
 
 async function tmpAnswersPath(): Promise<string> {
   const dir = await mkdtemp(join(tmpdir(), "complyloop-intake-"));
-  return join(dir, ".complyloop", "intake-answers-sdaia.json");
+  return join(dir, ".complyloop", "intake-answers-pdpl-ksa.json");
 }
 
 describe("answersPathFor", () => {
@@ -48,7 +58,7 @@ describe("runInteractiveIntake", () => {
     const answersPath = await tmpAnswersPath();
     const out: string[] = [];
     const result = await runInteractiveIntake({
-      definitionPath: sdaia.intakeDefPath,
+      definitionPath: PDPL_DEF,
       answersPath,
       client: "acme",
       answeredAt: AT,
@@ -69,7 +79,7 @@ describe("runInteractiveIntake", () => {
   test("'q' stops early and still saves what was answered", async () => {
     const answersPath = await tmpAnswersPath();
     const result = await runInteractiveIntake({
-      definitionPath: sdaia.intakeDefPath,
+      definitionPath: PDPL_DEF,
       answersPath,
       client: "acme",
       answeredAt: AT,
@@ -80,7 +90,7 @@ describe("runInteractiveIntake", () => {
 
     expect(result.stoppedEarly).toBe(true);
     expect(Object.keys(result.answers.answers)).toHaveLength(3);
-    // the point: quitting at question 4 of 58 must not lose the first three
+    // the point: quitting at question 4 of PDPL_QUESTIONS must not lose the first three
     const onDisk = await loadAnswersIfPresent(answersPath);
     expect(Object.keys(onDisk!.answers)).toHaveLength(3);
   });
@@ -88,7 +98,7 @@ describe("runInteractiveIntake", () => {
   test("resuming skips what is answered and appends the rest", async () => {
     const answersPath = await tmpAnswersPath();
     const first = await runInteractiveIntake({
-      definitionPath: sdaia.intakeDefPath,
+      definitionPath: PDPL_DEF,
       answersPath,
       client: "acme",
       answeredAt: AT,
@@ -100,7 +110,7 @@ describe("runInteractiveIntake", () => {
 
     const out: string[] = [];
     const resumed = await runInteractiveIntake({
-      definitionPath: sdaia.intakeDefPath,
+      definitionPath: PDPL_DEF,
       answersPath,
       client: "acme",
       answeredAt: AT,
@@ -122,7 +132,7 @@ describe("runInteractiveIntake", () => {
     expect(await loadAnswersIfPresent(answersPath)).toBeUndefined();
     // and a run over it still completes rather than throwing mid-flow
     const result = await runInteractiveIntake({
-      definitionPath: sdaia.intakeDefPath,
+      definitionPath: PDPL_DEF,
       answersPath,
       client: "acme",
       answeredAt: AT,
@@ -146,7 +156,7 @@ describe("formatPrompt", () => {
             { value: "no", label_en: "No", state: "open" },
           ],
         },
-        index: 3, total: 58, section: "Phase 1 — Plan & Design",
+        index: 3, total: PDPL_QUESTIONS, section: "Phase 1 — Plan & Design",
         choices: [
           { key: "1", label: "Yes — in place and evidenced", value: "yes" },
           { key: "2", label: "No", value: "no" },
@@ -154,7 +164,7 @@ describe("formatPrompt", () => {
       },
       false,
     );
-    expect(text).toContain("[3/58]");
+    expect(text).toContain("[3/5]");
     expect(text).toContain("Phase 1 — Plan & Design");
     expect(text).toContain("Did you design human oversight?");
     expect(text).toContain("1. Yes — in place and evidenced");
@@ -171,7 +181,7 @@ describe("formatPrompt", () => {
             { value: "no", label_en: "No", state: "open" },
           ],
         },
-        index: 1, total: 58, section: "S", existing: "yes",
+        index: 1, total: PDPL_QUESTIONS, section: "S", existing: "yes",
         choices: [
           { key: "1", label: "Yes", value: "yes" },
           { key: "2", label: "No", value: "no" },
@@ -184,8 +194,8 @@ describe("formatPrompt", () => {
   });
 });
 
-describe("the payoff: intake makes a real scan scoreable", () => {
-  test("scan alone is unscoreable; scan + answered intake produces a score", async () => {
+describe("the payoff: the artifact questionnaire makes a real scan scoreable", () => {
+  test("scan alone is unscoreable; scan + declared documents produces a score", async () => {
     const dir = await mkdtemp(join(tmpdir(), "complyloop-payoff-"));
     const findingsPath = join(dir, "findings.json");
     await runScan({
@@ -200,97 +210,110 @@ describe("the payoff: intake makes a real scan scoreable", () => {
     const before = await runScore({ findingsPath, assessedAt: AT });
     expect(before.assessment.coverage!.scoreable).toBe(false);
 
-    const answersPath = answersPathFor(findingsPath, "sdaia");
-    await runInteractiveIntake({
-      definitionPath: sdaia.intakeDefPath,
-      answersPath,
+    // Artifact-first: ~10 questions about the documents the client holds, not
+    // 58 about individual controls. Answering "yes" to all of them declares
+    // the evidence exists — unverified, so every cluster lands on `partial`.
+    const pack = FrameworkPack.parse(
+      JSON.parse(await readFile(KNOWN_FRAMEWORKS.find((f) => f.id === "sdaia")!.packPath, "utf-8")),
+    );
+    const questions = artifactQuestions([pack]);
+    expect(questions.length).toBeLessThan(12);
+
+    const documentsPath = documentsPathFor(findingsPath);
+    await runInteractiveArtifacts({
+      questions,
+      documentsPath,
       client: "acme-fintech",
-      answeredAt: AT,
-      rl: scriptedRl(Array(200).fill("1")),
+      assessedAt: AT,
+      rl: scriptedRl(Array(questions.length).fill("1")),
       tty: false,
       out: () => {},
     });
 
-    const after = await runScore({
-      findingsPath,
-      intakePath: answersPath,
-      intakeDefPath: sdaia.intakeDefPath,
-      assessedAt: AT,
-    });
+    const after = await runScore({ findingsPath, documentsPath, assessedAt: AT });
 
     expect(after.assessment.coverage!.scoreable).toBe(true);
     expect(after.assessment.coverage!.assessed_weight_share).toBeGreaterThan(0.8);
     expect(after.assessment.score).toBeGreaterThan(before.assessment.score);
+    // Declared, not verified: nothing self-declared reaches `satisfied`.
+    for (const c of after.assessment.controls)
+      if (c.state === "satisfied")
+        expect(
+          pack.controls.find((p) => p.id === c.id)!.satisfied_by.detectors.length,
+          `${c.id} reached satisfied without a detector backing it`,
+        ).toBeGreaterThan(0);
     // and it happened with no network call of any kind
   });
 });
 
-describe("adaptive intake — the scan trims the questionnaire", () => {
-  /** The five SDAIA hybrid controls carry both a detector and a question. A
-   *  detector that fired has already evidenced the gap, and scoring takes the
-   *  worst state across channels, so the answer cannot lift the control. The
-   *  question is dropped — and the control stays open, never satisfied. */
-  const HYBRID_DETECTORS = [
-    "data-residency-signal",
-    "no-eval-tests",
-    "unpinned-model",
-    "pii-in-prompt",
-  ];
+describe("artifact questionnaire — the terminal side", () => {
+  const sdaiaPack = () =>
+    readFile(KNOWN_FRAMEWORKS.find((f) => f.id === "sdaia")!.packPath, "utf-8").then((s) =>
+      FrameworkPack.parse(JSON.parse(s)),
+    );
 
-  test("with no scan on hand, every question is still asked", async () => {
-    const answersPath = await tmpAnswersPath();
-    const result = await runInteractiveIntake({
-      definitionPath: sdaia.intakeDefPath,
-      answersPath,
-      client: "acme",
-      answeredAt: AT,
-      rl: scriptedRl(["q"]),
-      tty: false,
-      out: () => {},
-    });
-    expect(result.total).toBe(58);
-    expect(result.hidden).toEqual([]);
+  test("documentsPathFor is ONE file per project, not per framework", () => {
+    // The opposite of the answers file: an impact assessment is the same
+    // document whether SDAIA or PDPL asks for it, so answering once counts
+    // for both.
+    expect(documentsPathFor("/proj/.complyloop/findings.json")).toBe(
+      "/proj/.complyloop/documents.json",
+    );
   });
 
-  test("fired detectors drop their questions, and those controls stay unanswered", async () => {
-    const answersPath = await tmpAnswersPath();
-    const findings = Object.fromEntries(HYBRID_DETECTORS.map((d) => [d, true]));
-    const result = await runInteractiveIntake({
-      definitionPath: sdaia.intakeDefPath,
-      answersPath,
+  test("walks the artifacts, writes a valid DocumentsFile, and nothing reaches satisfied", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "complyloop-artifacts-"));
+    const documentsPath = join(dir, ".complyloop", "documents.json");
+    const questions = artifactQuestions([await sdaiaPack()]);
+    const out: string[] = [];
+
+    const result = await runInteractiveArtifacts({
+      questions,
+      documentsPath,
       client: "acme",
-      answeredAt: AT,
-      rl: scriptedRl(["q"]),
+      assessedAt: AT,
+      rl: scriptedRl(Array(questions.length).fill("1")),
       tty: false,
-      findings,
-      out: () => {},
+      out: (s) => out.push(s),
     });
 
-    expect(result.total).toBeLessThan(58);
-    expect(result.hidden.length).toBe(58 - result.total);
-    for (const h of result.hidden) expect(h.why.reason).toBe("scan_answered");
-    // The load-bearing assertion: not asked is not answered.
-    const saved = await loadAnswersIfPresent(answersPath);
-    for (const h of result.hidden) {
-      expect(saved?.answers[h.id]).toBeUndefined();
-      expect(result.unanswered).toContain(h.id);
-    }
+    expect(existsSync(documentsPath)).toBe(true);
+    const onDisk = DocumentsFile.parse(JSON.parse(await readFile(documentsPath, "utf-8")));
+    expect(onDisk.documents).toEqual(result.documents.documents);
+    expect(Object.values(onDisk.documents)).not.toContain("satisfied");
+    expect(out).toHaveLength(questions.length);
   });
 
-  test("silent detectors hide nothing — detector silence is not evidence", async () => {
-    const answersPath = await tmpAnswersPath();
-    const findings = Object.fromEntries(HYBRID_DETECTORS.map((d) => [d, false]));
-    const result = await runInteractiveIntake({
-      definitionPath: sdaia.intakeDefPath,
-      answersPath,
+  test("'q' stops early and still saves what was answered", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "complyloop-artifacts-"));
+    const documentsPath = join(dir, ".complyloop", "documents.json");
+    const questions = artifactQuestions([await sdaiaPack()]);
+
+    const result = await runInteractiveArtifacts({
+      questions,
+      documentsPath,
       client: "acme",
-      answeredAt: AT,
-      rl: scriptedRl(["q"]),
+      assessedAt: AT,
+      rl: scriptedRl(["1", "1", "q"]),
       tty: false,
-      findings,
       out: () => {},
     });
-    expect(result.total).toBe(58);
-    expect(result.hidden).toEqual([]);
+
+    expect(result.stoppedEarly).toBe(true);
+    const onDisk = DocumentsFile.parse(JSON.parse(await readFile(documentsPath, "utf-8")));
+    expect(Object.keys(onDisk.documents)).toHaveLength(2);
+  });
+
+  test("a discovered file is shown for confirmation, not treated as the answer", async () => {
+    const questions = artifactQuestions([await sdaiaPack()], [
+      { artifact_type: "impact-assessment", path: "docs/impact-assessment.md" },
+    ]);
+    const impact = questions.find((q) => q.artifact === "impact-assessment")!;
+    const rendered = formatArtifactPrompt(
+      { question: impact, index: 1, total: questions.length, choices: [] },
+      false,
+    );
+    expect(rendered).toContain("found in your repo: docs/impact-assessment.md");
+    expect(rendered).toContain(`covers ${impact.controls.length} controls`);
   });
 });

@@ -100,6 +100,38 @@ CONDITIONAL_NA_LABEL = {
     "28": "Not applicable — we do not copy official documents",
 }
 
+# --- Artifact-first intake (PLAN §0.5) -------------------------------------
+# Same move as the SDAIA pack: ask about the documents a controller holds, not
+# once per article. Each article names the artifact that would evidence it, and
+# a client declaration resolves the cluster to `partial` (unverified) through
+# the DOCUMENT channel — the same channel Phase 2 doc analysis later writes a
+# verdict to, so verification can raise it.
+#
+# The five CONDITIONAL_ARTICLES below are deliberately NOT in here. "Do you
+# process Health Data?" is a fact about the business, not a document; no
+# artifact can answer it, and the N/A option is the whole point. They stay as
+# real questions on the intake channel.
+#
+# *** AUTHORED, NOT SOURCED *** — the PDPL names no artifacts. Same review
+# burden as the weights (§9).
+ARTIFACT = {
+    "04": "disclosure-notice",       # the five rights, published and operable
+    "05": "data-protection-record",  # consent capture + withdrawal
+    "07": "data-protection-record",  # no consent-for-service bundling
+    "09": "data-protection-record",  # grounds for restricting access requests
+    "10": "data-protection-record",  # secondary-use exceptions
+    "11": "data-protection-record",  # purpose limitation / minimization audit
+    "13": "disclosure-notice",       # collection notice
+    "14": "data-protection-record",  # accuracy verification
+    "15": "data-protection-record",  # disclosure-ground gate
+    "17": "data-protection-record",  # correction propagation downstream
+    "20": "incident-register",       # breach notification
+    "21": "disclosure-notice",       # published response-time SLA
+    "29": "data-protection-record",  # cross-border adequacy basis (also scanned)
+    "30": "ai-governance-policy",    # DPO appointment
+    "41": "data-protection-record",  # post-termination confidentiality
+}
+
 PILLARS = {
     "lawful_basis": "lawful_basis",
     "rights": "data_subject_rights",
@@ -287,9 +319,20 @@ def control(article, pillar_key, weight_class, source, requirement, action,
     cid = f"PDPL-ART-{article}"
     gate = article in GATES
     weight = GATE_WEIGHT if gate else WEIGHT[weight_class]
-    artifact_types = [artifact_type] if artifact_type else []
+    artifact_types = [artifact_type] if artifact_type else ([ARTIFACT[article]] if article in ARTIFACT else [])
     detectors = [detector] if detector else []
     qid = f"Q-ART-{article}"
+    # Only the activity-gated articles keep a question — see the ARTIFACT note.
+    asks_question = article in CONDITIONAL_ARTICLES
+    if not artifact_types and not asks_question and not detectors:
+        raise SystemExit(f"Article {article} has no evidence channel at all")
+    if artifact_types and asks_question:
+        raise SystemExit(f"Article {article} declares both an artifact and an activity question — "
+                         "the worst-across rule would let the artifact veto a legitimate N/A")
+    # `evidence_source` is a label only (§0.3.3); the worst state across every
+    # declared channel is what scores. Remediation stays on the original class.
+    remediation = source
+    source = "document" if artifact_types else "intake" if asks_question else "scan"
     return {
         "id": cid,
         "framework": "pdpl-ksa",
@@ -314,7 +357,7 @@ def control(article, pillar_key, weight_class, source, requirement, action,
             "detectors": detectors,
             # Hybrids carry BOTH a detector and a question: scoring takes the
             # worst state across every declared channel (see SCAN_NEEDS_INTAKE).
-            "intake_questions": [qid] if source == "intake" or article in SCAN_NEEDS_INTAKE else [],
+            "intake_questions": [qid] if asks_question else [],
             "artifact_types": artifact_types,
         },
         "applicability": {
@@ -323,12 +366,12 @@ def control(article, pillar_key, weight_class, source, requirement, action,
         },
         "weight": weight,
         "gate": gate,
-        "effort_days": EFFORT[source],
-        "remediation_type": REMEDIATION[source],
+        "effort_days": EFFORT[remediation],
+        "remediation_type": REMEDIATION[remediation],
         "remediation_en": f"Evidence PDPL Article {int(article)}: {requirement}",
         "action_en": action,
         "artifact_en": artifact_en if artifact_en else "a documented process or record evidencing the control",
-        "acceptance_en": acceptance_en if acceptance_en else acceptance_for(source),
+        "acceptance_en": acceptance_en if acceptance_en else acceptance_for(remediation),
         "owner_role": owner_role,
         "status": "draft",
     }
@@ -358,8 +401,12 @@ for c in pack["controls"]:
     help_en = f"PDPL · {c['citation']['section']}"
     if c["satisfied_by"]["detectors"]:
         help_en += " · also scanned — a code finding can fail this independently of your answer"
+    # A self-declared practice is a claim, not evidence: "yes" resolves to
+    # `partial` exactly as a self-declared document does (§0.5 item 3). Only
+    # the N/A is `satisfied`, because "we do not process Health Data" is a
+    # scoping FACT with nothing left to verify, not an evidence claim.
     options = [
-        {"value": "yes", "label_en": "Yes — in place and evidenced", "state": "satisfied"},
+        {"value": "yes", "label_en": "Yes — in place and evidenced", "state": "partial"},
     ]
     # Only activity-gated articles may be dismissed as not applicable. Offering
     # N/A on a universal obligation (consent, security, rights) would let a
@@ -381,13 +428,6 @@ for c in pack["controls"]:
         "help_en": help_en,
         "control_refs": [c["id"]],
     }
-    # Adaptive intake (PLAN §0.5) — see the SDAIA build script's note. ART-29's
-    # detector firing is a confirmed cross-border gap; the question cannot lift
-    # it, so it is not asked.
-    if c["satisfied_by"]["detectors"]:
-        question["ask_when"] = [
-            {"when": "scan_silent", "detectors": c["satisfied_by"]["detectors"]}
-        ]
     question["options"] = options
     sections_map.setdefault("S-ART", []).append(question)
 

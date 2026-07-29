@@ -6,8 +6,6 @@ import { runScan, runScore, runReport } from "../src/index.js";
 
 const ASSESSED_AT = "2026-07-21T00:00:00.000Z";
 const FIXTURE_DIR = new URL("../../../e2e/fixtures/acme-fintech", import.meta.url).pathname;
-const INTAKE_PATH = new URL("../../../e2e/fixtures/acme-fintech/intake-answers.json", import.meta.url)
-  .pathname;
 const DOCS_RED_PATH = new URL("../../../e2e/fixtures/acme-fintech/documents-red.json", import.meta.url)
   .pathname;
 const DOCS_GREEN_PATH = new URL(
@@ -152,7 +150,7 @@ describe("e2e: acme-fintech red → green", () => {
     expect(pd14?.state).not.toBe("satisfied");
   });
 
-  test("anti-gaming: a weak impact assessment does not clear PD-14 even with clean code and full intake", async () => {
+  test("anti-gaming: a weak impact assessment does not clear PD-14 even with clean code and an approved governance policy", async () => {
     const cleanDir = await buildCleanFixture();
     const dir = await mkdtemp(join(tmpdir(), "complyloop-anti-"));
     const findingsPath = join(dir, "findings.json");
@@ -160,7 +158,6 @@ describe("e2e: acme-fintech red → green", () => {
 
     const { assessment } = await runScore({
       findingsPath,
-      intakePath: INTAKE_PATH,
       documentsPath: DOCS_RED_PATH,
       assessedAt: ASSESSED_AT,
     });
@@ -192,7 +189,6 @@ describe("e2e: acme-fintech red → green", () => {
 
     const green = await runScore({
       findingsPath: greenFindings,
-      intakePath: INTAKE_PATH,
       documentsPath: DOCS_GREEN_PATH,
       assessedAt: ASSESSED_AT,
     });
@@ -238,7 +234,8 @@ describe("e2e: acme-fintech red → green", () => {
     expect(stateOf(red.assessment, "SDAIA-PD-04")).toBe("open"); // no-kill-switch
     expect(stateOf(green.assessment, "SDAIA-PD-04")).toBe("satisfied");
 
-    // Intake-sourced controls close en masse; spot-check a few.
+    // Artifact-evidenced controls close en masse once their document is
+    // accepted; spot-check a few clusters.
     expect(stateOf(red.assessment, "SDAIA-PD-01")).toBe("open");
     expect(stateOf(green.assessment, "SDAIA-PD-01")).toBe("satisfied");
     expect(stateOf(red.assessment, "SDAIA-PD-05")).toBe("open");
@@ -259,7 +256,6 @@ describe("e2e: acme-fintech red → green", () => {
 
     const { assessment, htmlPath } = await runReport({
       findingsPath,
-      intakePath: INTAKE_PATH,
       documentsPath: DOCS_GREEN_PATH,
       assessedAt: ASSESSED_AT,
     });

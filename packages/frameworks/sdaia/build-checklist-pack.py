@@ -182,6 +182,79 @@ DOCUMENT = {
     "DM.17": ["incident-register"],
 }
 
+# --- Artifact-first intake (PLAN §0.5) -------------------------------------
+# Asking one question per control means 58 questions, which is where people
+# quit. Clients do not hold 58 separate answers — they hold a handful of
+# documents, and each document evidences a cluster of controls. So the
+# questionnaire asks about ARTIFACTS, and every control names the artifact that
+# would evidence it.
+#
+# Consequence for scoring: a control's evidence channel is the document
+# channel, not a per-control intake answer. A client declaring "we have an
+# impact assessment" resolves the whole cluster to `partial` (half weight,
+# flagged unverified — §0.5 item 3); only a human or Phase 2 doc analysis
+# writing `satisfied` to the same channel lifts it. Claim and verdict share a
+# channel deliberately: scoring takes the WORST state across channels, so a
+# claim recorded in a different channel would cap the control forever and
+# verification could never raise it.
+#
+# *** THIS MAPPING IS A COMPLIANCE JUDGEMENT AND IS NOT IN THE SOURCE. ***
+# Annexure C names no artifacts. Each assignment below answers "if an assessor
+# asked you to prove this question, what would you hand them?" — defensible,
+# but authored here, not transcribed. It carries the same review burden as the
+# weights (§9). The clustering also means ONE answer moves many controls:
+# impact-assessment alone carries ~20 of the 75, so a single keystroke is
+# load-bearing. The report itemizes which controls each answer moved so a
+# reviewer can challenge the claim and see everything it touched.
+ARTIFACT = {
+    # Plan & Design
+    "PD.1": "human-oversight-procedure", "PD.3": "ai-governance-policy",
+    "PD.5": "data-protection-record", "PD.6": "ai-governance-policy",
+    "PD.7": "training-record", "PD.8": "ai-governance-policy",
+    "PD.9": "ai-governance-policy", "PD.10": "impact-assessment",
+    "PD.11": "impact-assessment", "PD.12": "impact-assessment",
+    "PD.13": "ai-governance-policy", "PD.14": "impact-assessment",
+    "PD.15": "impact-assessment", "PD.16": "data-protection-record",
+    "PD.17": "data-protection-record", "PD.19": "impact-assessment",
+    "PD.20": "impact-assessment", "PD.21": "impact-assessment",
+    "PD.22": "impact-assessment", "PD.23": "ai-governance-policy",
+    "PD.24": "ai-system-inventory", "PD.25": "disclosure-notice",
+    "PD.26": "impact-assessment", "PD.27": "data-protection-record",
+    "PD.28": "data-protection-record",
+    # Prepare Input Data
+    "PID.1": "data-protection-record", "PID.2": "data-protection-record",
+    "PID.3": "data-protection-record", "PID.4": "data-protection-record",
+    "PID.5": "data-protection-record", "PID.6": "testing-record",
+    "PID.7": "testing-record", "PID.8": "impact-assessment",
+    "PID.9": "testing-record", "PID.10": "impact-assessment",
+    "PID.11": "data-protection-record", "PID.12": "impact-assessment",
+    "PID.13": "ai-system-inventory", "PID.14": "testing-record",
+    # Build & Validate
+    "BV.1": "testing-record", "BV.2": "incident-register",
+    "BV.3": "incident-register", "BV.4": "disclosure-notice",
+    "BV.5": "ai-system-inventory", "BV.6": "ai-system-inventory",
+    "BV.7": "testing-record", "BV.8": "testing-record",
+    "BV.9": "testing-record", "BV.10": "impact-assessment",
+    "BV.11": "testing-record", "BV.12": "impact-assessment",
+    "BV.13": "impact-assessment",
+    # Deploy & Monitor
+    "DM.2": "impact-assessment", "DM.3": "testing-record",
+    "DM.4": "testing-record", "DM.5": "training-record",
+    "DM.6": "impact-assessment", "DM.7": "disclosure-notice",
+    "DM.8": "incident-register", "DM.9": "testing-record",
+    "DM.10": "impact-assessment", "DM.11": "testing-record",
+    "DM.12": "disclosure-notice", "DM.13": "impact-assessment",
+    "DM.14": "impact-assessment", "DM.15": "incident-register",
+    "DM.16": "ai-system-inventory", "DM.17": "incident-register",
+    "DM.18": "disclosure-notice", "DM.19": "data-protection-record",
+    "DM.20": "impact-assessment",
+}
+
+# The four pure-scan controls are evidenced by detector silence alone and get
+# no artifact: PD.2 (human intervention), PD.4 (abort path), PD.18 (audit log),
+# DM.1 (end-user disclosure). See the SCAN_NEEDS_INTAKE note for the criterion.
+SCAN_ONLY = set(SCAN) - SCAN_NEEDS_INTAKE
+
 # Gates cap the score at 49 while open. Deliberately few: the two foundations an
 # assessor asks for first — who is accountable, and was impact assessed.
 GATES = {"PD.3", "PD.14"}
@@ -399,11 +472,22 @@ def acceptance_for(code, source, binding):
 def control(code, binding, principle, question):
     prefix, num = code.split(".")
     stage, phase_label = PHASES[prefix]
-    source = "scan" if code in SCAN else "document" if code in DOCUMENT else "intake"
-    qid = f"Q-{prefix}-{int(num):02d}"
+    # How the control is REMEDIATED — unchanged, and deliberately separate from
+    # how it is evidenced. "Establish a stakeholder-participation mechanism" is
+    # still a process change even though the artifact proving it is a policy;
+    # relabelling it "document" would tell the client to write a file when they
+    # need to change a practice.
+    remediation = "scan" if code in SCAN else "document" if code in DOCUMENT else "intake"
 
     weight = 9 if code in GATES else 7 if binding else 5
-    artifact_types = DOCUMENT.get(code, [])
+    artifact_types = [ARTIFACT[code]] if code in ARTIFACT else []
+    if not artifact_types and code not in SCAN_ONLY:
+        raise SystemExit(f"control {code} has no artifact and is not pure-scan — it would be unevidenceable")
+    if code in DOCUMENT and ARTIFACT.get(code) != DOCUMENT[code][0]:
+        raise SystemExit(f"control {code}: ARTIFACT and DOCUMENT disagree on the artifact type")
+    # The channel that can SATISFY it. `evidence_source` is a label only
+    # (§0.3.3) — the worst state across every declared channel is what scores.
+    source = "document" if artifact_types else "scan"
     if code not in ACTION:
         raise SystemExit(f"missing ACTION remediation text for control {code}")
     return {
@@ -426,10 +510,12 @@ def control(code, binding, principle, question):
         "evidence_source": source,
         "satisfied_by": {
             "detectors": SCAN.get(code, []),
-            # A hybrid carries BOTH a detector and a question: scoring takes the
-            # worst state across every declared channel (see SCAN_NEEDS_INTAKE).
-            "intake_questions": [qid] if source == "intake" or code in SCAN_NEEDS_INTAKE else [],
-            "artifact_types": DOCUMENT.get(code, []),
+            # No per-control questions: the questionnaire is artifact-first
+            # (see the ARTIFACT note). A hybrid still carries BOTH a detector
+            # and an artifact — scoring takes the worst across every channel,
+            # so a fired detector fails it whatever the client declares.
+            "intake_questions": [],
+            "artifact_types": artifact_types,
         },
         "applicability": {
             "risk_tiers": ["high", "limited", "minimal"],
@@ -437,13 +523,13 @@ def control(code, binding, principle, question):
         },
         "weight": weight,
         "gate": code in GATES,
-        "effort_days": EFFORT[source],
-        "remediation_type": REMEDIATION[source],
+        "effort_days": EFFORT[remediation],
+        "remediation_type": REMEDIATION[remediation],
         "remediation_en": f"Evidence SDAIA checklist question {code}: {question}",
         "action_en": ACTION[code],
-        "artifact_en": artifact_for(code, source, artifact_types),
-        "acceptance_en": acceptance_for(code, source, binding),
-        "owner_role": owner_for(source, artifact_types, PILLAR[principle]),
+        "artifact_en": artifact_for(code, remediation, artifact_types),
+        "acceptance_en": acceptance_for(code, remediation, binding),
+        "owner_role": owner_for(remediation, artifact_types, PILLAR[principle]),
         "status": "draft",
     }
 
@@ -461,64 +547,8 @@ out = Path(__file__).parent / "controls" / "sdaia-ethics.json"
 out.write_text(json.dumps(pack, indent=2, ensure_ascii=False) + "\n")
 print(f"wrote {out} — {len(pack['controls'])} controls")
 
-# --- intake definition, generated from the same source so the two cannot drift ---
-SECTION_TITLES = {
-    "plan_design": "Phase 1 — Plan & Design",
-    "prepare_input_data": "Phase 2 — Prepare Input Data",
-    "build_validate": "Phase 3 — Build & Validate",
-    "deploy_monitor": "Phase 4 — Deploy & Monitor",
-}
-SECTION_ID = {"plan_design": "S-PD", "prepare_input_data": "S-PID",
-              "build_validate": "S-BV", "deploy_monitor": "S-DM"}
-
-sections = {}
-for c in pack["controls"]:
-    # Driven by the presence of a question, not by evidence_source, so hybrid
-    # scan+intake controls (SCAN_NEEDS_INTAKE) get their question generated too.
-    if not c["satisfied_by"]["intake_questions"]:
-        continue
-    stage = c["lifecycle_stage"]
-    code = c["citation"]["section"].split("question ")[1].split(" ")[0]
-    help_en = f"SDAIA Annexure C · {code}"
-    if c["third_party_binding"]:
-        help_en += " · binding for third parties"
-    if c["satisfied_by"]["detectors"]:
-        help_en += " · also scanned — a code finding can fail this independently of your answer"
-    question = {
-        "id": c["satisfied_by"]["intake_questions"][0],
-        "type": "select",
-        "text_en": c["requirement_en"],
-        "help_en": help_en,
-        "control_refs": [c["id"]],
-    }
-    # Adaptive intake (PLAN §0.5): on a hybrid scan+intake control, a detector
-    # that FIRED has already evidenced the gap. Scoring takes the worst state
-    # across channels, so no answer could lift the control — asking the client
-    # to self-report it is a wasted question. Silence keeps the question, since
-    # detector silence is exactly the case these controls exist to cover.
-    if c["satisfied_by"]["detectors"]:
-        question["ask_when"] = [
-            {"when": "scan_silent", "detectors": c["satisfied_by"]["detectors"]}
-        ]
-    question.update({
-        "options": [
-            {"value": "yes", "label_en": "Yes — in place and evidenced", "state": "satisfied"},
-            {"value": "partial", "label_en": "Partially — started, or in place but not evidenced", "state": "partial"},
-            {"value": "no", "label_en": "No", "state": "open"},
-        ],
-    })
-    sections.setdefault(stage, []).append(question)
-
-intake = {
-    "intake": "sdaia-intake",
-    "version": PACK_VERSION,
-    "framework": "sdaia-ethics",
-    "title_en": "SDAIA AI Ethics self-assessment (Annexure C) — questions the scanner cannot evidence",
-    "sections": [
-        {"id": SECTION_ID[s], "title_en": SECTION_TITLES[s], "questions": qs}
-        for s, qs in sections.items()
-    ],
-}
-intake_out = Path(__file__).parent.parent.parent / "intake" / "definitions" / "sdaia-intake.json"
-intake_out.write_text(json.dumps(intake, indent=2, ensure_ascii=False) + "\n")
-print(f"wrote {intake_out} — {sum(len(s['questions']) for s in intake['sections'])} questions")
+# The per-control intake definition is GONE (PLAN §0.5, artifact-first). It
+# asked 58 questions — one per control — which is where clients quit. Controls
+# now declare the artifact that evidences them and the CLI asks about those
+# instead. Nothing regenerates `definitions/sdaia-intake.json`; it was deleted
+# with this change rather than left to rot as a second source of truth.

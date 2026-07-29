@@ -59,13 +59,28 @@ describe("pdpl-ksa-intake definition", () => {
       }
   });
 
-  test("universal obligations (consent, security, rights) offer no escape hatch", () => {
-    const byId = new Map(def.sections.flatMap((s) => s.questions).map((q) => [q.id, q]));
-    for (const id of ["Q-ART-05", "Q-ART-04", "Q-ART-20", "Q-ART-21"]) {
-      const q = byId.get(id)!;
-      expect(q, id).toBeDefined();
-      if (q.type !== "select") continue;
-      expect(q.options.some((o) => o.value === "na"), id).toBe(false);
-    }
+  test("only activity-gated articles are asked at all — universal obligations are not questions", () => {
+    // Since artifact-first (PLAN §0.5) a question survives here ONLY when no
+    // document could answer it. Consent, security, notice and rights are all
+    // evidenced by an artifact now, so they must not appear as questions —
+    // which also means there is no place left to click "not applicable" on
+    // an obligation that binds every controller.
+    const ids = def.sections.flatMap((s) => s.questions).map((q) => q.id).sort();
+    expect(ids).toEqual(["Q-ART-23", "Q-ART-24", "Q-ART-25", "Q-ART-26", "Q-ART-28"]);
+    for (const s of def.sections)
+      for (const q of s.questions) {
+        if (q.type !== "select") continue;
+        expect(q.options.some((o) => o.value === "na"), q.id).toBe(true);
+      }
+  });
+
+  test("claiming the practice is in place is a self-declaration, so it is partial", () => {
+    // Symmetric with a self-declared document (§0.5 item 3): only the N/A —
+    // a scoping fact with nothing left to verify — reaches `satisfied`.
+    for (const s of def.sections)
+      for (const q of s.questions) {
+        if (q.type !== "select") continue;
+        expect(q.options.find((o) => o.value === "yes")?.state, q.id).toBe("partial");
+      }
   });
 });

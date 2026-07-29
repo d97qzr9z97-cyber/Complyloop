@@ -21,9 +21,9 @@ import { detectorFindings, profileFromFindings } from "./evidence.js";
 export const DEFAULT_PACK_PATH = fileURLToPath(
   new URL("../../frameworks/sdaia/controls/sdaia-ethics.json", import.meta.url),
 );
-export const DEFAULT_INTAKE_DEF_PATH = fileURLToPath(
-  new URL("../../intake/definitions/sdaia-intake.json", import.meta.url),
-);
+/** No SDAIA default: the SDAIA questionnaire is artifact-first now and has no
+ * per-control definition (PLAN §0.5). Only packs with genuine business-fact
+ * questions ship one, so `--intake` must be paired with `--intake-def`. */
 
 /** A framework pack the CLI ships out of the box, paired with its intake
  * definition. `--pack`/`--intake-def` still accept any path for power users
@@ -34,7 +34,10 @@ export interface FrameworkChoice {
   id: string;
   label: string;
   packPath: string;
-  intakeDefPath: string;
+  /** Present only when the pack asks business-fact questions no artifact can
+   *  answer (PDPL's activity-gated articles). Absent for a purely
+   *  artifact-evidenced pack like SDAIA. */
+  intakeDefPath?: string;
   /** How applicability is established. `always` = the framework binds any AI
    * system in scope. `processes_personal_data` = conditional, and the scope
    * advisor proposes it (fail-closed) for a human to confirm — see scope.ts. */
@@ -46,7 +49,6 @@ export const KNOWN_FRAMEWORKS: readonly FrameworkChoice[] = [
     id: "sdaia",
     label: "SDAIA AI Ethics Principles (2025)",
     packPath: DEFAULT_PACK_PATH,
-    intakeDefPath: DEFAULT_INTAKE_DEF_PATH,
     // Scope, p.9: "shall apply to all AI stakeholders designing, developing,
     // deploying, implementing, using, or being affected by AI systems within KSA".
     appliesWhen: "always",
@@ -133,7 +135,11 @@ export async function runScore(opts: ScoreCommandOptions): Promise<ScoreCommandR
   const warnings: string[] = [];
   let intake: Record<string, "open" | "partial" | "satisfied"> = {};
   if (opts.intakePath) {
-    const loaded = await loadIntake(opts.intakeDefPath ?? DEFAULT_INTAKE_DEF_PATH, opts.intakePath);
+    if (!opts.intakeDefPath)
+      throw new Error(
+        "--intake needs --intake-def: answers are meaningless without the definition that gives each question its states",
+      );
+    const loaded = await loadIntake(opts.intakeDefPath, opts.intakePath);
     intake = loaded.states;
     warnings.push(...loaded.warnings);
   }
