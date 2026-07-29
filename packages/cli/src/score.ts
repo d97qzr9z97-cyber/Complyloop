@@ -1,6 +1,5 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { fileURLToPath } from "node:url";
 import {
   DocumentsFile,
   FindingsFile,
@@ -10,7 +9,9 @@ import {
   type Zone,
 } from "@complyloop/shared";
 import { score } from "@complyloop/scoring";
-import { AnswersFile, IntakeDefinition, resolveAnswers } from "@complyloop/intake";
+import { AnswersFile, IntakeDefinition, PDPL_KSA_INTAKE_DEF_PATH, resolveAnswers } from "@complyloop/intake";
+import { PACK_PATH as PDPL_KSA_PACK_PATH } from "@complyloop/framework-pdpl-ksa";
+import { PACK_PATH as SDAIA_PACK_PATH } from "@complyloop/framework-sdaia";
 import { detectorFindings, profileFromFindings } from "./evidence.js";
 
 /** complyloop score — the teaser (§5 1.6): headline score + zone + top 3 gaps
@@ -18,9 +19,7 @@ import { detectorFindings, profileFromFindings } from "./evidence.js";
  * Document evidence is {} until packages/docanalysis exists, so document
  * controls (incl. gates) resolve open — the teaser is deliberately a floor. */
 
-export const DEFAULT_PACK_PATH = fileURLToPath(
-  new URL("../../frameworks/sdaia/controls/sdaia-ethics.json", import.meta.url),
-);
+export const DEFAULT_PACK_PATH = SDAIA_PACK_PATH;
 /** No SDAIA default: the SDAIA questionnaire is artifact-first now and has no
  * per-control definition (PLAN §0.5). Only packs with genuine business-fact
  * questions ship one, so `--intake` must be paired with `--intake-def`. */
@@ -56,12 +55,8 @@ export const KNOWN_FRAMEWORKS: readonly FrameworkChoice[] = [
   {
     id: "pdpl-ksa",
     label: "PDPL-KSA — Personal Data Protection Law",
-    packPath: fileURLToPath(
-      new URL("../../frameworks/pdpl-ksa/controls/pdpl-ksa.json", import.meta.url),
-    ),
-    intakeDefPath: fileURLToPath(
-      new URL("../../intake/definitions/pdpl-ksa-intake.json", import.meta.url),
-    ),
+    packPath: PDPL_KSA_PACK_PATH,
+    intakeDefPath: PDPL_KSA_INTAKE_DEF_PATH,
     // Article 2: triggers on processing personal data in the Kingdom, or of
     // residents from anywhere. Conditional — but never ruled out by a scan.
     appliesWhen: "processes_personal_data",

@@ -20,6 +20,9 @@ importers:
       '@complyloop/detectors':
         specifier: workspace:*
         version: link:../detectors
+      '@complyloop/framework-pdpl-ksa':
+        specifier: workspace:*
+        version: link:../frameworks/pdpl-ksa
       '@complyloop/framework-sdaia':
         specifier: workspace:*
         version: link:../frameworks/sdaia
