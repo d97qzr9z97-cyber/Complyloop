@@ -120,6 +120,17 @@ export const AssessmentResult = z
      * sum of every gap's points always reconciles to 100. The report uses it for
      * the score-trajectory strip and the "full plan reaches 100/100" projection. */
     raw_score: z.number().min(0).max(100),
+    /** The headline if every PARTIALLY-evidenced control were accepted in full —
+     * i.e. every self-declaration taken at face value, gates included.
+     *
+     * This is the number a client recognizes ("we have all that") and it is
+     * always ≥ `score`. The gap between the two IS the product's argument:
+     * `score` counts what is evidenced, `self_declared_score` counts what is
+     * claimed. Renderers MUST label it as self-declared and MUST NOT use it for
+     * the zone — a claim never makes anyone "evidence-ready" (§8.1).
+     *
+     * Optional so older assessments still parse; `score()` always emits it. */
+    self_declared_score: z.number().int().min(0).max(100).optional(),
     /** Optional so findings/assessments produced before coverage existed still
      * parse; `score()` always emits it. A consumer seeing `undefined` should
      * render the score as it always did. */

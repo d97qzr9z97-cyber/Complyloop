@@ -122,6 +122,17 @@ function renderGaugePanel(a: AssessmentResult, draft: boolean, colored: boolean)
     ? `${a.coverage.assessed_controls} of ${a.coverage.applicable_controls} controls assessed (${Math.round(a.coverage.assessed_weight_share * 100)}% of weight)`
     : "";
 
+  // What the client's own declarations add up to, beside what is evidenced.
+  // Shown only when it differs, and never as the headline — a declared document
+  // counts half until someone reads it, and a claim is not a zone (§8.1).
+  const claimed = a.self_declared_score;
+  const selfDeclaredLine =
+    scoreable && claimed !== undefined && claimed > a.score
+      // Must fit PANEL_WIDTH (46) — padTo pads but never truncates, so a
+      // longer string renders the box ragged (§0.3.9).
+      ? `self-declared ${claimed} / 100 · ${claimed - a.score} pts unverified`
+      : "";
+
   const inner: string[] = [
     scoreable
       ? justify(paint(bold, label), paint((s) => bold(zoneColor[a.zone](s)), scoreStr))
@@ -130,6 +141,7 @@ function renderGaugePanel(a: AssessmentResult, draft: boolean, colored: boolean)
       ? [padTo(`${paint(zoneColor[a.zone], "●")} ${a.zone.toUpperCase()} · ${ZONE_LABEL[a.zone]}`)]
       : []),
     ...(coverageLine ? [padTo(paint(dim, coverageLine))] : []),
+    ...(selfDeclaredLine ? [padTo(paint(dim, selfDeclaredLine))] : []),
     ...(capLine ? [padTo(capLine)] : []),
     padTo(paint(dim, a.pack)),
   ];

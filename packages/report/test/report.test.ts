@@ -414,11 +414,48 @@ describe("renderHtml — SDAIA real pack", () => {
     } as AssessmentResult;
     const html = await renderHtml({ assessment, pack: sdaiaPack, locale: "en" });
     expect(html).toContain("Where to start");
-    expect(html).toContain("Answer the intake questionnaire");
+    expect(html).toContain("Tell us which documents you already hold");
     expect(html).toContain("Score trajectory");
     expect(html).toContain("How your score works");
     // unassessed vs confirmed reasons both surface as badges
     expect(html).toContain("reason-unassessed");
     expect(html).toContain("reason-confirmed");
+  });
+});
+describe("self-declared score — what is claimed beside what is evidenced", () => {
+  /** The client-facing half of PLAN §0.5 item 3: declarations resolve to
+   * `partial`, so a client holding every document still scores red. The report
+   * shows both numbers — but the zone follows the EVIDENCED one, because a
+   * claim never makes anyone "evidence-ready" (§8.1). */
+  test("renders the claimed figure and the gap when declarations exceed evidence", async () => {
+    const assessment = {
+      ...ASSESSMENT,
+      score: 48,
+      self_declared_score: 94,
+      zone: "red" as const,
+    };
+    const html = await renderHtml({ assessment, pack: PACK });
+    expect(html).toContain("Self-declared");
+    expect(html).toContain("94");
+    expect(html).toContain("46-point gap");
+  });
+
+  test("stays silent when nothing is claimed beyond what is evidenced", async () => {
+    const assessment = { ...ASSESSMENT, score: 48, self_declared_score: 48 };
+    const html = await renderHtml({ assessment, pack: PACK });
+    expect(html).not.toContain("Self-declared");
+  });
+
+  test("the zone never follows the claimed number", async () => {
+    const assessment = {
+      ...ASSESSMENT,
+      score: 48,
+      self_declared_score: 94,
+      zone: "red" as const,
+    };
+    const html = await renderHtml({ assessment, pack: PACK });
+    // 94 would be green; the headline zone must still read red
+    expect(html).toContain("not tender-ready");
+    expect(html).not.toContain("evidence-ready</span>");
   });
 });

@@ -167,7 +167,9 @@ function deriveStartData(a: AssessmentResult, byId: Map<string, Control>): Start
     .filter((c) => !gateSet.has(c.id))
     .reduce((s, c) => s + c.points_available, 0);
   const confirmedCode = a.controls.filter(
-    (c) => c.open_reason === "confirmed_gap" && byId.get(c.id)?.evidence_source === "scan",
+    (c) =>
+      c.open_reason === "confirmed_gap" &&
+      (byId.get(c.id)?.satisfied_by.detectors.length ?? 0) > 0,
   );
   return {
     unassessedCount: unassessed.length,
@@ -246,6 +248,27 @@ function capBinds(a: AssessmentResult): boolean {
   return a.capped_by_gates.length > 0 && a.raw_score > GATE_CAP;
 }
 
+/** The claimed-vs-evidenced line.
+ *
+ *  Rendered only when the two numbers actually differ, so a client with no
+ *  declarations (or fully verified evidence) never sees a confusing second
+ *  figure. The evidenced score stays the headline and keeps the zone — a claim
+ *  never makes anyone "evidence-ready" (§8.1). This is deliberately a plain
+ *  labelled line rather than a second gauge: the visual treatment of the score
+ *  block is Fable's to design (CLAUDE.md), this only supplies the data. */
+function renderSelfDeclaredLine(
+  a: AssessmentResult,
+  tt: (path: string, vars?: Record<string, string | number>) => string,
+): string {
+  const claimed = a.self_declared_score;
+  if (claimed === undefined || claimed <= a.score) return "";
+  return `<p class="self-declared"><span class="self-declared-label">${escape(
+    tt("self_declared_label"),
+  )}</span> ${escape(
+    tt("self_declared_note", { claimed, evidenced: a.score, gap: claimed - a.score }),
+  )}</p>`;
+}
+
 function renderCoverageLine(
   a: AssessmentResult,
   tt: (path: string, vars?: Record<string, string | number>) => string,
@@ -296,6 +319,7 @@ function renderZoneBar(
       <span class="zone-label ${zoneTextClass[a.zone]}">${escape(tt(`zone_label_${a.zone}` as "zone_label_green"))} · ${escape(zoneLabel[a.zone])}</span>
     </div>
     ${renderCoverageLine(a, tt)}
+    ${renderSelfDeclaredLine(a, tt)}
     <div class="zone-bar" role="img" aria-label="${escape(zoneLabel[a.zone])}">
       <span class="zone-seg red" style="left:0;width:${RED_MAX}%"></span>
       <span class="zone-seg yellow" style="left:${RED_MAX}%;width:${YELLOW_MAX - RED_MAX}%"></span>
@@ -753,10 +777,12 @@ table.overview td.binding { background: #f0f6fc; font-weight: 600; }
 .badge.reason-unassessed { background: #eee; color: #555; }
 
 p.coverage { margin: 6px 0 0; font-size: 12.5px; color: #666; }
+p.self-declared { margin: 8px 0 0; font-size: 12.5px; color: #555; line-height: 1.5; }
+.self-declared-label { font-weight: 600; color: #333; }
 .not-scoreable .score-pending { font-size: 30px; font-weight: 700; color: #555; letter-spacing: -0.5px; }
 .not-scoreable .pending-body { margin-top: 6px; font-size: 12.5px; color: #555; max-width: 68ch; }
 
-/* score trajectory: now → gates closed → intake answered → full plan */
+/* score trajectory: now → gates closed → evidence declared → full plan */
 .trajectory { margin-top: 22px; }
 .traj { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
 .traj-step { display: flex; flex-direction: column; gap: 6px; border-inline-start: 3px solid #e3e3e3; padding-inline-start: 10px; }

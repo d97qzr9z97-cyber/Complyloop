@@ -191,6 +191,29 @@ export function score(input: ScoreInput): AssessmentResult {
     .map((r) => r.control.id);
   const cappedScore = openGates.length > 0 ? Math.min(finalScore, GATE_CAP) : finalScore;
 
+  /** What the headline would be if every partially-evidenced control were
+   * accepted in full — every self-declaration taken at face value.
+   *
+   * Why it exists: with declarations resolving to `partial` (half weight), a
+   * client who genuinely holds every document still scores ~48/red, because
+   * half-weight arithmetic tops out there and partial gates never clear. That
+   * number alone reads as "you have nothing", which is both demoralising and
+   * wrong. So the renderers show two: what is EVIDENCED, and what is CLAIMED.
+   * The gap between them is the whole argument for a real review.
+   *
+   * Deliberately not the zone input: a claim never makes anyone
+   * "evidence-ready" (§8.1). Gates are recomputed under the promoted states —
+   * a client claiming their gate documents exist should see the uncapped
+   * number, since that is precisely the "if this is all true" figure. */
+  const promoted = applicable.map((r) => (r.state === "partial" ? "satisfied" : r.state));
+  const claimedWeight = applicable.reduce(
+    (s, r, i) => s + r.control.weight * EARN[promoted[i]!],
+    0,
+  );
+  const claimedScore = totalWeight === 0 ? 100 : Math.round((100 * claimedWeight) / totalWeight);
+  const claimedGatesOpen = applicable.some((r, i) => r.control.gate && promoted[i] !== "satisfied");
+  const selfDeclaredScore = claimedGatesOpen ? Math.min(claimedScore, GATE_CAP) : claimedScore;
+
   /** Exact headline points a control is worth if moved to satisfied — no
    * per-control rounding (that dropped ~20 points across the plan). Summed over
    * every open/partial control this equals 100 − raw_score, by construction. */
@@ -235,6 +258,7 @@ export function score(input: ScoreInput): AssessmentResult {
     inputs: { documents: [], ...input.inputs },
     score: cappedScore,
     raw_score: rawScoreExact,
+    self_declared_score: selfDeclaredScore,
     coverage,
     zone: zoneForScore(cappedScore),
     capped_by_gates: openGates,

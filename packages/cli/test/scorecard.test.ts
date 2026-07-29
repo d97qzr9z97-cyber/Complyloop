@@ -211,3 +211,48 @@ describe("renderScorecard — terminal mirror of the HTML report (§5 1.6)", () 
     });
   });
 });
+describe("self-declared score in the gauge panel", () => {
+  /** The terminal half of PLAN §0.5 item 3. Declarations resolve to `partial`,
+   * so a client holding every document still reads red; the panel shows what
+   * they claimed beside what is evidenced, and never lets the claim be the
+   * headline or the zone. */
+  // The fixture scores off worst-case evidence, so it sits below the coverage
+  // threshold and the panel withholds every number. Force it scoreable — this
+  // suite is about the second number, not about coverage gating.
+  const withClaim = (score: number, claimed: number | undefined) => ({
+    ...assessment,
+    score,
+    ...(claimed !== undefined && { self_declared_score: claimed }),
+    zone: "red" as const,
+    coverage: { ...assessment.coverage!, scoreable: true },
+  });
+
+  test("shows the claimed number and the gap when it exceeds the evidenced score", () => {
+    const out = renderScorecard(withClaim(48, 94), pack, { plain: true });
+    expect(out).toContain("self-declared 94 / 100");
+    expect(out).toContain("46 pts unverified");
+  });
+
+  test("stays silent when the client has claimed nothing extra", () => {
+    expect(renderScorecard(withClaim(48, 48), pack, { plain: true })).not.toContain("self-declared");
+    expect(renderScorecard(withClaim(48, undefined), pack, { plain: true })).not.toContain(
+      "self-declared",
+    );
+  });
+
+  test("the headline and zone still follow the evidenced score", () => {
+    const out = renderScorecard(withClaim(48, 94), pack, { plain: true });
+    expect(out).toContain("48 / 100");
+    expect(out).toContain("RED");
+    expect(out).not.toContain("GREEN");
+  });
+
+  test("panel rows stay inside the box with the extra line (ANSI-aware width, §0.3.9)", () => {
+    const colored = renderScorecard(withClaim(48, 94), pack, { plain: false });
+    const widths = colored
+      .split("\n")
+      .filter((l) => l.includes("│"))
+      .map((l) => visibleWidth(l));
+    expect(new Set(widths).size).toBe(1);
+  });
+});

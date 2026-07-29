@@ -72,27 +72,35 @@ This project has a knowledge graph at `graphify-out/`.
 ## Next work
 
 **Read PLAN.md §0 first — it opens with an "Engine agent, start here" block.**
-Current state as of 2026-07-29: the questionnaire is **artifact-first**. It asks
-which documents a client holds (SDAIA 9 questions, PDPL 6 + 5 activity), not one
-question per control — the old 58/20-question walk and `definitions/sdaia-intake.json`
-are deleted, and so is the `ask_when` visibility machinery that briefly existed
-to trim them.
 
-Two rules that came out of it and are now in PLAN §0.3 as 10 and 11:
+State as of 2026-07-29:
 
-- **A declaration is never satisfaction.** A client saying "we have an impact
-  assessment" resolves that cluster to `partial` (half weight, unverified).
-  Nothing a client can type reaches `satisfied` — only a detector, a human, or
-  Phase 2 doc analysis. Do not add an option that does.
+- **One product, no tiers.** Tiering is a later packaging decision (§0.1). Do
+  not gate a feature behind a tier or defer work because "a server makes it
+  paid". Local-first, zero network, zero telemetry still hold, and the §1.3
+  trust boundary (source never leaves the machine) is untouched.
+- **The questionnaire is artifact-first.** It asks which documents a client
+  holds — SDAIA 9 questions, PDPL 6 + 5 activity — not one per control. The old
+  58/20-question walk, `definitions/sdaia-intake.json`, and the `ask_when`
+  visibility machinery are all deleted.
+- **Two scores.** `score()` emits `self_declared_score` beside `score`: what the
+  client claims vs what is evidenced (SDAIA 94 vs 48 on a real repo). Renderers
+  show both, labelled. **The zone always follows the evidenced score.**
+
+Three rules that came out of this, now PLAN §0.3 rules 6 and 7:
+
+- **A declaration is never satisfaction.** Nothing a client can type reaches
+  `satisfied` — only a detector, a human, or document analysis. Do not add an
+  option that does; that is what `self_declared_score` is for.
 - **A claim and its verdict share an evidence channel.** Declarations write a
-  `DocumentsFile` (the DOCUMENT channel) because that is where Phase 2 writes
-  its verdict. Putting the claim on the intake channel would pin the control at
-  `partial` forever under the worst-across rule.
+  `DocumentsFile` because that is where document analysis writes its verdict.
+  The intake channel would pin the control at `partial` forever (worst-across).
+- **`self_declared_score` never drives the zone** (§8.1 — a claim does not make
+  anyone "evidence-ready").
 
-**Buildable now, in order:** (1) the report's i18n still says "answer the intake"
-— stale strings listed in PLAN §0.5 item 4; (2) `npx` packaging (§0.5 item 6);
-(3) findings-file summary + handoff moment (§0.5 item 7).
+**Buildable now:** (1) `npx` packaging; (2) findings-file summary + handoff
+moment; (3) document adequacy (§6 2.1) — pluggable, opt-in model only.
 
-**Blocked on the founder, do not start and do not decide yourself:** the free
-tier's ~48/red score ceiling (§0.5 item 3), the human review of the
-control→artifact mapping, and the two pack sign-offs (§0.6, §9).
+**Not yours, needs a qualified compliance reviewer:** flipping either pack to
+`status: reviewed`, and signing off the control→artifact mapping (§0.6). Every
+other open decision in §0.6 is already settled — do not relitigate.

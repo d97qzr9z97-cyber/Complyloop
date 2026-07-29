@@ -21,50 +21,58 @@ product from this file alone. Read the whole file before starting any phase.
 never `main`. Current branch: `feat/cli-ux-and-1.7-e2e` (unpushed).
 
 > **Engine agent — start here.** Buildable right now, in this order:
-> **(1)** stale intake wording in `packages/report/i18n/{en,ar}.json` — see
-> §0.5 item 4; **(2)** `npx` packaging, §0.5 item 6; **(3)** findings-file
-> summary, §0.5 item 7. Everything else in §0.5 is **blocked on a founder
-> decision** (§0.6) — do not pick those up, and do not decide them yourself.
+> **(1)** `npx` packaging, §0.5 item 6; **(2)** findings-file summary, §0.5
+> item 7; **(3)** document adequacy, §6 2.1 — no longer deferred (§0.1), but
+> the model must be pluggable and opt-in so zero-network holds by default.
+> The two pack sign-offs and the control→artifact mapping are **not yours** —
+> they need a qualified compliance reviewer (§0.6). Everything else in §0.6 is
+> already decided; do not relitigate it.
 > Visual surfaces (`packages/cli/src/ui`, `packages/report` CSS/layout,
 > `apps/platform`) are reserved for Claude Code + Fable; you own the report's
 > data and i18n string *contents*, not its look. See CLAUDE.md.
 
 Run `pnpm install`, then **`pnpm test && pnpm typecheck` before AND after every
-change** — 8 packages, ~320 tests, all must stay green (1 PDF test is opt-in via
+change** — 8 packages, ~333 tests, all must stay green (1 PDF test is opt-in via
 `RUN_PDF_TESTS=1`). Node ≥20, pnpm 9 via corepack. `MODEL.md` covers which model
 tier to build with.
 
 ---
 
-### 0.1 Strategy — free, local-first, zero API calls (decided 2026-07-26)
+### 0.1 Strategy — one product, local-first, zero network (revised 2026-07-29)
 
-The product ships as a **free tool that runs entirely on the client's machine**:
-clone (later `npx`), run one command, get results. No server, no API keys, no
-network calls, no telemetry. Adoption first; monetize on top of it later.
+**Build the whole product. Tiering is a packaging decision, deferred.**
+(Founder call, 2026-07-29, superseding the free/paid split that shaped the
+2026-07-26 revision.) Nothing in the code, the plan, or the report should gate
+a feature behind a tier, and no work item should be deferred on the grounds
+that "a server would make it paid". Build it; split it later if it is worth
+splitting.
 
-**This is a deliberate revision of §1.5 and part of §1.3.** Consequences a new
-agent must understand before changing anything:
+What survives from the earlier decision, because it was never about tiers:
 
-- **The full rubric now ships client-side.** §1.3 said it never would. That rule
-  is suspended for the free tier by founder decision — the packs derive from
-  public PDFs, and the durable moat is judged to be *maintenance* (regulatory
-  watch, re-review as SDAIA revises), the human sign-off, and engagement
-  delivery. Do not "fix" this back without asking.
-- **No telemetry means no usage data.** Traction is read from GitHub signals and
-  inbound conversations only. Do not add analytics to solve this.
-- **Anything needing a server is deferred**, not cancelled: document *adequacy*
-  judging, document *generation*, and monitoring (§6). Those stay Phase 2.
+- **Local-first, zero network, zero telemetry.** No API keys, no phone-home, no
+  analytics. Traction is read from GitHub signals and inbound conversation.
+- **The full rubric ships client-side.** The packs derive from public PDFs; the
+  durable moat is *maintenance* (regulatory watch, re-review as SDAIA revises),
+  the human sign-off, and engagement delivery. Do not "fix" this back.
+- **The trust boundary (§1.3) is untouched and non-negotiable.** Source code
+  never leaves the client machine.
 
-**What is reachable with zero API calls** (measured, not estimated):
+**Consequence for the still-unbuilt §6 work.** Document *adequacy* judging and
+evidence *generation* need a model. They are no longer deferred, but they must
+not silently break zero-network: build them so the model is **pluggable and
+opt-in** — a local model, or a key the client supplies deliberately — never on
+by default, and never fed anything but the documents the client points at.
 
-| Evidence available | SDAIA coverage | PDPL coverage | Score shown? |
-|---|---:|---:|---|
-| Scan only | 12.6% | 5.4% | No — withheld |
-| **Scan + locally-answered intake** | **81.9%** | **75.0%** | **Yes** |
-| + self-declared documents | 100% | 100% | Yes |
+**What is reachable today** (measured on a real repo, not estimated):
 
-So a genuine readiness score is achievable offline. The unlock is asking the
-intake questions **in the CLI** instead of reading a hand-written answers file.
+| Evidence available | SDAIA coverage | SDAIA score | PDPL coverage |
+|---|---:|---:|---:|
+| Scan only | 12.6% | withheld | 5.4% |
+| Scan + declared documents | **100%** | **48 evidenced / 94 self-declared** | 82.7% |
+| + verified documents | 100% | up to 100 | 100% |
+
+The middle row is the product's argument in one line: 48 is what is evidenced,
+94 is what the client claims, and the 46-point gap is what a review resolves.
 
 ---
 
@@ -82,7 +90,8 @@ intake questions **in the CLI** instead of reading a hand-written answers file.
 | `cli` | `scan` / `score` / `report` + the no-args guided wizard. Framework picker, scope advisor. The only client-side artifact. |
 
 **e2e:** `packages/cli/test/e2e.test.ts` proves a fixture repo goes red → green
-only when code fixes + full intake + both gate documents land together.
+only when code fixes and accepted documents land together — a weak impact
+assessment keeps the PD-14 gate capped however clean the code is.
 
 ---
 
@@ -104,31 +113,29 @@ only when code fixes + full intake + both gate documents land together.
    personal data IS processed and can never prove it is not.
 5. **Missing evidence is never satisfaction.** Unanswered → `open` with
    `open_reason: "unassessed"`, distinct from `confirmed_gap`.
-10. **A declaration is never satisfaction.** The questionnaire is artifact-first
+6. **A declaration is never satisfaction.** The questionnaire is artifact-first
    (§0.5): a client says which documents they hold, and that resolves the whole
    cluster to `partial` — half weight, flagged unverified. Nothing the client
-   can type reaches `satisfied`; only a detector, a human, or Phase 2 document
-   analysis does. The free tier cannot read a document and must not pretend to.
-11. **A claim and its verdict share an evidence channel.** Declarations go in
-   the DOCUMENT channel because that is where Phase 2 doc analysis writes its
+   can type reaches `satisfied`; only a detector, a human, or document analysis
+   does. The tool has not read the document and must not pretend to. What the
+   client *claims* is reported separately as `self_declared_score`, which never
+   drives the zone.
+7. **A claim and its verdict share an evidence channel.** Declarations go in
+   the DOCUMENT channel because that is where document analysis writes its
    verdict. Recording the claim in a different channel would pin the control at
-   `partial` forever under the worst-across rule (§0.3.3) — verification could
-   never lift it, which would kill the paid upgrade path. **A question
-   hidden by adaptive intake is unanswered, not answered** — `ask_when` decides
-   what a human is *asked*, never what is recorded about them. Visibility rules
-   fail towards asking: hiding requires positive evidence (a fired detector, an
-   explicit N/A), and an absent scan hides nothing.
-6. **Detectors favour precision over recall** — except `discoverPersonalData`,
+   `partial` forever under the worst-across rule (rule 3) — verification could
+   never lift it.
+8. **Detectors favour precision over recall** — except `discoverPersonalData`,
    which deliberately inverts it (a false positive costs one confirmation
    click; a false negative wrongly exempts a client from a statute). That
    inversion is documented at the top of the module and nowhere else.
-7. **The trust boundary.** Source code never leaves the client machine. The
+9. **The trust boundary.** Source code never leaves the client machine. The
    findings file carries only control-mapped facts plus optional ≤120-char
    context lines, strippable with `--no-context` — and that flag strips
    personal-data context too, enforced in the schema.
-8. **Language discipline.** Never "compliant"; always "evidence-ready". Tests
+10. **Language discipline.** Never "compliant"; always "evidence-ready". Tests
    fail on the word. Draft packs render a watermark (fail-safe: `!== "reviewed"`).
-9. **Terminal box/column math uses `visibleWidth()`, never `String.length`** —
+11. **Terminal box/column math uses `visibleWidth()`, never `String.length`** —
    ANSI escapes inflate `.length`. A non-TTY test runner makes picocolors a
    no-op, so colored output cannot be asserted by rendering; drive the width
    helpers directly with literal `\x1b[..m` strings.
@@ -188,26 +195,19 @@ only when code fixes + full intake + both gate documents land together.
    states how many controls it covers, and the report itemizes them so a
    reviewer can challenge one claim and see everything it touched.
 
-3. **FOUNDER DECISION — the free tier's score ceiling is ~48 (red).** Measured
-   on the director's chair: a client who declares **every** document still
-   scores 48/100 SDAIA and 39/100 PDPL, because self-declaration is half weight
-   and the two gates never clear on a `partial`. The raw uncapped score is also
-   ~48, so this is the arithmetic of half-weight, not just the gate cap.
+3. ~~**Score ceiling**~~ — DECIDED (2026-07-29), **show both numbers**.
+   Declarations resolve to `partial`, so half-weight arithmetic tops a fully-
+   declaring client out near 48/red. Rather than let a self-attestation reach
+   `satisfied` (which would let anyone type their way to "evidence-ready" and
+   gut §8.1), `score()` emits **`self_declared_score`** alongside `score`: the
+   headline if every partial were accepted in full. Measured on the director's
+   chair — **SDAIA 48 evidenced / 94 self-declared**, PDPL 39 / 49. The report
+   and the CLI panel render both, labelled, and the zone always follows the
+   evidenced number. That gap is §1.5's sales conversation, and it is now real
+   output rather than an aspiration.
 
-   This contradicts the §1.5 hook, which imagines *"your self-declared score is
-   71 — here is which of those claims has evidence."* **71 is unreachable while
-   declarations cap at `partial`.** Three ways out, and it is a product call:
-   - **Accept it.** The free tool always reads red; its deliverable is the gap
-     plan, and "green requires verified evidence" becomes the sales line. Most
-     honest, least satisfying to a first-time user.
-   - **Two-step declaration.** "We have it" → `partial`; "we have it, it is
-     approved, dated and has a named owner" → `satisfied`, recorded as a
-     self-attestation and watermarked as such. Reaches the §1.5 number and
-     keeps the delta story, at the cost of letting a client type their way to
-     green.
-   - **Show both numbers.** `raw_score` is already on the assessment — render
-     "48 verified-basis / 71 self-declared" side by side. No scoring change;
-     it is a renderer decision, and the scorecard is Fable's surface.
+   PDPL stops at 49 for a better reason than arithmetic: the residency detector
+   fired, ART-29 is a gate, and no declaration can wave away a code finding.
 
 4. **Report still says "answer the intake" — BUILDABLE NOW, engine agent.**
    Artifact-first changed the questionnaire but not the report's copy.
@@ -236,33 +236,43 @@ only when code fixes + full intake + both gate documents land together.
    Arts. 8/19/20/31) and would cost the zero-telemetry claim. Upload belongs to
    a contracted engagement (§6 2.5), not a free tool.
 
-### 0.6 Open decisions for the founder
+### 0.6 Decisions taken, and what is still open
 
-- **Human compliance review of both packs** → `status: reviewed`, watermark off.
-  Blocking for any real client. Focus areas listed in §9.
-- **Pillar weighting.** Pillar influence is *emergent from question counts*, not
-  designed: SDAIA Accountability is 23.9% of the score and Social Benefit 5.5%,
-  because Annexure C asked 18 vs 4 questions. Keep (faithful to source),
-  equalise (14.3% each), or set deliberate multipliers. Recommendation: keep.
-- **Core/support weight ratio** is 7:5 (binding worth 1.4× non-binding).
-  Widening it would push gap plans toward tender-relevant controls first.
-- **`SCOREABLE_MIN_COVERAGE = 0.5`** — the point below which no headline shows.
-  One named constant, tunable.
-- **The free tier's score ceiling** — see §0.5 item 3. Fully-declared is 48/red.
-  Accept it, add a two-step declaration, or render raw alongside capped.
-- **The control→artifact mapping** (§0.5 item 2) is authored, not sourced.
-  Neither Annexure C nor the PDPL names artifacts. It needs the same reviewer
-  as the weights — and it is higher-leverage than the weights, because one
-  answer moves a whole cluster.
-- **Shipping the packs client-side** (see §0.1) — accepted, revisit if a
-  competitor forks them.
+**Settled 2026-07-29** (founder delegated these — recorded so they are not
+relitigated, and so a reviewer can see they were chosen, not defaulted):
+
+- **Tiering deferred; build everything.** See §0.1.
+- **Pillar weighting: keep emergent.** SDAIA Accountability is 23.9% of the
+  score and Social Benefit 5.5% because Annexure C asked 18 vs 4 questions.
+  Keeping it is faithful to the source; equalising would be us re-weighting
+  SDAIA's own emphasis without a mandate. Revisit only if a reviewer objects.
+- **Core/support weight ratio stays 7:5** (binding worth 1.4× non-binding).
+  Nothing has come up that argues for widening it; widening would push gap
+  plans toward tender-relevant controls first, which is a sales preference,
+  not a compliance one.
+- **`SCOREABLE_MIN_COVERAGE` stays 0.5.** One named constant, still tunable.
+- **Score ceiling: show both numbers**, not a two-step declaration. See §0.5.3.
+- **Shipping the packs client-side** — accepted; revisit if a competitor forks.
+- **Shell aliases** (`scan`/`score`/`report` in `~/.zshrc`): recommend dropping
+  them for the `complyloop` launcher — they shadow common tooling and are
+  untracked machine-local state. Not changed for you; it is your shell.
+
+**Still open — these genuinely need a human, and no delegation covers them:**
+
+- **Human compliance review of both packs** → `status: reviewed`, watermark
+  off. **Blocking for any real client.** A self-audit can verify faithfulness
+  to the sources (done) but cannot bless the judgement calls. Focus areas in §9.
+- **The control→artifact mapping** — authored here, named in no source
+  document, and higher-leverage than the weights: impact-assessment alone
+  carries 22 of SDAIA's 75 controls, so one client answer moves 22 at once.
+  Same reviewer.
 - **Does SDAIA accreditation require PDPL evidence in the same submission?**
-  Not answerable from the archived PDFs; changes whether the two-framework
+  Not answerable from the archived PDFs; decides whether the two-framework
   bundle is a convenience or the default.
-- **Founder-only:** register on dgp.sdaia.gov.sa and capture the official
+- **Founder-only data:** register on dgp.sdaia.gov.sa and capture the official
   self-assessment question set (largely de-risked — Annexure C is the shipped
-  pack); obtain PDPL Implementing Regulations (download refused).
-
+  pack); obtain the PDPL Implementing Regulations (download refused) and the
+  NDMO standards. This is the last unfinished Phase-1 milestone (§9, 1.3a).
 
 ## 1. Product summary
 
@@ -280,8 +290,14 @@ Regulatory controls are satisfied from three sources. No single source is suffic
 | Source | Share of controls | Mechanism |
 |---|---|---|
 | Codebase & infra | ~20–30% | CLI scanner run by the client in their environment |
-| Organizational facts | ~40% | Structured intake questionnaire |
-| Documents | ~30–40% | Client uploads existing docs; engine scores them; engine generates missing ones |
+| Documents (declared) | ~70–80% | The client says which documents they hold; each resolves its control cluster to `partial` (unverified) |
+| Documents (verified) | same set | A human or document analysis reads them and upgrades `partial` → `satisfied`, or rejects them |
+
+> **REVISED 2026-07-29.** The middle row used to read "Organizational facts
+> ~40% — structured intake questionnaire". Artifact-first (§0.5) folded those
+> into the document channel: a process question and the document evidencing it
+> are the same claim, and asking once per control cost 78 questions. Only PDPL's
+> five activity-gated articles remain genuine questions.
 
 ### 1.3 The trust boundary (non-negotiable architecture rule)
 
@@ -316,27 +332,28 @@ Regulatory controls are satisfied from three sources. No single source is suffic
 
 ### 1.5 Business model context (informs build priorities)
 
-**REVISED 2026-07-26 — adoption before revenue (§0.1).**
+**REVISED 2026-07-29 — one product; tiering is a later packaging decision (§0.1).**
 
-**Tier 0 — free, local, zero API calls (the whole current build).** Clone (later
-`npx`), scan, answer the intake in the terminal, get a real score and a full HTML
-report. Nothing phones home. This is deliberately generous: it is the distribution
-strategy, not a teaser. Ship it, see whether it gets used, then build on top.
+Build the whole thing and ship it free. Do not gate features, and do not defer
+work because it "would be paid". When there is something worth charging for,
+split it then — with usage to point at instead of a guess.
 
-Paid tiers layer on **only where a server is genuinely required**, which is a
-short list: document *adequacy* judging, evidence *generation*, and monitoring.
+The revenue shape that is still expected, unchanged in substance: a founder-run
+readiness engagement ($25–60k: generated evidence pack + code fixes + re-scan to
+green), then a monitoring retainer ($1.5–4k/mo). What sells it is the delta
+below, not a paywall.
 
-→ paid readiness engagement ($25–60k: generated evidence pack + code fixes +
-re-scan to green) → monitoring retainer ($1.5–4k/mo). First engagements are
-founder-run. Build order follows adoption, then revenue.
+**The hook, now real output rather than an aspiration.** A client declares the
+documents they hold and the tool reports two numbers: *"48 / 100 evidenced —
+your own declarations add up to 94, and the 46-point gap is documents nobody
+has read."* Declarations resolve to `partial` (half weight, unverified); only a
+real review upgrades them. Measured on a live repo, not modelled. That gap is
+the entire sales conversation, and it costs nothing to produce.
 
-**What changed and why it matters to the build:** the earlier model sold the
-*report* (~$3–7k) behind a free headline score. That no longer works and the
-numbers say so — a scan alone reaches 12.6% coverage on SDAIA and 5.4% on PDPL,
-so there is no meaningful free score to tease with. The score requires the
-intake. Rather than paywall the intake (which is just questions — no server
-needed, and paywalling it would be arbitrary), the intake is free too, and the
-paywall moves to the things that genuinely cost money to run.
+**Why the earlier "sell the report" model was dropped:** a scan alone reaches
+12.6% coverage on SDAIA and 5.4% on PDPL, so there was no meaningful free score
+to tease with. The score needs the client's own evidence, and asking for it is
+just questions — nothing worth paywalling.
 
 **Positioning vs. official self-assessment tools:** both SDAIA (National Data Governance
 Platform) and the UAE (ai.gov.ae / Digital Dubai) offer free self-assessment questionnaires
@@ -439,7 +456,7 @@ complyloop/
 │   ├── detectors/              # GCC-specific detectors layered on the scan engine
 │   ├── frameworks/             # framework packs (SDAIA, PDPL-KSA, CBUAE, PDPL-UAE, EUAIA)
 │   ├── scoring/                # scoring engine: weights, gates, zones, roll-up
-│   ├── intake/                 # questionnaire definitions + answer ingestion
+│   ├── intake/                 # artifact-first questionnaire + answer ingestion
 │   ├── docanalysis/            # uploaded-document classification & rubric scoring
 │   ├── generator/              # evidence-pack generation + self-check loop (EN/AR)
 │   ├── report/                 # scorecard + gap plan rendering (HTML/PDF, EN/AR)
@@ -607,14 +624,21 @@ Acceptance: precision ≥0.9 on fixtures.
   ≥1 control exists per pillar per evidence_source where the source material supports it;
   gate controls list reviewed and justified in `knowledge/notes/sdaia-gates.md`.
 
-### 1.4 Intake module (`packages/intake`)
+### 1.4 Intake module (`packages/intake`) — **superseded, see §0.5**
 
-- Questionnaire definition format (sections, question types: boolean / select /
-  multi / text / file-reference, conditional visibility, `control_refs`).
-- SDAIA intake mirroring the official self-assessment flow + the organizational
-  controls the scanner can't see. Target ≤45 min to complete.
-- MVP delivery: a markdown/CLI-form questionnaire the founder walks through with the
-  client on a call; answers saved as a validated JSON file. No web UI yet.
+> **AS BUILT (2026-07-29) it is artifact-first**, not the per-control
+> questionnaire specified below. `artifacts.ts` derives ~9 questions from the
+> pack — one per document a client might hold — and writes a `DocumentsFile`.
+> Conditional visibility was built and removed; it had no case left. The
+> per-question machinery survives for PDPL's five activity-gated articles.
+> The original spec is kept below for the record only.
+
+- ~~Questionnaire definition format (sections, question types: boolean / select /
+  multi / text / file-reference, conditional visibility, `control_refs`).~~
+- ~~SDAIA intake mirroring the official self-assessment flow + the organizational
+  controls the scanner can't see. Target ≤45 min to complete.~~
+- ~~MVP delivery: a markdown/CLI-form questionnaire the founder walks through with the
+  client on a call; answers saved as a validated JSON file.~~
 
 ### 1.5 Scoring engine (`packages/scoring`)
 
@@ -825,15 +849,16 @@ Web UI in EN + AR. No self-serve billing yet — invoicing is manual.
 - [x] **Interactive intake in the wizard** — DONE (2026-07-26). `packages/intake/src/interactive.ts` walks a definition through an injected `ask` (pure, testable); `packages/cli/src/intake-runner.ts` owns readline, prompt rendering and the answers file. Answers persist **per framework** at `.complyloop/intake-answers-<framework>.json` (one shared file would resolve one framework's answers against another's definition). Resume skips what is answered; `q` stops early and keeps everything answered so far; a skipped question stays **unassessed, never a "no"**; an unrecognised keystroke is discarded rather than guessed. Starting a fresh questionnaire is opt-IN (Enter must not drop someone 58 questions deep), continuing a partial one is opt-OUT. Verified live: the director's chair went 12.6% → **82% coverage** and produced a real 49/100, correctly cap-bound by PD.3 + PD.14. 48 new tests (298 total)
 - [x] ~~Adaptive intake~~ — built then REMOVED the same day, superseded by artifact-first. It cut 58 → 57; conditional visibility had no case left once per-control questions were gone, and unused visibility logic in a compliance engine is a liability (it is exactly what silently scores a control later). Recoverable from git if activity gating is ever blessed. Original entry: `ask_when` conditional visibility in the intake schema (the YAGNI deferred in 1.4 above), `packages/intake/src/visibility.ts`, generated into both definitions by the build scripts, threaded scan→intake through the wizard. Two rule kinds: `scan_silent` (a fired detector on a hybrid control is already a confirmed gap — no answer can lift it, so the question is dropped) and `answer` (activity gating; validated against forward references, self-reference, cycles, and values the gating question cannot produce). **The rule the whole module exists to protect: a hidden question is never an answered one** — it stays absent from the answers file and resolves `open`/`unassessed`, asserted directly and against both shipped definitions. Rules fail towards asking: no scan, an absent detector, or a silent one all keep the question. Verified on the director's chair — 58 → 57 questions, coverage 81.9%, score **49/red capped by PD.3 + PD.14, unchanged**. 23 new tests (321 total). **Did not reach ~30, deliberately** — see §0.5 item 2: the ceiling from scan evidence is 58 → 53, and the rest needs an applicability judgement Annexure C does not support
 - [x] **Artifact-first intake** — DONE (2026-07-29). The questionnaire asks about the DOCUMENTS a client holds, not once per control: **SDAIA 58 → 9 questions, PDPL 20 → 11**, coverage 100%/82.7%, candidates pre-filled from the scan. Every non-pure-scan control names an artifact; declarations write a `DocumentsFile` and resolve the cluster to `partial`. **A declaration is never satisfaction** — nothing a client can type reaches `satisfied`, asserted across both packs. Claim and verdict share the DOCUMENT channel so Phase 2 verification can raise a control (recording the claim on the intake channel would have pinned it at `partial` forever under worst-across). 27 new tests (355 total); the 58-question walk, its definition file, and the e2e's `intake-answers.json` are deleted
-- [ ] **FOUNDER DECISION — free-tier score ceiling is ~48/red** even when every document is declared (measured, both packs; raw score is ~48 too, so it is half-weight arithmetic, not just the gate cap). This makes §1.5's "your self-declared score is 71" unreachable as written. Accept red-always / add a two-step declaration that can reach `satisfied` as a flagged self-attestation / render `raw_score` beside the capped one. See §0.5 item 3
+- [x] **Score ceiling — DECIDED and BUILT (2026-07-29): show both numbers.** `score()` emits `self_declared_score` (the headline if every partial were accepted in full) beside `score`; the report and CLI panel render both, labelled, and the zone always follows the evidenced number. Measured: **SDAIA 48 evidenced / 94 self-declared**; PDPL 39/49, held at 49 because the residency detector fired on a gate and no declaration can wave away a code finding. Rejected the two-step self-attestation: letting a client type their way to `satisfied` would gut §8.1. 6 new scoring tests + 3 report + 4 CLI
 - [ ] **Human review of the control→artifact mapping** — authored in the build scripts, not in any source document. Higher leverage than the weights: impact-assessment alone carries 22 of SDAIA's 75 controls, so one client answer moves 22 controls at once
 - [x] Self-declared documents → `partial` — DONE (2026-07-29) as the resolution rule for every artifact answer, not a separate feature. See the artifact-first entry above
-- [ ] **Engine agent, buildable now:** report i18n still says "answer the intake" — `start_step1_title/_body/_body_none`, `trajectory_intake`, `not_scoreable_body` in `packages/report/i18n/{en,ar}.json` were written for the deleted 58-question walk. Point them at the artifact questionnaire, mirroring `packages/cli/src/ui/scorecard.ts`. String content only — the layout is Fable's
+- [x] Report i18n repointed at the artifact questionnaire (2026-07-29) — `start_step1_*`, `trajectory_intake`, `not_scoreable_body`; stale Arabic dropped so it falls back to English rather than describing a questionnaire that no longer exists. Also fixed the same latent bug in `deriveStartData` that the CLI scorecard had: "confirmed code findings" counted `evidence_source === "scan"`, which under-reports by five now that hybrids are labelled `document` while still carrying detectors
 - [ ] `npx` packaging — `tsc` build + `bin` → `dist/main.js` + publish. Today's clone → `pnpm install` → workspace-filter is too much friction for a free tool
 - [ ] Findings-file summary + handoff moment — describe what the file holds and what it does not, before a client shares it. Deliberately NOT auto-upload (would make ComplyLoop a Processor under PDPL Arts. 8/19/20/31 and cost the zero-telemetry claim); upload belongs to a contracted engagement, §6 2.5
-- [ ] Document adequacy = §6 2.1 docanalysis (a discovered candidate is a question, never a satisfied control)
+- [ ] Document adequacy = §6 2.1 docanalysis (a discovered candidate is a question, never a satisfied control). **No longer tier-deferred (§0.1)** — but the model must be pluggable and opt-in so zero-network stays true by default. This is what turns `self_declared_score` 94 into a verified number
 - [ ] Multi-framework assessment + one report with two gauges and a deduplicated action plan (§7.3)
 - [ ] **Founder task:** confirm whether SDAIA accreditation / a government tender actually requires PDPL evidence in the *same* submission. Changes whether the multi-framework bundle is a convenience or the default. Not answerable from the two archived PDFs
+- [x] Pillar weighting / core-support ratio / SCOREABLE_MIN_COVERAGE — SETTLED 2026-07-29, all three kept as-is with the reasoning recorded in §0.6 (founder delegated the call)
 - [x] Product call: scan-only headline — RESOLVED (this session) with coverage-gating. Below `SCOREABLE_MIN_COVERAGE` (0.5) the renderers withhold the number and report coverage instead; the gate banner only claims a cap when the cap binds. The "provisional score over assessed controls" alternative was ruled out by the numbers: PDPL's single assessed control fails, so it would still read 0/100. See §0
 - [ ] → first real engagement (founder-run pipeline)
 - [ ] Phase 2 items in §6 order

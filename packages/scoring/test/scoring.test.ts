@@ -385,3 +385,59 @@ describe("multi-channel evidence resolution", () => {
     expect(a.pack).toBe("sdaia-ethics@2025.2");
   });
 });
+
+describe("self_declared_score — what is claimed vs what is evidenced", () => {
+  /** Declarations resolve to `partial`, and half-weight arithmetic tops out
+   * near 48 — so a client who genuinely holds every document still sees red.
+   * That number alone reads as "you have nothing", which is wrong. Renderers
+   * show two: what is EVIDENCED (`score`) and what is CLAIMED. */
+  const allDeclared = (): EvidenceInput => ({
+    detector_findings: Object.fromEntries(
+      [...new Set(pack.controls.flatMap((c) => c.satisfied_by.detectors))].map((d) => [d, false]),
+    ),
+    intake: {},
+    documents: Object.fromEntries(
+      [...new Set(pack.controls.flatMap((c) => c.satisfied_by.artifact_types))].map((t) => [
+        t,
+        "partial" as const,
+      ]),
+    ),
+  });
+
+  test("equals the score when nothing is partial", () => {
+    const a = score(base(worstEvidence()));
+    expect(a.self_declared_score).toBe(a.score);
+  });
+
+  test("a fully-declaring client sees a real number where the evidenced score is red", () => {
+    const a = score(base(allDeclared()));
+    // the measured product problem this exists to solve
+    expect(a.score).toBeLessThanOrEqual(GATE_CAP);
+    expect(a.self_declared_score!).toBeGreaterThan(a.score);
+    expect(a.self_declared_score!).toBeGreaterThan(GATE_CAP);
+  });
+
+  test("never drives the zone — a claim is not evidence-readiness (§8.1)", () => {
+    const a = score(base(allDeclared()));
+    // the zone must follow the evidenced score, which is still capped red
+    expect(a.zone).toBe("red");
+  });
+
+  test("is never lower than the score", () => {
+    for (const evidence of [worstEvidence(), bestEvidence(), allDeclared()]) {
+      const a = score(base(evidence));
+      expect(a.self_declared_score!).toBeGreaterThanOrEqual(a.score);
+    }
+  });
+
+  test("full verified evidence leaves no gap between claimed and evidenced", () => {
+    const a = score(base(bestEvidence()));
+    expect(a.self_declared_score).toBe(a.score);
+  });
+
+  test("is deterministic", () => {
+    expect(score(base(allDeclared())).self_declared_score).toBe(
+      score(base(allDeclared())).self_declared_score,
+    );
+  });
+});

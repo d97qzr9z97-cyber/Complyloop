@@ -27,9 +27,9 @@
   "pillars_heading": "Pillar scores",
   "start_heading": "Where to start",
   "start_intro": "Three moves, in order of leverage. Do them in order.",
-  "start_step1_title": "Answer the intake questionnaire",
-  "start_step1_body": "{count} controls are unassessed — open only because no answer or document has been provided yet, not because they failed. Answering the intake is the single fastest way to raise the score and separate real gaps from unknowns.",
-  "start_step1_body_none": "The intake has been answered — every applicable control now has evidence one way or the other.",
+  "start_step1_title": "Tell us which documents you already hold",
+  "start_step1_body": "{count} controls are unassessed — open only because no document or answer has been provided yet, not because they failed. Declaring the evidence you already have is the single fastest way to raise the score and separate real gaps from unknowns.",
+  "start_step1_body_none": "Every applicable control now has evidence one way or the other.",
   "start_step2_title": "Close the {count} gate control(s)",
   "start_step2_body": "Gate controls cap the score at 49 no matter what else you fix. Closing them lifts the cap and lets the rest of the plan count.",
   "start_step2_body_none": "No gate controls are open — the score is not capped.",
@@ -41,7 +41,7 @@
   "trajectory_heading": "Score trajectory",
   "trajectory_now": "Now",
   "trajectory_gates": "Gates closed",
-  "trajectory_intake": "Intake answered",
+  "trajectory_intake": "Evidence declared",
   "trajectory_full": "Full plan",
   "priority_actions_heading": "Priority actions",
   "priority_actions_intro": "Top {shown} ranked by headline points per effort day. Gates first — they unlock the cap. Each row is an instruction, its deliverable, and how it is judged done.",
@@ -116,7 +116,9 @@
   "pillar_other": "{pillar}",
   "not_scoreable": "Not yet scoreable",
   "coverage_line": "{assessed} of {applicable} controls assessed — {percent}% of the applicable weight",
-  "not_scoreable_body": "A headline score is withheld until at least half the applicable weight has been assessed. A code scan alone cannot evidence most of these controls — answer the intake and supply the documents below, and the score appears.",
+  "not_scoreable_body": "A headline score is withheld until at least half the applicable weight has been assessed. A code scan alone cannot evidence most of these controls — tell the tool which of the documents below you already hold, and the score appears.",
   "gate_banner_title_nonbinding": "Open gate controls",
-  "gate_banner_body_nonbinding": "The score cannot rise above 49 until the following gate controls close:"
+  "gate_banner_body_nonbinding": "The score cannot rise above 49 until the following gate controls close:",
+  "self_declared_label": "Self-declared",
+  "self_declared_note": "{claimed} / 100 is what your own declarations add up to. {evidenced} / 100 is what is actually evidenced — a declared document counts half until someone reads it. The {gap}-point gap is exactly what a review would confirm or remove."
 }
