@@ -42,6 +42,7 @@ import { renderScorecard } from "./ui/scorecard.js";
 import { dim, bold, supportsColor } from "./ui/theme.js";
 import { color as colorPicocolors } from "./ui/theme.js";
 import { printBrandHeader } from "./ui/brand.js";
+import { findingsSummary } from "./findings-summary.js";
 
 export interface WizardOptions {
   /** Scan target dir. Defaults to cwd. Pass for testing. */
@@ -105,6 +106,8 @@ export async function runWizard(opts: WizardOptions = {}): Promise<void> {
     out(tty, "");
     out(tty, `${colorGreen(tty, "✓")} scanned ${file.scan.file_count} files — ${detectionCount} AI detections, ${file.systems.length} system(s)`);
     out(tty, `${colorGreen(tty, "✓")} ${file.findings.length} findings written to ${dim(relativeOrSelf(findingsPath))}`);
+    out(tty, "");
+    for (const line of findingsSummary(file).split("\n")) out(tty, line);
 
     // Phase 2: score
     if (!(await confirm(rl, `\nScore the findings now? ${hintYn()}`, true))) {

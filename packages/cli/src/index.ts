@@ -7,6 +7,7 @@ export * from "./scope.js";
 export * from "./intake-runner.js";
 export * from "./artifact-runner.js";
 export * from "./report.js";
+export * from "./findings-summary.js";
 export { renderScorecard, type ScorecardOptions } from "./ui/scorecard.js";
 export { renderBrandHeader, printBrandHeader, supportsColor } from "./ui/brand.js";
 export { color, stripAnsi } from "./ui/theme.js";

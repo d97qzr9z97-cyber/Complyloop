@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { existsSync as fsExistsSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
 import { basename, dirname, resolve } from "node:path";
-import { FrameworkPack, type RiskTier, type Severity } from "@complyloop/shared";
+import { FindingsFile, FrameworkPack, type RiskTier, type Severity } from "@complyloop/shared";
 import { runScan } from "./scan.js";
 import { runScore } from "./score.js";
 import { runReport } from "./report.js";
@@ -11,6 +11,7 @@ import { printBrandHeader, renderUsage, supportsColor } from "./ui/brand.js";
 import { color as colorPicocolors } from "./ui/theme.js";
 import { createScanReporter, createReportReporter } from "./ui/progress.js";
 import { renderScorecard } from "./ui/scorecard.js";
+import { findingsSummary } from "./findings-summary.js";
 import { runWizard } from "./wizard.js";
 
 /** argv entry point. Logic lives in scan.ts/score.ts/report.ts (testable);
@@ -116,6 +117,9 @@ async function cmdScan(argv: string[]): Promise<void> {
   );
   const relOut = relativeOrSelf(outFile);
   console.log(`findings file: ${relOut}${file.scan.context_included ? "" : " (context stripped)"}`);
+  console.log("");
+  console.log(findingsSummary(file));
+  console.log("");
   console.log(`next: ${colorCmd("complyloop score")}`);
 }
 
@@ -144,6 +148,11 @@ async function cmdScore(argv: string[]): Promise<void> {
     throw new Error(`invalid --risk-tier "${riskTier}"`);
   const ux = parseUx(values);
   if (ux.tty) printBrandHeader({ tty: ux.tty });
+
+  const findingsRaw = await readFile(findingsPath, "utf-8");
+  const findingsFile = FindingsFile.parse(JSON.parse(findingsRaw));
+  console.log(findingsSummary(findingsFile));
+  console.log("");
 
   const { assessment, pack, teaser } = await runScore({
     findingsPath,
@@ -197,6 +206,11 @@ async function cmdReport(argv: string[]): Promise<void> {
     throw new Error(`invalid --locale "${locale}"`);
   const ux = parseUx(values);
   if (ux.tty) printBrandHeader({ tty: ux.tty });
+
+  const findingsRaw = await readFile(findingsPath, "utf-8");
+  const findingsFile = FindingsFile.parse(JSON.parse(findingsRaw));
+  console.log(findingsSummary(findingsFile));
+  console.log("");
 
   const { assessment, packStatus, htmlPath, pdfPath } = await runReport({
     findingsPath,
