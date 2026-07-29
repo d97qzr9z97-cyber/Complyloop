@@ -2,15 +2,75 @@
   "client": "acme-fintech",
   "assessed_at": "2026-07-21T00:00:00.000Z",
   "documents": {
-    "ai-governance-policy": "satisfied",
-    "ai-system-inventory": "satisfied",
-    "impact-assessment": "satisfied",
-    "human-oversight-procedure": "satisfied",
-    "testing-record": "satisfied",
-    "incident-register": "satisfied",
-    "vendor-register": "satisfied",
-    "data-protection-record": "satisfied",
-    "disclosure-notice": "satisfied",
-    "training-record": "satisfied"
+    "ai-governance-policy": {
+      "state": "satisfied",
+      "provenance": "human",
+      "reviewer": "fixture-reviewer",
+      "reviewed_at": "2026-07-21T00:00:00.000Z",
+      "note": "Read and accepted in full."
+    },
+    "ai-system-inventory": {
+      "state": "satisfied",
+      "provenance": "human",
+      "reviewer": "fixture-reviewer",
+      "reviewed_at": "2026-07-21T00:00:00.000Z",
+      "note": "Read and accepted in full."
+    },
+    "impact-assessment": {
+      "state": "satisfied",
+      "provenance": "human",
+      "reviewer": "fixture-reviewer",
+      "reviewed_at": "2026-07-21T00:00:00.000Z",
+      "note": "Read and accepted in full."
+    },
+    "human-oversight-procedure": {
+      "state": "satisfied",
+      "provenance": "human",
+      "reviewer": "fixture-reviewer",
+      "reviewed_at": "2026-07-21T00:00:00.000Z",
+      "note": "Read and accepted in full."
+    },
+    "testing-record": {
+      "state": "satisfied",
+      "provenance": "human",
+      "reviewer": "fixture-reviewer",
+      "reviewed_at": "2026-07-21T00:00:00.000Z",
+      "note": "Read and accepted in full."
+    },
+    "incident-register": {
+      "state": "satisfied",
+      "provenance": "human",
+      "reviewer": "fixture-reviewer",
+      "reviewed_at": "2026-07-21T00:00:00.000Z",
+      "note": "Read and accepted in full."
+    },
+    "vendor-register": {
+      "state": "satisfied",
+      "provenance": "human",
+      "reviewer": "fixture-reviewer",
+      "reviewed_at": "2026-07-21T00:00:00.000Z",
+      "note": "Read and accepted in full."
+    },
+    "data-protection-record": {
+      "state": "satisfied",
+      "provenance": "human",
+      "reviewer": "fixture-reviewer",
+      "reviewed_at": "2026-07-21T00:00:00.000Z",
+      "note": "Read and accepted in full."
+    },
+    "disclosure-notice": {
+      "state": "satisfied",
+      "provenance": "human",
+      "reviewer": "fixture-reviewer",
+      "reviewed_at": "2026-07-21T00:00:00.000Z",
+      "note": "Read and accepted in full."
+    },
+    "training-record": {
+      "state": "satisfied",
+      "provenance": "human",
+      "reviewer": "fixture-reviewer",
+      "reviewed_at": "2026-07-21T00:00:00.000Z",
+      "note": "Read and accepted in full."
+    }
   }
 }

@@ -1,0 +1,310 @@
+{
+  "artifact_type": "impact-assessment",
+  "rubric_version": "2026.1",
+  "status": "draft",
+  "title_en": "AI impact assessment",
+  "purpose_en": "The heaviest artifact in the SDAIA pack: 23 controls hang off it, including the PD.14 gate. It is where an organization writes down what its AI system could do to people — bias, human rights, safety, environment — and what it did about it.",
+  "outline": [
+    "System description, purpose, and affected populations",
+    "Bias strategy — input data and algorithm design",
+    "Sensitive attributes and their proxies, with the permissible fairness limit",
+    "Fairness assessment KPIs",
+    "Fundamental human rights and cultural values impact, with negative effects listed",
+    "Solutions, mitigations and recovery mechanisms for each identified impact",
+    "Risk management strategy — risk tiers, KPIs, assessment, mitigation",
+    "Harm likelihood and severity — users and third parties",
+    "Social and environmental impact",
+    "Trade-offs accepted, and who accepted them",
+    "Residual risk and its named owner",
+    "Periodic re-assessment schedule"
+  ],
+  "required_inputs": [
+    "scan:detected AI systems, model calls, and personal-data flows",
+    "intake:risk tier",
+    "artifact:ai-system-inventory",
+    "artifact:testing-record"
+  ],
+  "thresholds": {
+    "satisfied": 0.8,
+    "partial": 0.35
+  },
+  "criteria": [
+    {
+      "id": "IA-01",
+      "requirement_en": "Sets out a strategy or procedures to avoid creating or reinforcing unfair bias, covering BOTH input data and algorithm design.",
+      "control_refs": [
+        "SDAIA-PD-10",
+        "SDAIA-PID-08"
+      ],
+      "weight": 5,
+      "required": true,
+      "cues": [
+        "unfair bias",
+        "bias mitigation",
+        "bias strategy",
+        "avoid reinforcing bias",
+        "algorithmic bias",
+        "training data bias",
+        "bias testing",
+        "disparate impact",
+        "discrimination",
+        "fairness of the model"
+      ],
+      "cues_ar": [
+        "التحيز",
+        "الانحياز غير العادل"
+      ]
+    },
+    {
+      "id": "IA-02",
+      "requirement_en": "Identifies sensitive personal-data attributes relating to systematically or historically disadvantaged persons or groups, and their proxies, and states the permissible limit that makes the assessment fair or unfair.",
+      "control_refs": [
+        "SDAIA-PD-11",
+        "SDAIA-PID-10",
+        "SDAIA-BV-12"
+      ],
+      "weight": 4,
+      "required": true,
+      "cues": [
+        "sensitive attribute",
+        "protected characteristic",
+        "proxy variable",
+        "disadvantaged group",
+        "permissible limit",
+        "sensitive personal data",
+        "protected group",
+        "protected attribute",
+        "sensitive data attribute",
+        "demographic group"
+      ],
+      "cues_ar": [
+        "السمات الحساسة",
+        "الفئات المحرومة"
+      ]
+    },
+    {
+      "id": "IA-03",
+      "requirement_en": "Defines fairness assessment KPIs — named, measurable metrics, not an aspiration to be fair.",
+      "control_refs": [
+        "SDAIA-PD-12",
+        "SDAIA-DM-11"
+      ],
+      "weight": 3,
+      "required": false,
+      "cues": [
+        "fairness kpi",
+        "fairness metric",
+        "demographic parity",
+        "equalised odds",
+        "equalized odds",
+        "disparate impact ratio",
+        "parity",
+        "fairness monitoring",
+        "rejection-rate analytics"
+      ],
+      "cues_ar": [
+        "مؤشرات العدالة",
+        "مقاييس الإنصاف"
+      ]
+    },
+    {
+      "id": "IA-04",
+      "requirement_en": "Analyses how the AI system affects fundamental human rights and cultural values, LISTS the potential negative effects, and gives the solution or recovery mechanism for each. This is the PD.14 gate.",
+      "control_refs": [
+        "SDAIA-PD-14",
+        "SDAIA-PID-12",
+        "SDAIA-BV-13",
+        "SDAIA-DM-14",
+        "SDAIA-DM-20"
+      ],
+      "weight": 5,
+      "required": true,
+      "cues": [
+        "human rights",
+        "cultural values",
+        "fundamental rights",
+        "adverse impact on individuals",
+        "recovery mechanism",
+        "affected parties",
+        "non-discrimination",
+        "due process",
+        "rights potentially affected"
+      ],
+      "cues_ar": [
+        "حقوق الإنسان",
+        "القيم الثقافية"
+      ]
+    },
+    {
+      "id": "IA-05",
+      "requirement_en": "Puts measures in place so the system does not deceive people or unjustifiably impair their freedom of choice, including the influence it exerts on end-user decisions.",
+      "control_refs": [
+        "SDAIA-PD-15",
+        "SDAIA-DM-06",
+        "SDAIA-BV-10"
+      ],
+      "weight": 3,
+      "required": false,
+      "cues": [
+        "freedom of choice",
+        "deceive",
+        "manipulation",
+        "dark pattern",
+        "undue influence",
+        "nudging users",
+        "human review and appeal",
+        "appeal",
+        "override"
+      ],
+      "cues_ar": [
+        "حرية الاختيار",
+        "التضليل"
+      ]
+    },
+    {
+      "id": "IA-06",
+      "requirement_en": "Sets out a risk management strategy containing risk tiers, KPIs, risk assessment, and mitigation procedures.",
+      "control_refs": [
+        "SDAIA-PD-19"
+      ],
+      "weight": 5,
+      "required": true,
+      "cues": [
+        "risk management strategy",
+        "risk tier",
+        "risk assessment",
+        "mitigation procedure",
+        "risk register",
+        "risk appetite",
+        "risk management",
+        "risk mitigation",
+        "mitigation and owner",
+        "risk classification"
+      ],
+      "cues_ar": [
+        "إدارة المخاطر",
+        "تصنيف المخاطر",
+        "إجراءات التخفيف"
+      ]
+    },
+    {
+      "id": "IA-07",
+      "requirement_en": "Assesses the likelihood of damage or harm to users or third parties, naming the potential damage, the impacted audience, and the severity.",
+      "control_refs": [
+        "SDAIA-PD-20",
+        "SDAIA-PD-21",
+        "SDAIA-DM-10"
+      ],
+      "weight": 4,
+      "required": true,
+      "cues": [
+        "likelihood and severity",
+        "potential harm",
+        "impacted audience",
+        "severity rating",
+        "harm to third parties",
+        "inaccurate predictions",
+        "severity",
+        "likelihood",
+        "potential negative effect",
+        "impacted parties"
+      ],
+      "cues_ar": [
+        "احتمالية الضرر",
+        "شدة الأثر"
+      ]
+    },
+    {
+      "id": "IA-08",
+      "requirement_en": "Considers impact or safety risk to the environment, living creatures, or society beyond the data subjects, with a mechanism to measure it after deployment.",
+      "control_refs": [
+        "SDAIA-PD-22",
+        "SDAIA-DM-13"
+      ],
+      "weight": 3,
+      "required": false,
+      "cues": [
+        "environmental impact",
+        "societal impact",
+        "social impact",
+        "carbon footprint",
+        "energy consumption",
+        "impact on society"
+      ],
+      "cues_ar": [
+        "الأثر البيئي",
+        "الأثر المجتمعي"
+      ]
+    },
+    {
+      "id": "IA-09",
+      "requirement_en": "Records the trade-off assumptions that were accepted, rather than presenting the design as costless.",
+      "control_refs": [
+        "SDAIA-PD-26"
+      ],
+      "weight": 2,
+      "required": false,
+      "cues": [
+        "trade-off",
+        "tradeoff",
+        "trade off",
+        "accepted compromise",
+        "residual risk accepted"
+      ],
+      "cues_ar": [
+        "المفاضلة",
+        "المخاطر المتبقية"
+      ]
+    },
+    {
+      "id": "IA-10",
+      "requirement_en": "Assesses the system's vulnerability to attack, to revelation of sensitive data, and to loss of confidentiality.",
+      "control_refs": [
+        "SDAIA-DM-02"
+      ],
+      "weight": 3,
+      "required": false,
+      "cues": [
+        "threat model",
+        "adversarial attack",
+        "vulnerability assessment",
+        "model inversion",
+        "data exfiltration",
+        "prompt injection",
+        "security control",
+        "access control",
+        "encryption"
+      ],
+      "cues_ar": [
+        "الثغرات الأمنية",
+        "الهجمات العدائية"
+      ]
+    },
+    {
+      "id": "IA-11",
+      "requirement_en": "Is a completed assessment, not an unfilled template: it names an assessor, an assessment date, and the systems assessed.",
+      "control_refs": [
+        "PDPL-ART-22"
+      ],
+      "weight": 3,
+      "required": true,
+      "cues": [
+        "assessment date",
+        "assessed by",
+        "conducted by",
+        "date of assessment",
+        "reviewed on",
+        "system assessed",
+        "effective date",
+        "accountable owner",
+        "document reference",
+        "version 1",
+        "review cycle"
+      ],
+      "cues_ar": [
+        "تاريخ التقييم",
+        "أجري بواسطة"
+      ]
+    }
+  ]
+}

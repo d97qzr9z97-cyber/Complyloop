@@ -1,0 +1,78 @@
+{
+  "artifact_type": "incident-register",
+  "rubric_version": "2026.1",
+  "status": "draft",
+  "title_en": "Incident register and failure-response procedure",
+  "purpose_en": "What happens when the system fails, and the log proving it has been used. Carries PDPL Article 20 — breach notification to the Competent Authority — which is a gate.",
+  "outline": [
+    "Defined procedure for AI system failure in different contexts, and evidence it was tested",
+    "Breach notification: Competent Authority and, where rights are prejudiced, the data subject",
+    "Notification timelines and the named responsible role",
+    "End-user feedback collection and how it is adopted into the system",
+    "Vulnerability, risk and bias reporting channel for third parties and workers",
+    "Redress mechanism where harm or adverse impact occurs",
+    "The register itself: dated entries with severity, action taken, and closure"
+  ],
+  "required_inputs": [
+    "scan:no-kill-switch detector result",
+    "intake:incident response owner",
+    "artifact:human-oversight-procedure"
+  ],
+  "thresholds": { "satisfied": 0.8, "partial": 0.35 },
+  "criteria": [
+    {
+      "id": "INC-01",
+      "requirement_en": "Defines the procedure describing actions taken when the AI system fails in different contexts, AND states that the procedure has been tested.",
+      "control_refs": ["SDAIA-BV-02", "SDAIA-BV-03"],
+      "weight": 5,
+      "required": true,
+      "cues": ["incident response procedure", "when the system fails", "failure scenario", "rollback procedure", "procedure has been tested", "tabletop exercise"],
+      "cues_ar": ["إجراءات الاستجابة", "فشل النظام"]
+    },
+    {
+      "id": "INC-02",
+      "requirement_en": "Commits to reporting any breach, damage or illegal access to the Competent Authority, and to the data subject where the breach would damage their data or prejudice their rights. This is the ART-20 gate.",
+      "control_refs": ["PDPL-ART-20"],
+      "weight": 5,
+      "required": true,
+      "cues": ["competent authority", "breach notification", "notify the data subject", "report the breach", "personal data breach"],
+      "cues_ar": ["الجهة المختصة", "الإخطار بالانتهاك", "تسريب البيانات"]
+    },
+    {
+      "id": "INC-03",
+      "requirement_en": "Provides a channel for third parties or workers to report potential vulnerabilities, risks or biases in the AI system.",
+      "control_refs": ["SDAIA-DM-15"],
+      "weight": 3,
+      "required": false,
+      "cues": ["report a vulnerability", "responsible disclosure", "whistleblow", "raise a concern about the model", "reporting channel"],
+      "cues_ar": ["الإبلاغ عن ثغرة", "قناة الإبلاغ"]
+    },
+    {
+      "id": "INC-04",
+      "requirement_en": "Provides a mechanism for redress where harm or adverse impact occurs.",
+      "control_refs": ["SDAIA-DM-17"],
+      "weight": 4,
+      "required": true,
+      "cues": ["redress", "remedy", "compensation", "make good", "corrective action for affected"],
+      "cues_ar": ["الإنصاف", "التعويض"]
+    },
+    {
+      "id": "INC-05",
+      "requirement_en": "Collects end-user feedback and describes how it is adopted back into the system.",
+      "control_refs": ["SDAIA-DM-08"],
+      "weight": 2,
+      "required": false,
+      "cues": ["user feedback", "feedback loop", "complaints are reviewed", "feedback is incorporated"],
+      "cues_ar": ["ملاحظات المستخدمين", "التغذية الراجعة"]
+    },
+    {
+      "id": "INC-06",
+      "requirement_en": "Is a register with entries or an explicit nil return — dated, with severity and action taken — not only a procedure document.",
+      "control_refs": ["SDAIA-BV-02"],
+      "weight": 3,
+      "required": true,
+      "cues": ["incident id", "date reported", "severity", "no incidents recorded", "action taken", "date closed", "status open"],
+      "cues_ar": ["رقم الحادثة", "تاريخ الإبلاغ", "لا توجد حوادث"]
+    }
+  ]
+}

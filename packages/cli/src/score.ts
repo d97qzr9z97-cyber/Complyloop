@@ -5,6 +5,7 @@ import {
   FindingsFile,
   FrameworkPack,
   type AssessmentResult,
+  type DocumentProvenance,
   type RiskTier,
   type Zone,
 } from "@complyloop/shared";
@@ -16,8 +17,13 @@ import { detectorFindings, profileFromFindings } from "./evidence.js";
 
 /** complyloop score — the teaser (§5 1.6): headline score + zone + top 3 gaps
  * in the terminal; the full report is the founder-run pipeline's paywall.
- * Document evidence is {} until packages/docanalysis exists, so document
- * controls (incl. gates) resolve open — the teaser is deliberately a floor. */
+ *
+ * Document evidence arrives via `--documents`, carrying both what the client
+ * DECLARED (the artifact questionnaire) and what `complyloop docs` JUDGED
+ * (`packages/docanalysis`). Provenance is threaded through with the states,
+ * because `self_declared_score` must be able to tell a claim from a verdict —
+ * see loadDocuments. Without the flag, document controls (incl. gates) resolve
+ * open and the teaser is deliberately a floor. */
 
 export const DEFAULT_PACK_PATH = SDAIA_PACK_PATH;
 /** No SDAIA default: the SDAIA questionnaire is artifact-first now and has no
@@ -109,14 +115,24 @@ async function loadIntake(
   return { states: out, warnings };
 }
 
-async function loadDocuments(
-  documentsPath: string,
-): Promise<{ states: Record<string, "open" | "partial" | "satisfied">; warnings: string[] }> {
+async function loadDocuments(documentsPath: string): Promise<{
+  states: Record<string, "open" | "partial" | "satisfied">;
+  provenance: Record<string, DocumentProvenance>;
+  warnings: string[];
+}> {
   const file = DocumentsFile.parse(JSON.parse(await readFile(documentsPath, "utf-8")));
   const warnings: string[] = [];
   const out: Record<string, "open" | "partial" | "satisfied"> = {};
-  for (const [k, v] of Object.entries(file.documents)) if (v !== "not_applicable") out[k] = v;
-  return { states: out, warnings };
+  const provenance: Record<string, DocumentProvenance> = {};
+  for (const [k, entry] of Object.entries(file.documents)) {
+    if (entry === undefined || entry.state === "not_applicable") continue;
+    out[k] = entry.state;
+    // Carried through so self_declared_score can tell a claim from a verdict.
+    // Without it every judged partial would be re-inflated into the claimed
+    // number and the evidenced/claimed gap would never close.
+    provenance[k] = entry.provenance;
+  }
+  return { states: out, provenance, warnings };
 }
 
 export async function runScore(opts: ScoreCommandOptions): Promise<ScoreCommandResult> {
@@ -140,9 +156,11 @@ export async function runScore(opts: ScoreCommandOptions): Promise<ScoreCommandR
   }
 
   let documents: Record<string, "open" | "partial" | "satisfied"> = {};
+  let documentProvenance: Record<string, DocumentProvenance> = {};
   if (opts.documentsPath) {
     const loaded = await loadDocuments(opts.documentsPath);
     documents = loaded.states;
+    documentProvenance = loaded.provenance;
     warnings.push(...loaded.warnings);
   }
 
@@ -155,6 +173,7 @@ export async function runScore(opts: ScoreCommandOptions): Promise<ScoreCommandR
       detector_findings: detectorFindings(findings, pack),
       intake,
       documents,
+      document_provenance: documentProvenance,
     },
     inputs: {
       findings_file: findingsHash,

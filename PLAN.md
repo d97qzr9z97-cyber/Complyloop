@@ -20,10 +20,15 @@ product from this file alone. Read the whole file before starting any phase.
 **Repo:** private, github.com/d97qzr9z97-cyber/Complyloop. Work on a branch,
 never `main`. Current branch: `feat/cli-ux-and-1.7-e2e` (unpushed).
 
-> **Engine agent — start here.** Buildable right now, in this order:
-> **(1)** `npx` packaging, §0.5 item 6; **(2)** findings-file summary, §0.5
-> item 7; **(3)** document adequacy, §6 2.1 — no longer deferred (§0.1), but
-> the model must be pluggable and opt-in so zero-network holds by default.
+> **Engine agent — start here.** All three items this block used to name are
+> now done: `npx` packaging (§0.5.6), the findings-file summary (§0.5.7), and
+> **document adequacy** (§0.5.8 / §6 2.1), and §0.5 item 4 (report i18n) landed
+> earlier the same day. The next engine item is **multi-framework assessment**
+> — one report, two gauges, a deduplicated action plan (§7.3, §9).
+> Before touching docanalysis, read **§0.7**: what it does, what it measured,
+> and the four named limits left open (PDF/DOCX extraction, per-control
+> verdicts not reaching scoring, the missing `docs` usage line, the CLI model
+> flag).
 > The two pack sign-offs and the control→artifact mapping are **not yours** —
 > they need a qualified compliance reviewer (§0.6). Everything else in §0.6 is
 > already decided; do not relitigate it.
@@ -32,7 +37,7 @@ never `main`. Current branch: `feat/cli-ux-and-1.7-e2e` (unpushed).
 > data and i18n string *contents*, not its look. See CLAUDE.md.
 
 Run `pnpm install`, then **`pnpm test && pnpm typecheck` before AND after every
-change** — 8 packages, ~333 tests, all must stay green (1 PDF test is opt-in via
+change** — 9 packages, ~385 tests, all must stay green (1 PDF test is opt-in via
 `RUN_PDF_TESTS=1`). Node ≥20, pnpm 9 via corepack. `MODEL.md` covers which model
 tier to build with.
 
@@ -87,7 +92,8 @@ The middle row is the product's argument in one line: 48 is what is evidenced,
 | `scoring` | Pure deterministic `score()`. Multi-channel resolution, gate caps, coverage gating, fractional points. |
 | `intake` | **Artifact-first questionnaire** (`artifacts.ts`) — asks about the documents a client holds, derived from the pack, ~9 questions for SDAIA. Plus the per-question machinery (schema, resolver, walk) still used by PDPL's 5 activity-gated articles. |
 | `report` | Deterministic HTML renderer + Playwright PDF. EN + AR stub. Action cards, scope, trajectory, coverage. |
-| `cli` | `scan` / `score` / `report` + the no-args guided wizard. Framework picker, scope advisor. The only client-side artifact. |
+| `docanalysis` | **Document adequacy** (§6 2.1). Ten authored artifact rubrics as reviewable JSON (`status: draft`), extraction, content-based classification, a zero-network lexical judge and an opt-in `modelJudge`. Verdicts carry quoted spans + the §8.3 audit trail. See §0.7. |
+| `cli` | `scan` / `score` / `report` / `docs` + the no-args guided wizard. Framework picker, scope advisor. The only client-side artifact. |
 
 **e2e:** `packages/cli/test/e2e.test.ts` proves a fixture repo goes red → green
 only when code fixes and accepted documents land together — a weak impact
@@ -165,6 +171,16 @@ assessment keeps the PD-14 gate capped however clean the code is.
   weight is now derived from `GATES` alone.
 - **A test can pass off the wrong string.** A gate-banner assertion was satisfied
   by text emitted by the "Where to start" hint. Assert on the specific line.
+- **A lexical judge's miss is not an absence.** Cue matching is decent evidence
+  FOR a criterion and weak evidence against it: the fixture's thorough impact
+  assessment matched 20% of its cues (it phrases things as an assessor does, not
+  as the rubric does) and was scored a confirmed gap, dropping the evidenced
+  score 44 → 29. Any rubric-matching judge must be bounded on BOTH sides — see
+  `lexicalFloor` and §0.7.
+- **Cues must not be substrings of common words.** `uat` matched "eval**uat**e",
+  `shap` matched "shape", `lime` matched "climate", `ropa` matched "Eu**ropa**".
+  Same class as the generic-token trap above, one level up. A test floors cue
+  length at 5 characters; prefer phrases.
 
 ---
 
@@ -209,8 +225,10 @@ assessment keeps the PD-14 gate capped however clean the code is.
    PDPL stops at 49 for a better reason than arithmetic: the residency detector
    fired, ART-29 is a gate, and no declaration can wave away a code finding.
 
-4. **Report still says "answer the intake" — BUILDABLE NOW, engine agent.**
-   Artifact-first changed the questionnaire but not the report's copy.
+4. ~~**Report still says "answer the intake"**~~ — DONE (2026-07-29); `en.json`
+   now reads "Tell us which documents you already hold" and stale Arabic was
+   dropped so it falls back to English. Original note kept for the record:
+   artifact-first changed the questionnaire but not the report's copy.
    `packages/report/i18n/en.json` still carries `start_step1_title`
    ("Answer the intake questionnaire"), `start_step1_body`,
    `start_step1_body_none`, `trajectory_intake` ("Intake answered") and
@@ -226,15 +244,98 @@ assessment keeps the PD-14 gate capped however clean the code is.
 5. **Self-declared documents → `partial`** — DONE as part of item 2; it is the
    resolution rule for every artifact answer, not a separate feature.
 
-6. **`npx` packaging** — add a `tsc` build, point `bin` at `dist/main.js`,
-   publish. Today it is clone → `pnpm install` → workspace filter, which is too
-   much friction for a free tool.
+6. ~~**`npx` packaging**~~ — DONE. `tsc` build, `bin` launcher runs
+   `dist/main.js`, every workspace package publish-ready.
 
-7. **Findings-file summary + handoff moment** — describe what the file contains
-   and what it does not, before a client shares it. Deliberately NOT auto-upload:
+7. ~~**Findings-file summary + handoff moment**~~ — DONE. Printed after scan and
+   before score/report; counts derived from the file, and it states what the
+   file does NOT contain. Deliberately NOT auto-upload:
    that would make ComplyLoop a Processor under the very law it scores (PDPL
    Arts. 8/19/20/31) and would cost the zero-telemetry claim. Upload belongs to
    a contracted engagement (§6 2.5), not a free tool.
+
+8. ~~**Document adequacy**~~ — DONE (2026-07-29). `packages/docanalysis` +
+   `complyloop docs`. See §6 2.1 for the design and §0.7 for what it did to the
+   two numbers. Remaining pieces are named there, not here.
+
+### 0.7 Document adequacy — what it actually does, and its limits
+
+`packages/docanalysis` reads a document the client points at, classifies it
+against the ten §4.3 artifact rubrics, applies that artifact's rubric, and emits
+per-control `satisfied|partial|open` with quoted spans. The verdict is written
+to the **document channel** — the same one a declaration uses (§0.3.7) — so it
+can move a control that a claim alone pinned at `partial`.
+
+**Two judges, and the difference is the design.**
+
+| | built-in `lexicalJudge` | opt-in `modelJudge` |
+|---|---|---|
+| Network | none, ever | whatever the caller wires |
+| Ceiling | `partial` — a cue match proves a subject was RAISED, not MET | `satisfied` |
+| Floor | will not report `open` above 10% coverage | unbounded |
+| Reachable from | `complyloop docs` (default) | library only, `modelJudge({ client })` |
+
+The package contains no endpoint, no fetch, and no key lookup. `modelJudge`
+takes a `(prompt) => Promise<string>` the caller supplies, so with nothing wired
+there is nothing to call — zero-network holds by construction, not by policy.
+Only the document text is ever put in the prompt (§1.3).
+
+**The asymmetry that cost a real measurement, and is now the load-bearing rule.**
+A lexical judge's positive finding is decent evidence; its negative finding is
+weak — the absence of the cue phrases we happened to author is not the absence
+of the requirement. Measured: the acme fixture's *thorough* impact assessment
+matched only 20% of its cues (it phrases things as an assessor would, not as the
+rubric does) and was reported `open`, taking the evidenced score from **44 to
+29**. The tool would have told a client that reading their good document made
+them worse off — a false finding in a client report, which §0.3.8 ranks above a
+miss. `lexicalFloor` now bounds the judge on both sides. Regression pinned in
+`packages/docanalysis/test/analyze.test.ts`.
+
+**The `self_declared_score` defect this created, and its fix.** Promoting every
+`partial` to `satisfied` was correct only while every partial in the document
+channel was a self-declaration. A judged partial is not a claim awaiting
+verification — it IS the verification, and it came back short. `DocumentEntry`
+now records provenance (`declared` / `analyzed` / `human`), scoring promotes
+only `declared`, and the schema forbids a `declared` entry from ever being
+`satisfied` (§0.3.6 at the type level rather than in the questionnaire's option
+list). Backward compatible: the bare-string shorthand normalizes to `declared`.
+
+**Measured (see §0.1's table for the baseline).**
+
+| Run | evidenced | self-declared |
+|---|---:|---:|
+| the director's chair — all 10 artifacts declared | 48 | 94 |
+| acme fixture — all declared | 44 | 87 |
+| acme fixture — after reading its 2 real documents | 44 | **49** |
+
+The claimed number collapsing 87 → 49 is the feature: two gate documents were
+read, both fell short of their rubric, and no claim can wave that away. The
+evidenced number is unchanged because `partial` earns half weight either way —
+lifting it needs a model or a human, which is exactly what the ceiling says.
+
+**On the director's chair specifically: nothing to read.** 790 markdown/text
+files, **zero** classified confidently as any of the ten artifacts (best
+near-miss 0.15, floor 0.25). Its docs are engineering docs. So document adequacy
+leaves 48/94 untouched there — which is the honest answer, not a failure: the
+repo holds no compliance artifacts, and the tool declines to pretend otherwise.
+That is also why the 46-point gap is real rather than a modelling artifact.
+
+**Named limits, for the next agent.**
+- **PDF and DOCX are not bundled.** §6 2.1 names them; `extractText` ships
+  markdown and plain text and throws `UnsupportedFormatError` on the rest rather
+  than scoring an unread file as a gap. Plug one in with `registerExtractor` —
+  deliberately the caller's dependency, so no parser or spawned process ships
+  behind the client's back.
+- **Per-control verdicts do not reach scoring.** They are emitted and stored
+  (`DocumentAnalysis.per_control`), but `EvidenceInput.documents` is keyed by
+  ARTIFACT TYPE, so what the score sees is the conservative artifact-level
+  roll-up. Routing them in needs a control-keyed channel and a decision about
+  how it interacts with worst-across — a scoring-model change, listed in §9, not
+  made unilaterally.
+- **`complyloop docs` is absent from the usage text** (`packages/cli/src/ui/brand.ts`
+  is a reserved visual surface — CLAUDE.md). One line, needs Claude Code + Fable.
+- **The CLI has no model flag.** Wiring one means deciding how a client supplies
+  a client/key without putting a network path in the shipped binary. Not decided.
 
 ### 0.6 Decisions taken, and what is still open
 
@@ -544,6 +645,15 @@ Initial set — every `document` control maps to one of these:
 inputs (facts from scan/intake), and a **generation rubric** (checklist the
 self-check loop scores drafts against, ≥0.9 pass threshold).
 
+> **AUTHORED 2026-07-29** as `packages/docanalysis/rubrics/<artifact-type>.json`
+> — one file per type, carrying `outline`, `required_inputs` and weighted
+> `criteria`. Every criterion cites the pack controls it encodes
+> (`control_refs`), so a reviewer can diff it against the source checklist
+> question instead of taking it on trust; a test fails on a citation that does
+> not resolve, and on a pack control routed to an artifact whose rubric says
+> nothing about it. **These are compliance judgements and all ship
+> `status: draft`** — same reviewer as the control→artifact mapping (§0.6, §9).
+
 ### 4.4 Assessment result
 
 ```jsonc
@@ -708,13 +818,25 @@ CBUAE pack and the engagement letters/templates become platform fixtures.
 **Goal:** the engine closes the gaps it finds. This turns the diagnostic into the
 $25–60k engagement product.
 
-### 2.1 Document analysis (`packages/docanalysis`)
+### 2.1 Document analysis (`packages/docanalysis`) — **BUILT 2026-07-29, see §0.7**
 
-- Ingest PDF/DOCX (English + Arabic), classify into an artifact type (§4.3), score
-  against that artifact's rubric with an LLM judge, emit per-control
-  `satisfied|partial|open` with quoted evidence spans.
-- Every LLM judgment records model, prompt version, and rubric version. A human
-  reviewer can override any judgment; overrides are stored and outrank the model.
+- Ingest (English + Arabic), classify into an artifact type (§4.3), score
+  against that artifact's rubric, emit per-control `satisfied|partial|open` with
+  quoted evidence spans. **As built:** markdown/plain text ship natively; PDF and
+  DOCX plug in via `registerExtractor` so no parser dependency is bundled.
+  Classification runs on the document's own content and PROPOSES — an ambiguous
+  match raises rather than resolving, because scoring a document against the
+  wrong rubric reports a gap the client does not have.
+- Every judgment records analyzer, prompt version, rubric version and output
+  hash (§8.3) — required by the schema, so an untraceable verdict cannot be
+  written. A human reviewer can override any judgment; overrides are stored and
+  outrank the model (`PROVENANCE_RANK`, enforced in `mergeDocumentEntries`).
+- **Zero-network by default.** The built-in judge is lexical and local, capped
+  at `partial`. The model path is an adapter over a caller-supplied function —
+  no endpoint, no fetch, no key lookup in the package.
+- The ten artifact rubrics are DATA (`packages/docanalysis/rubrics/*.json`), each
+  criterion citing the pack controls it encodes, all `status: draft` pending the
+  §9 review.
 
 ### 2.2 Evidence generator (`packages/generator`)
 
@@ -855,7 +977,10 @@ Web UI in EN + AR. No self-serve billing yet — invoicing is manual.
 - [x] Report i18n repointed at the artifact questionnaire (2026-07-29) — `start_step1_*`, `trajectory_intake`, `not_scoreable_body`; stale Arabic dropped so it falls back to English rather than describing a questionnaire that no longer exists. Also fixed the same latent bug in `deriveStartData` that the CLI scorecard had: "confirmed code findings" counted `evidence_source === "scan"`, which under-reports by five now that hybrids are labelled `document` while still carrying detectors
 - [x] `npx` packaging — `tsc` build, `bin` launcher runs `dist/main.js`, all 8 packages publish-ready. Today's clone → `pnpm install` → workspace-filter is too much friction for a free tool
 - [x] Findings-file summary + handoff moment — printed after scan and before score/report; derives counts from the file and states what it does not contain. Deliberately NOT auto-upload (would make ComplyLoop a Processor under PDPL Arts. 8/19/20/31 and cost the zero-telemetry claim); upload belongs to a contracted engagement, §6 2.5
-- [ ] Document adequacy = §6 2.1 docanalysis (a discovered candidate is a question, never a satisfied control). **No longer tier-deferred (§0.1)** — but the model must be pluggable and opt-in so zero-network stays true by default. This is what turns `self_declared_score` 94 into a verified number
+- [x] **Document adequacy = §6 2.1 docanalysis** — DONE (2026-07-29). `packages/docanalysis` + `complyloop docs`: extraction → content-based classification → rubric judging → per-control `satisfied|partial|open` with quoted spans, written to the DOCUMENT channel so a verdict can move what a claim only pinned. Zero-network by construction (no endpoint/fetch/key in the package; `modelJudge` adapts a caller-supplied function). Every judgement carries analyzer + prompt + rubric version + output hash, required by the schema. 29 new tests. **Measured: acme fixture 44/87 → 44/49 once its two real documents were read; the director's chair unchanged at 48/94 because 0 of 790 text files is a compliance artifact.** Full detail and the four named limits in §0.7
+- [x] **`self_declared_score` promotion defect** — FOUND AND FIXED as part of the above. It promoted EVERY `partial` to `satisfied`, which reported a considered verdict as an unverified claim the moment docanalysis could return one. `DocumentEntry` now records provenance; only `declared` is promoted; the schema forbids a `declared` entry from being `satisfied` (§0.3.6 enforced at the type level, not by the questionnaire's option list). Bare-string documents files still parse, as `declared`. 6 new scoring tests pin the distinction
+- [ ] **Human review of the ten artifact rubrics** (`packages/docanalysis/rubrics/*.json`) → `status: reviewed`. Same reviewer as the pack and the control→artifact mapping, and the same class of judgement: a rubric decides whether a real client's real document passes. **Focus areas:** which criteria are `required` (a missing required criterion caps the artifact at `partial` however much else it covers); the 0.8/0.35 satisfied/partial thresholds; whether the criterion weights reflect what an assessor actually looks for; and the cue lists, which are the weakest part — they are lexical phrasings, and the acme measurement showed a good document matching only 20% of them before they were widened
+- [ ] **Should per-control document verdicts reach scoring?** `docanalysis` emits them; `EvidenceInput.documents` is keyed by artifact type, so only the conservative artifact-level roll-up is scored. Routing them in needs a control-keyed channel and a decision about how it interacts with worst-across (§0.3.3). Deliberately not decided unilaterally
 - [ ] Multi-framework assessment + one report with two gauges and a deduplicated action plan (§7.3)
 - [ ] **Founder task:** confirm whether SDAIA accreditation / a government tender actually requires PDPL evidence in the *same* submission. Changes whether the multi-framework bundle is a convenience or the default. Not answerable from the two archived PDFs
 - [x] Pillar weighting / core-support ratio / SCOREABLE_MIN_COVERAGE — SETTLED 2026-07-29, all three kept as-is with the reasoning recorded in §0.6 (founder delegated the call)

@@ -20,6 +20,9 @@ importers:
       '@complyloop/detectors':
         specifier: workspace:*
         version: link:../detectors
+      '@complyloop/docanalysis':
+        specifier: workspace:*
+        version: link:../docanalysis
       '@complyloop/framework-pdpl-ksa':
         specifier: workspace:*
         version: link:../frameworks/pdpl-ksa
@@ -73,6 +76,34 @@ importers:
         specifier: workspace:*
         version: link:../shared
     devDependencies:
+      '@types/node':
+        specifier: ^20
+        version: 20.19.43
+      typescript:
+        specifier: ^5.5.0
+        version: 5.9.3
+      vitest:
+        specifier: ^2.1.0
+        version: 2.1.9(@types/node@20.19.43)
+
+  packages/docanalysis:
+    dependencies:
+      '@complyloop/shared':
+        specifier: workspace:*
+        version: link:../shared
+      zod:
+        specifier: ^3.23.8
+        version: 3.25.76
+    devDependencies:
+      '@complyloop/framework-pdpl-ksa':
+        specifier: workspace:*
+        version: link:../frameworks/pdpl-ksa
+      '@complyloop/framework-sdaia':
+        specifier: workspace:*
+        version: link:../frameworks/sdaia
+      '@complyloop/scoring':
+        specifier: workspace:*
+        version: link:../scoring
       '@types/node':
         specifier: ^20
         version: 20.19.43

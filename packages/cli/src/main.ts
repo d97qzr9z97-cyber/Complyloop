@@ -7,6 +7,8 @@ import { FindingsFile, FrameworkPack, type RiskTier, type Severity } from "@comp
 import { runScan } from "./scan.js";
 import { runScore } from "./score.js";
 import { runReport } from "./report.js";
+import { isArtifactType, runDocs } from "./docs.js";
+import { documentsPathFor } from "./artifact-runner.js";
 import { printBrandHeader, renderUsage, supportsColor } from "./ui/brand.js";
 import { color as colorPicocolors } from "./ui/theme.js";
 import { createScanReporter, createReportReporter } from "./ui/progress.js";
@@ -131,6 +133,7 @@ async function cmdScore(argv: string[]): Promise<void> {
       pack: { type: "string" },
       intake: { type: "string" },
       "intake-def": { type: "string" },
+      documents: { type: "string" },
       "risk-tier": { type: "string" },
       client: { type: "string" },
       plain: { type: "boolean", default: false },
@@ -143,6 +146,11 @@ async function cmdScore(argv: string[]): Promise<void> {
         `Run ${colorCmd("complyloop scan .")} first, or pass a path: ${colorCmd("complyloop score <findings.json>")}`,
     );
   }
+  // Same file the wizard's questionnaire and `complyloop docs` write, so a
+  // declaration and a verdict meet in one place without a flag (§0.3.7).
+  const conventionalDocs = documentsPathFor(findingsPath);
+  const documentsPath =
+    values.documents ?? (fsExistsSync(conventionalDocs) ? conventionalDocs : undefined);
   const riskTier = values["risk-tier"];
   if (riskTier !== undefined && !["high", "limited", "minimal"].includes(riskTier))
     throw new Error(`invalid --risk-tier "${riskTier}"`);
@@ -159,6 +167,7 @@ async function cmdScore(argv: string[]): Promise<void> {
     ...(values.pack !== undefined && { packPath: values.pack }),
     ...(values.intake !== undefined && { intakePath: values.intake }),
     ...(values["intake-def"] !== undefined && { intakeDefPath: values["intake-def"] }),
+    ...(documentsPath !== undefined && { documentsPath }),
     ...(riskTier !== undefined && { riskTier: riskTier as RiskTier }),
     ...(values.client !== undefined && { client: values.client }),
     assessedAt: new Date().toISOString(),
@@ -180,6 +189,7 @@ async function cmdReport(argv: string[]): Promise<void> {
       pack: { type: "string" },
       intake: { type: "string" },
       "intake-def": { type: "string" },
+      documents: { type: "string" },
       "risk-tier": { type: "string" },
       client: { type: "string" },
       out: { type: "string" },
@@ -195,6 +205,11 @@ async function cmdReport(argv: string[]): Promise<void> {
         `Run ${colorCmd("complyloop scan .")} first, or pass a path: ${colorCmd("complyloop report <findings.json>")}`,
     );
   }
+  // Same file the wizard's questionnaire and `complyloop docs` write, so a
+  // declaration and a verdict meet in one place without a flag (§0.3.7).
+  const conventionalDocs = documentsPathFor(findingsPath);
+  const documentsPath =
+    values.documents ?? (fsExistsSync(conventionalDocs) ? conventionalDocs : undefined);
   const riskTier = values["risk-tier"];
   if (riskTier !== undefined && !["high", "limited", "minimal"].includes(riskTier))
     throw new Error(`invalid --risk-tier "${riskTier}"`);
@@ -217,6 +232,7 @@ async function cmdReport(argv: string[]): Promise<void> {
     ...(values.pack !== undefined && { packPath: values.pack }),
     ...(values.intake !== undefined && { intakePath: values.intake }),
     ...(values["intake-def"] !== undefined && { intakeDefPath: values["intake-def"] }),
+    ...(documentsPath !== undefined && { documentsPath }),
     ...(riskTier !== undefined && { riskTier: riskTier as RiskTier }),
     ...(values.client !== undefined && { client: values.client }),
     ...(values.out !== undefined && { outPath: values.out }),
@@ -232,11 +248,53 @@ async function cmdReport(argv: string[]): Promise<void> {
   if (pdfPath) console.log(`pdf: ${relativeOrSelf(pdfPath)}`);
 }
 
+async function cmdDocs(argv: string[]): Promise<void> {
+  const { values, positionals } = parseArgs({
+    args: argv,
+    allowPositionals: true,
+    options: {
+      out: { type: "string" },
+      client: { type: "string" },
+      type: { type: "string" },
+      plain: { type: "boolean", default: false },
+    },
+  });
+  if (positionals.length === 0)
+    throw new Error(
+      `${colorCmd("complyloop docs")} needs at least one document.\n` +
+        `Example: ${colorCmd("complyloop docs docs/ai-governance-policy.md")}`,
+    );
+  if (values.type !== undefined && !isArtifactType(values.type))
+    throw new Error(`invalid --type "${values.type}"`);
+
+  const ux = parseUx(values);
+  if (ux.tty) printBrandHeader({ tty: ux.tty });
+
+  const documentsPath =
+    values.out ?? documentsPathFor(resolve(process.cwd(), ".complyloop", "findings.json"));
+  const { summary, analyses, skipped, wrote } = await runDocs({
+    paths: positionals.map((p) => resolve(p)),
+    documentsPath,
+    client: values.client ?? basename(process.cwd()),
+    analyzedAt: new Date().toISOString(),
+    ...(values.type !== undefined && isArtifactType(values.type) && { artifactType: values.type }),
+  });
+  console.log(summary);
+  console.log("");
+  if (!wrote) {
+    console.log("nothing was read, so no documents file was written.");
+    return;
+  }
+  console.log(`documents: ${relativeOrSelf(documentsPath)} (${analyses.length} read, ${skipped.length} skipped)`);
+  console.log(`next: ${colorCmd(`complyloop score --documents ${relativeOrSelf(documentsPath)}`)}`);
+}
+
 const [command, ...rest] = process.argv.slice(2);
 try {
   if (command === "scan") await cmdScan(rest);
   else if (command === "score") await cmdScore(rest);
   else if (command === "report") await cmdReport(rest);
+  else if (command === "docs") await cmdDocs(rest);
   else if (command === "--help" || command === "-h" || command === "help") {
     console.log(renderUsage());
   } else if (command === undefined && supportsColor && !!process.stdout.isTTY) {

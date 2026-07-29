@@ -1,4 +1,11 @@
-import type { ArtifactType, ControlState, DocumentsFile } from "@complyloop/shared";
+import {
+  mergeDocumentEntries,
+  type ArtifactType,
+  type ControlState,
+  type DocumentEntry,
+  type DocumentProvenance,
+  type DocumentsFile,
+} from "@complyloop/shared";
 
 /** Artifact-first intake (PLAN §0.5).
  *
@@ -49,6 +56,17 @@ export interface ArtifactPrompt {
   /** the state already on file, when resuming */
   existing?: ControlState;
   choices: ArtifactChoice[];
+}
+
+/** An artifact the questionnaire deliberately did not ask about, because
+ * someone has already READ the document. A claim cannot change a verdict
+ * (authority beats recency, §6 2.1), so asking would invite the client to
+ * "correct" a finding they cannot move — and record a claim that scoring would
+ * then discard. Surfaced instead, so the skip is visible rather than silent. */
+export interface JudgedArtifact {
+  artifact: ArtifactType;
+  state: ControlState;
+  provenance: DocumentProvenance;
 }
 
 export interface ArtifactChoice {
@@ -164,17 +182,31 @@ export interface RunArtifactsResult {
   answeredNow: number;
   /** artifacts with no answer at all — their controls stay unassessed */
   unanswered: string[];
+  /** artifacts skipped because a verdict already outranks any declaration */
+  alreadyJudged: JudgedArtifact[];
   stoppedEarly: boolean;
 }
 
 export async function runArtifacts(opts: RunArtifactsOptions): Promise<RunArtifactsResult> {
-  const states: Record<string, ControlState> = { ...(opts.existing?.documents ?? {}) };
+  const entries: Record<string, DocumentEntry> = { ...(opts.existing?.documents ?? {}) };
+  const alreadyJudged: JudgedArtifact[] = [];
   let answeredNow = 0;
   let asked = 0;
   let stoppedEarly = false;
 
   for (const question of opts.questions) {
-    const existing = states[question.artifact];
+    const existing = entries[question.artifact];
+
+    // Someone has read this document. A client claim ranks below that verdict
+    // and would be dropped by the merge anyway, so do not ask for it.
+    if (existing !== undefined && existing.provenance !== "declared") {
+      alreadyJudged.push({
+        artifact: question.artifact,
+        state: existing.state,
+        provenance: existing.provenance,
+      });
+      continue;
+    }
     if (opts.skipAnswered && existing !== undefined) continue;
 
     asked += 1;
@@ -182,7 +214,7 @@ export async function runArtifacts(opts: RunArtifactsOptions): Promise<RunArtifa
       question,
       index: asked,
       total: opts.questions.length,
-      ...(existing !== undefined && { existing }),
+      ...(existing !== undefined && { existing: existing.state }),
       choices: CHOICES,
     });
 
@@ -198,7 +230,11 @@ export async function runArtifacts(opts: RunArtifactsOptions): Promise<RunArtifa
     // An unrecognized keystroke is discarded, never guessed — a mistyped key
     // must not become a recorded claim about a client's compliance posture.
     if (!choice) continue;
-    states[question.artifact] = choice.state;
+    entries[question.artifact] = mergeDocumentEntries(existing, {
+      state: choice.state,
+      provenance: "declared",
+      evidence: [],
+    });
     answeredNow += 1;
   }
 
@@ -206,12 +242,13 @@ export async function runArtifacts(opts: RunArtifactsOptions): Promise<RunArtifa
     documents: {
       client: opts.client,
       assessed_at: opts.assessedAt,
-      documents: states as DocumentsFile["documents"],
+      documents: entries as DocumentsFile["documents"],
     },
     answeredNow,
     unanswered: opts.questions
-      .filter((q) => states[q.artifact] === undefined)
+      .filter((q) => entries[q.artifact] === undefined)
       .map((q) => q.artifact),
+    alreadyJudged,
     stoppedEarly,
   };
 }

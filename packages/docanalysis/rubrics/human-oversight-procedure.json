@@ -1,0 +1,79 @@
+{
+  "artifact_type": "human-oversight-procedure",
+  "rubric_version": "2026.1",
+  "status": "draft",
+  "title_en": "Human oversight procedure",
+  "purpose_en": "Where a human reviews, overrides or halts the system. SDAIA PD.1 asks whether the LEVEL of oversight is appropriate to the system and use case — so a procedure that says 'a human is in the loop' without saying where, when, or with what authority does not answer it.",
+  "outline": [
+    "Oversight model chosen (in-the-loop / on-the-loop / in-command) and why it suits this use case",
+    "Decision points where a human reviews before the outcome takes effect",
+    "Override authority: who can overturn an outcome, and how",
+    "Halt authority: who can stop the system, and the mechanism",
+    "Competence and training expected of the reviewer",
+    "Escalation path and response times",
+    "Records kept of interventions"
+  ],
+  "required_inputs": [
+    "scan:no-human-checkpoint detector result",
+    "scan:no-kill-switch detector result",
+    "intake:risk tier",
+    "artifact:ai-system-inventory"
+  ],
+  "thresholds": { "satisfied": 0.8, "partial": 0.35 },
+  "criteria": [
+    {
+      "id": "HOP-01",
+      "requirement_en": "States the level of human oversight designed for the AI system and justifies it against the use case, rather than asserting oversight exists.",
+      "control_refs": ["SDAIA-PD-01"],
+      "weight": 5,
+      "required": true,
+      "cues": ["human in the loop", "human on the loop", "human in command", "level of oversight", "degree of human control", "appropriate to the use case"],
+      "cues_ar": ["الإشراف البشري", "مستوى الإشراف"]
+    },
+    {
+      "id": "HOP-02",
+      "requirement_en": "Identifies the specific decision points at which a human reviews an outcome before it takes effect.",
+      "control_refs": ["SDAIA-PD-01"],
+      "weight": 5,
+      "required": true,
+      "cues": ["review before", "approval step", "checkpoint", "manual review", "decision point", "requires sign-off"],
+      "cues_ar": ["نقطة المراجعة", "موافقة يدوية"]
+    },
+    {
+      "id": "HOP-03",
+      "requirement_en": "Names who holds authority to override an outcome and how an override is exercised.",
+      "control_refs": ["SDAIA-PD-01"],
+      "weight": 4,
+      "required": true,
+      "cues": ["override", "overrule", "reverse the decision", "authority to overturn", "manual intervention"],
+      "cues_ar": ["تجاوز القرار", "صلاحية الإلغاء"]
+    },
+    {
+      "id": "HOP-04",
+      "requirement_en": "Names who can halt or disable the system and the mechanism for doing so.",
+      "control_refs": ["SDAIA-PD-01"],
+      "weight": 4,
+      "required": true,
+      "cues": ["kill switch", "halt the system", "disable the model", "shut down", "feature flag", "emergency stop"],
+      "cues_ar": ["إيقاف النظام", "التعطيل الطارئ"]
+    },
+    {
+      "id": "HOP-05",
+      "requirement_en": "States the competence expected of the reviewer and the escalation path with response times.",
+      "control_refs": ["SDAIA-PD-01"],
+      "weight": 3,
+      "required": false,
+      "cues": ["reviewer competence", "qualified reviewer", "escalation path", "escalate to", "response time", "trained to review"],
+      "cues_ar": ["كفاءة المراجع", "مسار التصعيد"]
+    },
+    {
+      "id": "HOP-06",
+      "requirement_en": "Requires records of interventions, so oversight is auditable rather than assumed.",
+      "control_refs": ["SDAIA-PD-01"],
+      "weight": 3,
+      "required": false,
+      "cues": ["log of interventions", "record of overrides", "audit trail", "intervention is recorded", "logged for review"],
+      "cues_ar": ["سجل التدخلات", "مسار التدقيق"]
+    }
+  ]
+}

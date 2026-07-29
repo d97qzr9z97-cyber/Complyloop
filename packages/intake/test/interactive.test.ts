@@ -242,7 +242,9 @@ describe("the point of all this: the artifact questionnaire lifts coverage past 
       evidence: {
         detector_findings,
         intake: {},
-        documents: declared.documents.documents as Record<string, "open" | "partial" | "satisfied">,
+        documents: Object.fromEntries(
+          Object.entries(declared.documents.documents).map(([k, e]) => [k, e!.state]),
+        ) as Record<string, "open" | "partial" | "satisfied">,
       },
     });
 

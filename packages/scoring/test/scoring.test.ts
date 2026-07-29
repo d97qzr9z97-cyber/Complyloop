@@ -440,4 +440,86 @@ describe("self_declared_score — what is claimed vs what is evidenced", () => {
       score(base(allDeclared())).self_declared_score,
     );
   });
+
+  /** THE DISTINCTION DOCUMENT ANALYSIS CREATES.
+   *
+   * Promoting every `partial` was right while every partial in the document
+   * channel was a self-declaration. Once `packages/docanalysis` can return a
+   * considered `partial` — "we read it and it is half there" — promoting that
+   * too reports a JUDGEMENT as a CLAIM: the client never asserted the document
+   * was complete, a reviewer found it was not, and inflating the claimed number
+   * with it overstates the very gap the two numbers exist to measure. */
+  describe("a judged partial is not a claim", () => {
+    /** Same states as `allDeclared`, but the impact assessment has been READ. */
+    const withJudgedImpact = (provenance: "analyzed" | "human"): EvidenceInput => ({
+      ...allDeclared(),
+      document_provenance: { "impact-assessment": provenance },
+    });
+
+    test("the claimed number drops once a document is judged rather than declared", () => {
+      const declared = score(base(allDeclared()));
+      const judged = score(base(withJudgedImpact("analyzed")));
+      // Same evidenced score — a partial earns half weight either way.
+      expect(judged.score).toBe(declared.score);
+      // But 22 SDAIA controls hang off impact-assessment, so refusing to
+      // promote a verdict moves the claimed number materially.
+      expect(judged.self_declared_score!).toBeLessThan(declared.self_declared_score!);
+    });
+
+    test("a human verdict is treated the same as an analyzed one", () => {
+      expect(score(base(withJudgedImpact("human"))).self_declared_score).toBe(
+        score(base(withJudgedImpact("analyzed"))).self_declared_score,
+      );
+    });
+
+    test("a verdict on a GATE document collapses the claimed number to the cap", () => {
+      // impact-assessment carries PD.14, a gate. A declared claim lets the
+      // claimed number assume the gate would clear; a reviewer who read the
+      // document and found it short does not. So the claimed score is capped
+      // exactly like the evidenced one — no claim can wave away a finding.
+      const judged = score(base(withJudgedImpact("analyzed")));
+      expect(judged.self_declared_score).toBe(GATE_CAP);
+      expect(judged.capped_by_gates.length).toBeGreaterThan(0);
+    });
+
+    test("declared partials are still promoted when the judged artifact is not a gate", () => {
+      const judged = score(
+        base({ ...allDeclared(), document_provenance: { "training-record": "analyzed" } }),
+      );
+      // Only the judged artifact is held back; everything still merely claimed
+      // keeps counting toward the claimed number.
+      expect(judged.self_declared_score!).toBeGreaterThan(judged.score);
+      expect(judged.self_declared_score!).toBeLessThan(
+        score(base(allDeclared())).self_declared_score!,
+      );
+    });
+
+    test("absent provenance means declared — every pre-docanalysis file still reads the same", () => {
+      const { document_provenance: _omitted, ...noProvenance } = withJudgedImpact("analyzed");
+      expect(score(base(noProvenance)).self_declared_score).toBe(
+        score(base(allDeclared())).self_declared_score,
+      );
+    });
+
+    test("provenance never touches the evidenced score", () => {
+      // The evidenced number is provenance-blind on purpose: in both cases
+      // nobody has shown the control is met.
+      for (const p of ["analyzed", "human"] as const)
+        expect(score(base(withJudgedImpact(p))).score).toBe(score(base(allDeclared())).score);
+    });
+
+    test("a judged SATISFIED document is unaffected — there is nothing to promote", () => {
+      const readAndAccepted: EvidenceInput = {
+        ...allDeclared(),
+        documents: Object.fromEntries(
+          Object.keys(allDeclared().documents).map((t) => [t, "satisfied" as const]),
+        ),
+        document_provenance: Object.fromEntries(
+          Object.keys(allDeclared().documents).map((t) => [t, "analyzed" as const]),
+        ),
+      };
+      const a = score(base(readAndAccepted));
+      expect(a.self_declared_score).toBe(a.score);
+    });
+  });
 });

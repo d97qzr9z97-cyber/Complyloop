@@ -5,6 +5,7 @@ import {
   zoneForScore,
   type Control,
   type ControlState,
+  type DocumentProvenance,
   type FrameworkPack,
   type GapPlanItem,
   type OpenReason,
@@ -36,8 +37,15 @@ export interface EvidenceInput {
   detector_findings: Record<string, boolean>;
   /** intake question id → state the answer resolves to */
   intake: Record<string, ControlState>;
-  /** artifact type → state from document analysis / generation review */
+  /** artifact type → state from declaration, document analysis, or human review */
   documents: Record<string, ControlState>;
+  /** artifact type → how that state was arrived at. An absent key means
+   * `declared`, which is what every documents file written before docanalysis
+   * meant. Read ONLY by `self_declared_score` — the evidenced score is
+   * provenance-blind on purpose: a `partial` earns half weight whether it is a
+   * claim or a considered verdict, because in both cases nobody has shown the
+   * control is met. */
+  document_provenance?: Record<string, DocumentProvenance>;
   /** evidence references (finding ids, doc ids) per control id, for the report */
   evidence_refs?: Record<string, string[]>;
 }
@@ -147,6 +155,27 @@ function worstState(states: (ControlState | undefined)[]): ControlState {
 
 const EARN: Record<ControlState, number> = { satisfied: 1, partial: 0.5, open: 0, not_applicable: 0 };
 
+/** Is this control's `partial` something the CLIENT claimed, or something a
+ * reviewer/analyzer concluded?
+ *
+ * Used only by `self_declared_score`, which asks "what if everything the client
+ * says is true?". A partial that came from reading the document is not a claim
+ * awaiting verification — it IS the verification, and it came back short.
+ *
+ * Scoped to the document channel because that is the only channel with
+ * provenance: an intake partial is always a client statement about their own
+ * business, so it stays promotable. A control whose partial is judged in ANY of
+ * its artifacts is not promotable — under worst-across (rule §0.3.3) that
+ * judged shortfall is what is holding the control down, so waving it away would
+ * be promoting exactly the finding a reviewer just made. */
+function isClaimedPartial(control: Control, evidence: EvidenceInput): boolean {
+  return !control.satisfied_by.artifact_types.some(
+    (a) =>
+      evidence.documents[a] === "partial" &&
+      (evidence.document_provenance?.[a] ?? "declared") !== "declared",
+  );
+}
+
 export interface ScoreInput {
   client: string;
   assessed_at: string; // ISO datetime, caller-supplied for determinism
@@ -204,8 +233,20 @@ export function score(input: ScoreInput): AssessmentResult {
    * Deliberately not the zone input: a claim never makes anyone
    * "evidence-ready" (§8.1). Gates are recomputed under the promoted states —
    * a client claiming their gate documents exist should see the uncapped
-   * number, since that is precisely the "if this is all true" figure. */
-  const promoted = applicable.map((r) => (r.state === "partial" ? "satisfied" : r.state));
+   * number, since that is precisely the "if this is all true" figure.
+   *
+   * ONLY CLAIMS ARE PROMOTED. Promoting every `partial` was right while every
+   * partial in the document channel was a self-declaration. Once document
+   * analysis can return a considered `partial` — "we read it and it is half
+   * there" — promoting that too would report a JUDGEMENT as a CLAIM: the
+   * client never asserted the document was complete, a reviewer found it was
+   * not, and inflating the claimed number with it overstates the very gap the
+   * two numbers exist to measure. A judged partial therefore stays partial in
+   * BOTH numbers, and the 46-point gap shrinks as documents get read — which is
+   * exactly what "turning 94 into a verified number" has to look like. */
+  const promoted = applicable.map((r) =>
+    r.state === "partial" && isClaimedPartial(r.control, evidence) ? "satisfied" : r.state,
+  );
   const claimedWeight = applicable.reduce(
     (s, r, i) => s + r.control.weight * EARN[promoted[i]!],
     0,

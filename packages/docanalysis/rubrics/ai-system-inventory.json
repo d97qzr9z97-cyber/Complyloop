@@ -1,0 +1,152 @@
+{
+  "artifact_type": "ai-system-inventory",
+  "rubric_version": "2026.1",
+  "status": "draft",
+  "title_en": "AI system inventory",
+  "purpose_en": "The list of AI systems in use, each with an owner, a purpose, and an account of how its decisions are explained. It is the register everything else is indexed against, and the artifact the scan can pre-fill most of.",
+  "outline": [
+    "One row per AI system: name, purpose, owner, lifecycle stage",
+    "Model and version, and whether third-party or in-house",
+    "Data classification per SDAIA recommendations, or the standard used instead",
+    "Explainability: why the system reached a given decision, in terms the related parties can follow",
+    "Interpretability of the model build",
+    "Where compliance with the AI ethics principles is demonstrated for each system",
+    "Last review date"
+  ],
+  "required_inputs": [
+    "scan:detected AI systems, frameworks and entry points",
+    "scan:call-site classification",
+    "intake:system owner per system"
+  ],
+  "thresholds": {
+    "satisfied": 0.8,
+    "partial": 0.35
+  },
+  "criteria": [
+    {
+      "id": "INV-01",
+      "requirement_en": "Lists AI systems individually with, at minimum, a purpose and a named owner.",
+      "control_refs": [
+        "SDAIA-DM-16"
+      ],
+      "weight": 5,
+      "required": true,
+      "cues": [
+        "system name",
+        "system owner",
+        "business owner",
+        "purpose of the system",
+        "inventory of ai",
+        "register of ai systems"
+      ],
+      "cues_ar": [
+        "اسم النظام",
+        "مالك النظام",
+        "سجل الأنظمة"
+      ]
+    },
+    {
+      "id": "INV-02",
+      "requirement_en": "Explains, per system, why its outcomes took a certain decision — clear and understandable definitions, transparent and explainable to the related parties.",
+      "control_refs": [
+        "SDAIA-PD-24",
+        "SDAIA-BV-05"
+      ],
+      "weight": 5,
+      "required": true,
+      "cues": [
+        "explainable",
+        "explainability",
+        "how the decision is reached",
+        "interpretable output",
+        "decision rationale",
+        "transparent to users"
+      ],
+      "cues_ar": [
+        "قابل للتفسير",
+        "شرح القرار"
+      ]
+    },
+    {
+      "id": "INV-03",
+      "requirement_en": "States that the model was built in a simple and interpretable manner, or justifies the complexity chosen.",
+      "control_refs": [
+        "SDAIA-BV-06"
+      ],
+      "weight": 3,
+      "required": false,
+      "cues": [
+        "model architecture",
+        "interpretable model",
+        "black box",
+        "complexity is justified",
+        "simple model"
+      ],
+      "cues_ar": [
+        "بنية النموذج",
+        "نموذج قابل للتفسير"
+      ]
+    },
+    {
+      "id": "INV-04",
+      "requirement_en": "Classifies the data each system uses per SDAIA recommendations, or names the alternative standard used.",
+      "control_refs": [
+        "SDAIA-PID-13"
+      ],
+      "weight": 4,
+      "required": true,
+      "cues": [
+        "data classification",
+        "classified as confidential",
+        "sdaia classification",
+        "public restricted secret",
+        "sensitivity level",
+        "ndmo standard",
+        "national data management"
+      ],
+      "cues_ar": [
+        "تصنيف البيانات",
+        "مستوى الحساسية"
+      ]
+    },
+    {
+      "id": "INV-05",
+      "requirement_en": "Names where compliance with the AI ethics principles is demonstrated for each listed system.",
+      "control_refs": [
+        "SDAIA-DM-16"
+      ],
+      "weight": 3,
+      "required": false,
+      "cues": [
+        "ai ethics principles",
+        "evidence of adherence",
+        "demonstrate compliance",
+        "mapped to controls",
+        "assessment reference"
+      ],
+      "cues_ar": [
+        "مبادئ أخلاقيات الذكاء الاصطناعي",
+        "إثبات الالتزام"
+      ]
+    },
+    {
+      "id": "INV-06",
+      "requirement_en": "Is current: carries a last-updated or review date, so the register is maintained rather than written once.",
+      "control_refs": [
+        "SDAIA-DM-16"
+      ],
+      "weight": 2,
+      "required": true,
+      "cues": [
+        "last updated",
+        "last reviewed",
+        "review date",
+        "maintained by"
+      ],
+      "cues_ar": [
+        "آخر تحديث",
+        "تاريخ المراجعة"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,161 @@
+{
+  "artifact_type": "disclosure-notice",
+  "rubric_version": "2026.1",
+  "status": "draft",
+  "title_en": "AI disclosure notice and privacy notice",
+  "purpose_en": "What the end-user or data subject is actually shown: that they are dealing with an AI system, why it decided what it decided, what personal data is collected under which legal basis, and how to complain or seek redress. The outward-facing counterpart to the data-protection record.",
+  "outline": [
+    "Statement that an AI system is involved and where",
+    "How outcomes are reached — reasons, criteria and benefits, in plain language",
+    "Reliability communication to end-users",
+    "PDPL Article 12 privacy policy: purpose, data collected, means of processing/storage/destruction",
+    "PDPL Article 13 point-of-collection disclosures: legal basis, mandatory vs optional data, collector identity, transfer outside the Kingdom, risks of not providing, rights",
+    "Data subject rights under Article 4 and how to exercise them",
+    "Response times for data subject requests",
+    "How and to whom issues are raised, and the redress available",
+    "Accessibility for users of assistive technologies"
+  ],
+  "required_inputs": [
+    "scan:missing-disclosure detector result",
+    "scan:user-facing AI surfaces",
+    "artifact:data-protection-record"
+  ],
+  "thresholds": {
+    "satisfied": 0.8,
+    "partial": 0.35
+  },
+  "criteria": [
+    {
+      "id": "DIS-01",
+      "requirement_en": "Tells end-users the reasons, criteria and benefits behind the AI system's outcomes, in clear and explainable terms.",
+      "control_refs": [
+        "SDAIA-DM-07",
+        "SDAIA-BV-04"
+      ],
+      "weight": 5,
+      "required": true,
+      "cues": [
+        "how decisions are made",
+        "criteria used",
+        "automated decision",
+        "artificial intelligence is used",
+        "ai-generated",
+        "our system decides"
+      ],
+      "cues_ar": [
+        "الذكاء الاصطناعي",
+        "كيفية اتخاذ القرار"
+      ]
+    },
+    {
+      "id": "DIS-02",
+      "requirement_en": "States clear steps of communication on how and to whom issues can be raised, and what redress is available.",
+      "control_refs": [
+        "SDAIA-DM-18",
+        "SDAIA-DM-07"
+      ],
+      "weight": 4,
+      "required": true,
+      "cues": [
+        "how to complain",
+        "raise a concern",
+        "contact us at",
+        "redress",
+        "appeal the decision",
+        "request a review"
+      ],
+      "cues_ar": [
+        "تقديم شكوى",
+        "التظلم"
+      ]
+    },
+    {
+      "id": "DIS-03",
+      "requirement_en": "Publishes a privacy policy available BEFORE collection, specifying purpose, data collected, and the means of processing, storage and destruction.",
+      "control_refs": [
+        "PDPL-ART-12"
+      ],
+      "weight": 5,
+      "required": true,
+      "cues": [
+        "privacy policy",
+        "privacy notice",
+        "what data we collect",
+        "how we use your data",
+        "how we store",
+        "purpose of processing"
+      ],
+      "cues_ar": [
+        "سياسة الخصوصية",
+        "البيانات التي نجمعها"
+      ]
+    },
+    {
+      "id": "DIS-04",
+      "requirement_en": "Makes the Article 13 point-of-collection disclosures: legal basis, purpose with mandatory vs optional data, collector identity, whether data leaves the Kingdom, the risk of not providing data, and the data subject's rights.",
+      "control_refs": [
+        "PDPL-ART-13"
+      ],
+      "weight": 5,
+      "required": true,
+      "cues": [
+        "legal basis",
+        "mandatory or optional",
+        "identity of the controller",
+        "transferred outside the kingdom",
+        "if you do not provide",
+        "your rights"
+      ],
+      "cues_ar": [
+        "الأساس النظامي",
+        "حقوقك",
+        "خارج المملكة"
+      ]
+    },
+    {
+      "id": "DIS-05",
+      "requirement_en": "Sets out the Article 4 data subject rights — to be informed, to access, to obtain in readable format, to correct, and to request destruction — and how to exercise each.",
+      "control_refs": [
+        "PDPL-ART-04",
+        "PDPL-ART-21"
+      ],
+      "weight": 4,
+      "required": true,
+      "cues": [
+        "right to access",
+        "right to correction",
+        "right to request destruction",
+        "readable format",
+        "exercise your rights",
+        "respond within"
+      ],
+      "cues_ar": [
+        "الحق في الوصول",
+        "الحق في التصحيح",
+        "طلب الإتلاف"
+      ]
+    },
+    {
+      "id": "DIS-06",
+      "requirement_en": "Is accessible to end-users of assistive technologies and designed to avoid confusion, confirmation bias or cognitive fatigue.",
+      "control_refs": [
+        "SDAIA-DM-12",
+        "SDAIA-PD-25"
+      ],
+      "weight": 3,
+      "required": false,
+      "cues": [
+        "assistive technology",
+        "screen reader",
+        "accessibility",
+        "plain language",
+        "easy to read",
+        "web content accessibility"
+      ],
+      "cues_ar": [
+        "إمكانية الوصول",
+        "لغة واضحة"
+      ]
+    }
+  ]
+}

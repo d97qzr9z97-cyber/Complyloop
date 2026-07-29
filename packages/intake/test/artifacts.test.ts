@@ -90,7 +90,7 @@ describe("runArtifacts — a declaration is never satisfaction", () => {
       assessedAt: AT,
       ask: async () => "1",
     });
-    const states = Object.values(result.documents.documents);
+    const states = Object.values(result.documents.documents).map((e) => e!.state);
     expect(states.length).toBe(questions.length);
     expect(states.every((s) => s === "partial")).toBe(true);
     expect(states).not.toContain("satisfied");
@@ -103,7 +103,7 @@ describe("runArtifacts — a declaration is never satisfaction", () => {
       assessedAt: AT,
       ask: async () => "2",
     });
-    expect(Object.values(result.documents.documents).every((s) => s === "open")).toBe(true);
+    expect(Object.values(result.documents.documents).every((e) => e!.state === "open")).toBe(true);
     expect(result.unanswered).toEqual([]);
   });
 
@@ -163,7 +163,7 @@ describe("runArtifacts — a declaration is never satisfaction", () => {
     expect(second.unanswered).toEqual([]);
     // the first two answers survive untouched
     for (const [k, v] of Object.entries(first.documents.documents))
-      expect(second.documents.documents[k as keyof typeof second.documents.documents]).toBe(v);
+      expect(second.documents.documents[k as keyof typeof second.documents.documents]).toEqual(v);
   });
 
   test("the caller supplies the timestamp — nothing here reads the clock", async () => {
@@ -201,7 +201,10 @@ describe("artifactProgress", () => {
     const progress = artifactProgress(questions, {
       client: "acme",
       assessed_at: AT,
-      documents: { [questions[0]!.artifact]: "partial", "vendor-register": "partial" },
+      documents: {
+        [questions[0]!.artifact]: { state: "partial", provenance: "declared", evidence: [] },
+        "vendor-register": { state: "partial", provenance: "declared", evidence: [] },
+      },
     });
     // vendor-register is a PDPL artifact — not asked when scoring SDAIA alone
     expect(progress.answered).toBe(1);
