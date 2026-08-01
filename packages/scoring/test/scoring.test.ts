@@ -2,8 +2,17 @@ import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
-import { FrameworkPack, GATE_CAP, SCOREABLE_MIN_COVERAGE } from "@complyloop/shared";
+import {
+  FrameworkPack,
+  GATE_CAP,
+  SCOREABLE_MIN_COVERAGE,
+  type DocumentProvenance,
+} from "@complyloop/shared";
 import { resolveControl, score, type EvidenceInput, type ScoreInput } from "../src/index.js";
+
+const allArtifactTypes = (): string[] => [
+  ...new Set(pack.controls.flatMap((c) => c.satisfied_by.artifact_types)),
+];
 
 const packPath = join(
   dirname(fileURLToPath(import.meta.url)),
@@ -521,5 +530,100 @@ describe("self_declared_score — what is claimed vs what is evidenced", () => {
       const a = score(base(readAndAccepted));
       expect(a.self_declared_score).toBe(a.score);
     });
+  });
+});
+
+describe("verification_tier — how the headline was verified", () => {
+  const declaredDocs = (): EvidenceInput => ({
+    detector_findings: {},
+    intake: {},
+    documents: Object.fromEntries(allArtifactTypes().map((a) => [a, "partial" as const])),
+  });
+
+  test("absent when no documents are in evidence", () => {
+    expect(score(base(worstEvidence())).verification_tier).toBeUndefined();
+  });
+
+  test("withheld with the headline when coverage is too thin to publish a score", () => {
+    // A single human-attested document out of ten would otherwise badge a score
+    // that is mostly unassessed as "human-attested". If coverage is too thin to
+    // publish the number, it is too thin to publish a claim about the number.
+    const oneDoc: EvidenceInput = {
+      detector_findings: {},
+      intake: {},
+      documents: { "impact-assessment": "satisfied" },
+      document_provenance: { "impact-assessment": "human" },
+    };
+    const a = score(base(oneDoc));
+    expect(a.coverage?.scoreable).toBe(false);
+    expect(a.verification_tier).toBeUndefined();
+  });
+
+  test("self-declared when documents are only declared", () => {
+    expect(score(base(declaredDocs())).verification_tier).toBe("self-declared");
+  });
+
+  test("self-declared when the only analyzer is the lexical judge", () => {
+    // lexical judge is capped at partial — no document can be model-verified
+    const ev: EvidenceInput = {
+      ...declaredDocs(),
+      document_provenance: Object.fromEntries(allArtifactTypes().map((a) => [a, "analyzed" as const])),
+    };
+    expect(score(base(ev)).verification_tier).toBe("self-declared");
+  });
+
+  test("self-declared when any artifact is declared (weakest wins)", () => {
+    // One model-verified artifact does not lift the headline if others are
+    // still self-declared claims — the headline is only as verified as the
+    // weakest evidence source.
+    const allAnalyzed = allArtifactTypes();
+    const prov = Object.fromEntries(allAnalyzed.map((a) => [a, "analyzed" as const]));
+    const maxState = Object.fromEntries(allAnalyzed.map((a) => [a, "satisfied" as const]));
+    // override one to declared (no provenance entry = declared)
+    delete prov["impact-assessment"];
+    delete maxState["impact-assessment"];
+    const ev: EvidenceInput = {
+      ...declaredDocs(),
+      document_provenance: prov,
+      document_max_state: maxState,
+    };
+    expect(score(base(ev)).verification_tier).toBe("self-declared");
+  });
+
+  test("model-verified when every analyzed document is judged by a model", () => {
+    const allAnalyzed = allArtifactTypes();
+    const ev: EvidenceInput = {
+      ...declaredDocs(),
+      document_provenance: Object.fromEntries(allAnalyzed.map((a) => [a, "analyzed" as const])),
+      document_max_state: Object.fromEntries(allAnalyzed.map((a) => [a, "satisfied" as const])),
+    };
+    expect(score(base(ev)).verification_tier).toBe("model-verified");
+  });
+
+  test("human-attested when all documents are human-reviewed", () => {
+    const allHuman = allArtifactTypes();
+    const ev: EvidenceInput = {
+      ...declaredDocs(),
+      document_provenance: Object.fromEntries(allHuman.map((a) => [a, "human" as const])),
+    };
+    expect(score(base(ev)).verification_tier).toBe("human-attested");
+  });
+
+  test("model-verified when one doc is human and another is model (weakest decides)", () => {
+    // All artifacts start as model-verified; one is promoted to human.
+    // The weakest is model-verified, so the headline is model-verified, not human-attested.
+    const types = allArtifactTypes();
+    const prov: Record<string, DocumentProvenance> = Object.fromEntries(
+      types.map((a) => [a, "analyzed" as const]),
+    );
+    const maxState = Object.fromEntries(types.map((a) => [a, "satisfied" as const]));
+    prov["impact-assessment"] = "human";
+    delete maxState["impact-assessment"];
+    const ev: EvidenceInput = {
+      ...declaredDocs(),
+      document_provenance: prov,
+      document_max_state: maxState,
+    };
+    expect(score(base(ev)).verification_tier).toBe("model-verified");
   });
 });

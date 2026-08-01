@@ -75,5 +75,8 @@
     "accountability": "المساءلة والمسؤولية",
     "reliability_safety": "الموثوقية والسلامة"
   },
-  "pillar_other": "{pillar}"
+  "pillar_other": "{pillar}",
+  "tier_self_declared": "المستندات: مُعلَنة ذاتياً",
+  "tier_model_verified": "المستندات: مُدقَّقة بالنموذج",
+  "tier_human_attested": "المستندات: مُصادَق عليها بشرياً"
 }

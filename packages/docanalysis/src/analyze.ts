@@ -146,6 +146,7 @@ export async function analyzeDocument(opts: AnalyzeOptions): Promise<DocumentAna
       rubric_version: rubric.rubric_version,
       output_hash: hashJudgement(result, rubric),
       judged_at: opts.analyzedAt,
+      max_state: judge.maxState,
     },
     evidence: toEvidenceSpans(result),
   };

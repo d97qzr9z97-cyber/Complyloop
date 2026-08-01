@@ -256,6 +256,7 @@ async function cmdDocs(argv: string[]): Promise<void> {
       out: { type: "string" },
       client: { type: "string" },
       type: { type: "string" },
+      "local-model": { type: "string" },
       plain: { type: "boolean", default: false },
     },
   });
@@ -278,6 +279,7 @@ async function cmdDocs(argv: string[]): Promise<void> {
     client: values.client ?? basename(process.cwd()),
     analyzedAt: new Date().toISOString(),
     ...(values.type !== undefined && isArtifactType(values.type) && { artifactType: values.type }),
+    ...(values["local-model"] !== undefined && { localModel: values["local-model"] }),
   });
   console.log(summary);
   console.log("");

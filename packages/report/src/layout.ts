@@ -293,6 +293,9 @@ function renderZoneBar(
     yellow: tt("zone_conditional"),
     green: tt("zone_ready"),
   };
+  const tierLabel = a.verification_tier
+    ? tt(`tier_${a.verification_tier.replace(/-/g, "_")}`)
+    : "";
   const zoneTextClass: Record<Zone, string> = {
     red: "zone-red",
     yellow: "zone-yellow",
@@ -318,6 +321,7 @@ function renderZoneBar(
       <span class="score-number">${a.score}<span class="score-max">${escape(tt("of_100"))}</span></span>
       <span class="zone-label ${zoneTextClass[a.zone]}">${escape(tt(`zone_label_${a.zone}` as "zone_label_green"))} · ${escape(zoneLabel[a.zone])}</span>
     </div>
+    ${tierLabel ? `<p class="tier-badge">${escape(tierLabel)}</p>` : ""}
     ${renderCoverageLine(a, tt)}
     ${renderSelfDeclaredLine(a, tt)}
     <div class="zone-bar" role="img" aria-label="${escape(zoneLabel[a.zone])}">
@@ -779,6 +783,7 @@ table.overview td.binding { background: #f0f6fc; font-weight: 600; }
 p.coverage { margin: 6px 0 0; font-size: 12.5px; color: #666; }
 p.self-declared { margin: 8px 0 0; font-size: 12.5px; color: #555; line-height: 1.5; }
 .self-declared-label { font-weight: 600; color: #333; }
+.tier-badge { display: inline-block; margin: 6px 0 0; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; background: #f3f3f3; color: #444; }
 .not-scoreable .score-pending { font-size: 30px; font-weight: 700; color: #555; letter-spacing: -0.5px; }
 .not-scoreable .pending-body { margin-top: 6px; font-size: 12.5px; color: #555; max-width: 68ch; }
 

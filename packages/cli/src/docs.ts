@@ -4,10 +4,13 @@ import {
   AmbiguousArtifactError,
   analyzeDocument,
   applyAnalyses,
+  modelJudge,
   UnsupportedFormatError,
   type DocumentAnalysis,
 } from "@complyloop/docanalysis";
 import { ARTIFACT_TYPES, DocumentsFile, type ArtifactType } from "@complyloop/shared";
+import { createLocalModelClient, resolveLocalModel } from "./model/index.js";
+import type { Judge } from "@complyloop/docanalysis";
 
 /** `complyloop docs <file...>` — PLAN §6 2.1 from the terminal.
  *
@@ -16,12 +19,30 @@ import { ARTIFACT_TYPES, DocumentsFile, type ArtifactType } from "@complyloop/sh
  * That shared channel is the point (§0.3.7): the verdict lands where the claim
  * did, so it can actually lift — or lower — the control.
  *
- * ZERO NETWORK. The default judge is the local lexical one. There is no flag
- * here that turns a model on, because a model needs a client the CLI has no way
- * to construct without either bundling a transport or reading a key from the
- * environment — both of which would put a network path in the shipped binary.
- * Model judging is a library-level opt-in (`modelJudge({ client })`) until
- * there is a deliberate decision about how a client supplies one. */
+ * ZERO NETWORK BY DEFAULT. The default judge is the local lexical one. A
+ * `--local-model <alias|path>` flag enables model judging with a pinned local
+ * GGUF. Weights are downloaded once from HuggingFace (network for weights, never
+ * for the client's document data), verified by SHA-256, and inference runs
+ * in-process via node-llama-cpp. No API key, no hosted call, no credential
+ * handling — what leaves the machine is an opt-in model download. */
+
+/** The best state the shipped local model is allowed to award.
+ *
+ * `partial`, NOT `satisfied` — and the reason is measurement, not caution for
+ * its own sake. `satisfied` means "someone competent read this and it meets the
+ * requirement"; it carries full weight and can move a client into the green
+ * "evidence-ready" zone. Benchmarked against a hand-graded ground truth on the
+ * acme fixtures, the pinned 4B model scored 21 of 30 criterion judgements with
+ * 4 false positives — it credited a 551-byte stub as "a completed assessment,
+ * not an unfilled template", with a verbatim quote. Crediting a bad document is
+ * the failure mode that inflates a client's score, and §0.3.8 ranks a false
+ * finding above a miss.
+ *
+ * So the model sits where the lexical judge sits: it can REJECT a document at
+ * full confidence, and it can raise "nobody looked" to "looked, half there" —
+ * but it cannot certify. Lifting this constant is a real decision that needs a
+ * real evaluation set (`packages/docanalysis/eval`), not a code change alone. */
+export const LOCAL_MODEL_MAX_STATE = "partial" as const;
 
 export interface DocsCommandOptions {
   paths: string[];
@@ -32,6 +53,8 @@ export interface DocsCommandOptions {
   analyzedAt: string;
   /** force an artifact type instead of classifying (single-file use) */
   artifactType?: ArtifactType;
+  /** pinned alias or path to a local GGUF model; enables model judging */
+  localModel?: string;
 }
 
 export interface DocsCommandResult {
@@ -70,6 +93,20 @@ export async function runDocs(opts: DocsCommandOptions): Promise<DocsCommandResu
   const analyses: DocumentAnalysis[] = [];
   const skipped: { path: string; reason: string }[] = [];
 
+  let judge: Judge | undefined;
+  if (opts.localModel) {
+    const resolved = await resolveLocalModel(opts.localModel);
+    const client = await createLocalModelClient({
+      modelPath: resolved.path,
+      temperature: 0,
+      seed: 1,
+    });
+    const analyzer = resolved.pinned
+      ? `local-gguf:${resolved.pinned.id}@sha256:${resolved.sha256}`
+      : `local-gguf@sha256:${resolved.sha256}`;
+    judge = modelJudge({ client, analyzer, maxState: LOCAL_MODEL_MAX_STATE });
+  }
+
   for (const path of opts.paths) {
     try {
       analyses.push(
@@ -77,6 +114,7 @@ export async function runDocs(opts: DocsCommandOptions): Promise<DocsCommandResu
           path,
           analyzedAt: opts.analyzedAt,
           ...(opts.artifactType !== undefined && { artifactType: opts.artifactType }),
+          ...(judge !== undefined && { judge }),
         }),
       );
     } catch (err) {

@@ -16,6 +16,15 @@ import { GATE_CAP, RED_MAX, YELLOW_MAX } from "@complyloop/shared";
 import { questionCode } from "@complyloop/report";
 import { bold, color, dim, stripAnsi, supportsColor, zone as zoneColor } from "./theme.js";
 
+/** Scoped on purpose: the tier describes the DOCUMENT evidence, not the
+ *  headline. Dropping the prefix would badge a mostly-detector-derived score as
+ *  "model-verified" — see `deriveVerificationTier` in @complyloop/scoring. */
+const TIER_LABEL: Record<string, string> = {
+  "self-declared": "documents: self-declared",
+  "model-verified": "documents: model-verified",
+  "human-attested": "documents: human-attested",
+};
+
 const ZONE_LABEL: Record<Zone, string> = {
   red: "not tender-ready",
   yellow: "conditional",
@@ -139,6 +148,12 @@ function renderGaugePanel(a: AssessmentResult, draft: boolean, colored: boolean)
       : justify(paint(bold, label), paint(dim, scoreStr)),
     ...(scoreable
       ? [padTo(`${paint(zoneColor[a.zone], "●")} ${a.zone.toUpperCase()} · ${ZONE_LABEL[a.zone]}`)]
+      : []),
+    // Its own line, not appended to the zone line: "● RED · not tender-ready ·
+    // documents: model-verified" is 52 visible columns and padTo pads without
+    // truncating, so it rendered the box ragged (§0.3.11).
+    ...(scoreable && a.verification_tier
+      ? [padTo(paint(dim, TIER_LABEL[a.verification_tier] ?? a.verification_tier))]
       : []),
     ...(coverageLine ? [padTo(paint(dim, coverageLine))] : []),
     ...(selfDeclaredLine ? [padTo(paint(dim, selfDeclaredLine))] : []),

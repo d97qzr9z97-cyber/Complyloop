@@ -1,7 +1,7 @@
 {
   "name": "@complyloop/cli",
   "version": "0.1.0",
-  "description": "ComplyLoop \u2014 AI governance evidence engine for the GCC",
+  "description": "ComplyLoop — AI governance evidence engine for the GCC",
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
@@ -32,6 +32,9 @@
     "cli-progress": "^3.12.0",
     "picocolors": "^1.1.0",
     "zod": "^3.23.8"
+  },
+  "optionalDependencies": {
+    "node-llama-cpp": "^3.19.1"
   },
   "devDependencies": {
     "@types/cli-progress": "^3.11.6",

@@ -120,5 +120,8 @@
   "gate_banner_title_nonbinding": "Open gate controls",
   "gate_banner_body_nonbinding": "The score cannot rise above 49 until the following gate controls close:",
   "self_declared_label": "Self-declared",
-  "self_declared_note": "{claimed} / 100 is what your own declarations add up to. {evidenced} / 100 is what is actually evidenced — a declared document counts half until someone reads it. The {gap}-point gap is exactly what a review would confirm or remove."
+  "self_declared_note": "{claimed} / 100 is what your own declarations add up to. {evidenced} / 100 is what is actually evidenced — a declared document counts half until someone reads it. The {gap}-point gap is exactly what a review would confirm or remove.",
+  "tier_self_declared": "Documents: self-declared",
+  "tier_model_verified": "Documents: model-verified",
+  "tier_human_attested": "Documents: human-attested"
 }

@@ -459,3 +459,23 @@ describe("self-declared score — what is claimed beside what is evidenced", () 
     expect(html).not.toContain("evidence-ready</span>");
   });
 });
+
+describe("verification_tier — how the headline was verified", () => {
+  test("renders a model-verified badge", async () => {
+    const assessment = { ...ASSESSMENT, verification_tier: "model-verified" as const };
+    const html = await renderHtml({ assessment, pack: PACK });
+    expect(html).toContain('<p class="tier-badge">Documents: model-verified</p>');
+  });
+
+  test("renders a human-attested badge", async () => {
+    const assessment = { ...ASSESSMENT, verification_tier: "human-attested" as const };
+    const html = await renderHtml({ assessment, pack: PACK });
+    expect(html).toContain('<p class="tier-badge">Documents: human-attested</p>');
+  });
+
+  test("stays silent when no tier is set", async () => {
+    const assessment = { ...ASSESSMENT, verification_tier: undefined };
+    const html = await renderHtml({ assessment, pack: PACK });
+    expect(html).not.toContain('<p class="tier-badge">');
+  });
+});

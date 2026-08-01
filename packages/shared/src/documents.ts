@@ -64,6 +64,10 @@ export const JudgementLog = z.object({
   rubric_version: z.string().min(1),
   output_hash: z.string().regex(/^sha256:[a-f0-9]{64}$/),
   judged_at: z.string().datetime(),
+  /** the highest state this judge is permitted to award. The lexical judge
+   * stops at `partial`; a model judge may reach `satisfied`. Recorded so the
+   * scorer can derive verification tier without string-matching analyzer ids. */
+  max_state: ControlState.optional(),
 });
 export type JudgementLog = z.infer<typeof JudgementLog>;
 

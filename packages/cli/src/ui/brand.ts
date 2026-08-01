@@ -85,6 +85,9 @@ export function renderUsage(opts: { tty?: boolean } = {}): string {
     tty
       ? `  ${color.cyan("report")} [findings] Generate the full HTML/PDF readiness report. Reads .complyloop/findings.json by default.`
       : "  report [findings] Generate the full HTML/PDF readiness report. Reads .complyloop/findings.json by default.",
+    tty
+      ? `  ${color.cyan("docs")} <file...>   Read documents against their rubric and fold verdicts into the evidence file.`
+      : "  docs <file...>   Read documents against their rubric and fold verdicts into the evidence file.",
   ].join("\n");
 
   const flags = [
@@ -97,6 +100,7 @@ export function renderUsage(opts: { tty?: boolean } = {}): string {
     "  --out path         report: write HTML/PDF somewhere else",
     "  --format html|pdf|both   report: output format",
     "  --locale en|ar     report: i18n + RTL (Arabic is a stub this phase)",
+    "  --local-model <alias|path>  docs: judge with a local GGUF model (e.g. qwen3-4b-instruct-q4_k_m)",
     "",
   ].join("\n");
 

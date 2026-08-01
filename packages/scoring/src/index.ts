@@ -2,6 +2,7 @@ import {
   AssessmentResult,
   GATE_CAP,
   SCOREABLE_MIN_COVERAGE,
+  VerificationTier,
   zoneForScore,
   type Control,
   type ControlState,
@@ -11,6 +12,7 @@ import {
   type OpenReason,
   type RiskTier,
   type SystemKind,
+  type VerificationTier as VerificationTierType,
 } from "@complyloop/shared";
 
 /** PLAN.md §5 1.5 — deterministic scoring. Pure functions, no LLM anywhere
@@ -40,12 +42,16 @@ export interface EvidenceInput {
   /** artifact type → state from declaration, document analysis, or human review */
   documents: Record<string, ControlState>;
   /** artifact type → how that state was arrived at. An absent key means
-   * `declared`, which is what every documents file written before docanalysis
-   * meant. Read ONLY by `self_declared_score` — the evidenced score is
-   * provenance-blind on purpose: a `partial` earns half weight whether it is a
-   * claim or a considered verdict, because in both cases nobody has shown the
-   * control is met. */
+   *  `declared`, which is what every documents file written before docanalysis
+   *  meant. Read ONLY by `self_declared_score` — the evidenced score is
+   *  provenance-blind on purpose: a `partial` earns half weight whether it is a
+   *  claim or a considered verdict, because in both cases nobody has shown the
+   *  control is met. */
   document_provenance?: Record<string, DocumentProvenance>;
+  /** artifact type → the judge's max_state from the judgement log. Lets the scorer
+   *  distinguish a model judgement (can award satisfied) from the lexical judge
+   *  (capped at partial) without string-matching analyzer ids. */
+  document_max_state?: Record<string, ControlState>;
   /** evidence references (finding ids, doc ids) per control id, for the report */
   evidence_refs?: Record<string, string[]>;
 }
@@ -176,6 +182,44 @@ function isClaimedPartial(control: Control, evidence: EvidenceInput): boolean {
   );
 }
 
+const TIER_ORDER: VerificationTierType[] = ["self-declared", "model-verified", "human-attested"];
+
+/** How the DOCUMENT evidence was verified — the weakest source across every
+ *  artifact decides, because a chain is as strong as its weakest link.
+ *
+ *  IT DESCRIBES THE DOCUMENT CHANNEL, NOT THE HEADLINE. That distinction is
+ *  load-bearing and the renderers must say so: a client who supplies one
+ *  model-read document and nothing else would otherwise get a "model-verified"
+ *  badge beside a score built almost entirely out of detector output and
+ *  absence. The badge answers "how good is the document evidence", never "how
+ *  good is the number" — the i18n strings carry the `Documents:` prefix for
+ *  exactly this reason, and removing it would restore the overclaim.
+ *
+ *  A lexical verdict counts as `self-declared`, not `model-verified`: it is
+ *  capped at `partial` and so can never establish that a requirement was MET
+ *  (§0.7). Only a judge permitted to award `satisfied` has verified anything. */
+function deriveVerificationTier(evidence: EvidenceInput): VerificationTierType | undefined {
+  const artifacts = Object.keys(evidence.documents);
+  if (artifacts.length === 0) return undefined;
+
+  let weakest = 2; // index into TIER_ORDER; start at the strongest
+  for (const artifact of artifacts) {
+    const provenance = evidence.document_provenance?.[artifact] ?? "declared";
+    // `analyzed` only counts as verified when the judge could have said
+    // "satisfied". A lexical judge structurally could not, so its verdict sits
+    // beside a claim rather than above it.
+    const tier =
+      provenance === "human"
+        ? 2
+        : provenance === "analyzed" && evidence.document_max_state?.[artifact] === "satisfied"
+          ? 1
+          : 0;
+    weakest = Math.min(weakest, tier);
+    if (weakest === 0) break; // cannot go lower
+  }
+  return TIER_ORDER[weakest];
+}
+
 export interface ScoreInput {
   client: string;
   assessed_at: string; // ISO datetime, caller-supplied for determinism
@@ -303,6 +347,9 @@ export function score(input: ScoreInput): AssessmentResult {
     coverage,
     zone: zoneForScore(cappedScore),
     capped_by_gates: openGates,
+    // Withheld with the headline: when coverage is too thin to publish a score,
+    // it is also too thin to publish a claim about how that score was verified.
+    ...(coverage.scoreable && { verification_tier: deriveVerificationTier(evidence) }),
     pillars,
     controls: resolved.map((r) => ({
       id: r.control.id,

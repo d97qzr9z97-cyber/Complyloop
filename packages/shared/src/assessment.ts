@@ -29,6 +29,15 @@ export const SCOREABLE_MIN_COVERAGE = 0.5;
 export const Zone = z.enum(["red", "yellow", "green"]);
 export type Zone = z.infer<typeof Zone>;
 
+/** How the headline score was verified — rendered beside the score so a reader
+ *  knows whether the number is a claim, a model judgement, or a human review. */
+export const VerificationTier = z.enum([
+  "self-declared",
+  "model-verified",
+  "human-attested",
+]);
+export type VerificationTier = z.infer<typeof VerificationTier>;
+
 export function zoneForScore(score: number): Zone {
   if (score <= RED_MAX) return "red";
   if (score <= YELLOW_MAX) return "yellow";
@@ -140,6 +149,8 @@ export const AssessmentResult = z
     pillars: z.array(PillarScore).min(1),
     controls: z.array(ControlResult).min(1),
     gap_plan: z.array(GapPlanItem).default([]),
+    /** Optional because older assessments predate the tier. */
+    verification_tier: VerificationTier.optional(),
   })
   .superRefine((a, ctx) => {
     const fail = (message: string, path: (string | number)[]) =>

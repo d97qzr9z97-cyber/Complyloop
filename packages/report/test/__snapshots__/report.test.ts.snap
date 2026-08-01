@@ -97,6 +97,7 @@ table.overview td.binding { background: #f0f6fc; font-weight: 600; }
 p.coverage { margin: 6px 0 0; font-size: 12.5px; color: #666; }
 p.self-declared { margin: 8px 0 0; font-size: 12.5px; color: #555; line-height: 1.5; }
 .self-declared-label { font-weight: 600; color: #333; }
+.tier-badge { display: inline-block; margin: 6px 0 0; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; background: #f3f3f3; color: #444; }
 .not-scoreable .score-pending { font-size: 30px; font-weight: 700; color: #555; letter-spacing: -0.5px; }
 .not-scoreable .pending-body { margin-top: 6px; font-size: 12.5px; color: #555; max-width: 68ch; }
 
@@ -178,6 +179,7 @@ footer p { margin: 4px 0; }
       <span class="score-number">19<span class="score-max">/ 100</span></span>
       <span class="zone-label zone-red">red · not tender-ready</span>
     </div>
+    
     
     
     <div class="zone-bar" role="img" aria-label="not tender-ready">
