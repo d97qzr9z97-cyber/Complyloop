@@ -6,7 +6,7 @@ import {
   AmbiguousArtifactError,
   analyzeDocument,
   applyAnalyses,
-  buildJudgePrompt,
+  buildCriterionPrompt,
   classify,
   extractText,
   humanOverride,
@@ -204,6 +204,15 @@ describe("the zero-network judge", () => {
   });
 });
 
+/** A synthetic pre-extracted document, so a chunking test does not need a
+ *  megabyte fixture on disk. */
+const longDoc = (text: string) => ({
+  text,
+  lines: text.split("\n"),
+  headings: [],
+  format: "markdown",
+});
+
 describe("the model judge is opt-in and supplies nothing of its own", () => {
   const reply = (met: string[], quotes: Record<string, string> = {}): ModelClient =>
     async () =>
@@ -213,10 +222,44 @@ describe("the model judge is opt-in and supplies nothing of its own", () => {
 
   test("nothing is passed to the model but the document itself (§1.3)", async () => {
     const doc = await extractText(STRONG);
-    const prompt = buildJudgePrompt(rubrics["impact-assessment"]!, doc.text);
+    const rubric = rubrics["impact-assessment"]!;
+    const prompt = buildCriterionPrompt(rubric, rubric.criteria[0]!, doc.text);
     expect(prompt).toContain(doc.text);
     // No source code, no findings file, no other client's material.
     expect(prompt).not.toMatch(/findings|repo_label|src\//);
+  });
+
+  test("each call carries exactly one criterion — the model is never asked to juggle", async () => {
+    const doc = await extractText(STRONG);
+    const rubric = rubrics["impact-assessment"]!;
+    const prompt = buildCriterionPrompt(rubric, rubric.criteria[0]!, doc.text);
+    expect(prompt).toContain(rubric.criteria[0]!.id);
+    for (const other of rubric.criteria.slice(1)) expect(prompt).not.toContain(other.id);
+  });
+
+  test("a long document is chunked, and a criterion met only in the tail is still found", async () => {
+    // The regression that motivated chunking: an overflowing prompt used to drop
+    // the tail, so evidence in the final pages was reported as a confirmed gap.
+    const rubric = rubrics["impact-assessment"]!;
+    const target = rubric.criteria[0]!.id;
+    const seen: string[] = [];
+    const client: ModelClient = async (prompt) => {
+      seen.push(prompt);
+      const met = prompt.includes("NEEDLE-IN-THE-TAIL") && prompt.includes(target);
+      return JSON.stringify({ criteria: [{ id: target, met, quote: met ? "NEEDLE-IN-THE-TAIL" : "" }] });
+    };
+    const a = await analyzeDocument({
+      path: STRONG,
+      analyzedAt: AT,
+      artifactType: "impact-assessment",
+      rubrics,
+      judge: modelJudge({ client, analyzer: "m@1", maxCharsPerCall: 500 }),
+      document: longDoc(`${"filler paragraph.\n\n".repeat(200)}NEEDLE-IN-THE-TAIL`),
+    });
+    expect(seen.length).toBeGreaterThan(rubric.criteria.length); // more calls than criteria = chunked
+    const verdict = a.judge.criteria.find((c) => c.criterion === target)!;
+    expect(verdict.met).toBe(true);
+    expect(verdict.quote).toBe("NEEDLE-IN-THE-TAIL");
   });
 
   test("a model that read the document may reach satisfied — the lexical judge may not", async () => {

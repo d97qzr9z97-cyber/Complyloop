@@ -18,5 +18,7 @@
 export * from "./rubric.js";
 export * from "./extract.js";
 export * from "./classify.js";
+export * from "./chunk.js";
 export * from "./judge.js";
+export * from "./eval.js";
 export * from "./analyze.js";

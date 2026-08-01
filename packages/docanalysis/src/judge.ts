@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import type { ControlState, EvidenceSpan } from "@complyloop/shared";
 import type { ArtifactRubric, RubricCriterion } from "./rubric.js";
 import type { ExtractedDocument } from "./extract.js";
+import { chunkDocument, DEFAULT_MAX_CHARS } from "./chunk.js";
 
 /** Applying a rubric to a document.
  *
@@ -196,29 +197,56 @@ export interface ModelJudgeOptions {
   analyzer: string;
   /** highest state this judge may award; defaults to `satisfied` */
   maxState?: ControlState;
+  /** characters of document text per model call. A document longer than this is
+   *  chunked; see `./chunk.ts` for why silently truncating is not an option. */
+  maxCharsPerCall?: number;
 }
 
-export const MODEL_PROMPT_VERSION = "rubric-judge-2026.1";
+export const MODEL_PROMPT_VERSION = "rubric-judge-2026.2";
 
 /** The instruction set, exported so a reviewer can read exactly what the model
  * was asked — the prompt is part of the audit trail, not an implementation
  * detail. Only the document text goes in it: never source code, never findings,
- * never another client's material (§1.3, §8.4). */
-export function buildJudgePrompt(rubric: ArtifactRubric, documentText: string): string {
-  const criteria = rubric.criteria
-    .map((c) => `- ${c.id}${c.required ? " (REQUIRED)" : ""}: ${c.requirement_en}`)
-    .join("\n");
+ * never another client's material (§1.3, §8.4).
+ *
+ * ONE CRITERION PER CALL, and the version bump from 2026.1 records why.
+ * The first version asked for a rubric's whole criterion list in a single
+ * reply. Measured on the three acme fixture documents (30 criterion judgements)
+ * against a hand-graded ground truth, with Qwen3-4B-Instruct Q4_K_M:
+ *
+ *   | prompt        | correct | `met` verdicts carrying a verifiable quote |
+ *   |---------------|---------|-------------------------------------------|
+ *   | single-shot   |   20/30 |  4 of 15  (27%)                            |
+ *   | per-criterion |   21/30 |  9 of 11  (82%)                            |
+ *
+ * The accuracy difference is NOISE and must not be read as an improvement — a
+ * merely reworded per-criterion prompt scored 23/30 on the same weights and the
+ * same documents. A 30-judgement benchmark over 5 KB of synthetic text cannot
+ * resolve two points, and nothing here should be tuned against it. Building a
+ * real evaluation set of graded, realistically-sized documents is the open work.
+ *
+ * The QUOTE YIELD is the real result and is not close: a model juggling eleven
+ * judgements at once paraphrases instead of copying, and a paraphrase fails the
+ * verbatim check below and ships as a verdict with no evidence behind it. An
+ * unquotable verdict is an unauditable one (§8.3) — the difference between
+ * something a reviewer can check and something they must take on trust. That,
+ * not the accuracy, is why the prompt changed. */
+export function buildCriterionPrompt(
+  rubric: ArtifactRubric,
+  criterion: RubricCriterion,
+  documentText: string,
+): string {
   return [
-    `You are assessing whether a document meets a compliance rubric for the artifact type "${rubric.artifact_type}".`,
-    `Rubric version ${rubric.rubric_version}.`,
+    `You are a compliance assessor. Decide whether the DOCUMENT below meets ONE criterion`,
+    `for the artifact type "${rubric.artifact_type}". Rubric version ${rubric.rubric_version}.`,
     "",
-    "For EACH criterion, decide whether the document actually MEETS it. Addressing a topic in passing is not meeting it.",
-    "Quote the exact supporting sentence from the document when met. Never invent a quote; if you cannot quote it, it is not met.",
+    `CRITERION ${criterion.id}${criterion.required ? " (REQUIRED)" : ""}: ${criterion.requirement_en}`,
     "",
-    "CRITERIA:",
-    criteria,
+    "Addressing the topic in passing is NOT meeting it — the document must actually do what the criterion asks.",
+    "Quote the supporting sentence copied verbatim from the document. Never invent or paraphrase a quote;",
+    "if you cannot copy a verbatim sentence, answer met=false.",
     "",
-    'Reply with JSON only: {"criteria":[{"id":"...","met":true,"quote":"..."}]}',
+    `Reply with JSON only: {"criteria":[{"id":"${criterion.id}","met":true,"quote":"..."}]}`,
     "",
     "DOCUMENT:",
     documentText,
@@ -246,20 +274,35 @@ export function modelJudge(opts: ModelJudgeOptions): Judge {
     maxState: opts.maxState ?? "satisfied",
 
     async judge({ rubric, document }: JudgeInput): Promise<JudgeResult> {
-      const reply = ModelReply(await opts.client(buildJudgePrompt(rubric, document.text)));
-      const byId = new Map(reply.map((r) => [r.id, r]));
-
-      const criteria: CriterionVerdict[] = rubric.criteria.map((c) => {
-        const r = byId.get(c.id);
-        // A criterion the model did not return is UNMET, never assumed met —
-        // silence must not benefit the score (§0.3.5).
-        const met = r?.met === true;
-        // Only quote text that is genuinely in the document. A model that
-        // paraphrases or fabricates loses its quote, not its verdict, and the
-        // reviewer sees an unevidenced claim for what it is.
-        const quote = met && r?.quote && document.text.includes(r.quote.trim()) ? r.quote.trim() : "";
-        return { criterion: c.id, met, weight: c.weight, quote, control_refs: c.control_refs };
+      // A document longer than one context window is judged chunk by chunk. A
+      // criterion met ANYWHERE in the document is met: the question a rubric
+      // asks is whether the document contains the thing, so the first chunk
+      // that satisfies it settles the matter and the rest are skipped.
+      const chunks = chunkDocument(document.text, {
+        maxChars: opts.maxCharsPerCall ?? DEFAULT_MAX_CHARS,
       });
+
+      const criteria: CriterionVerdict[] = [];
+      for (const c of rubric.criteria) {
+        let met = false;
+        let quote = "";
+        for (const chunk of chunks) {
+          const reply = ModelReply(await opts.client(buildCriterionPrompt(rubric, c, chunk)));
+          // A criterion the model did not return is UNMET, never assumed met —
+          // silence must not benefit the score (§0.3.5).
+          const r = reply.find((x) => x.id === c.id);
+          if (r?.met !== true) continue;
+          met = true;
+          // Only quote text that is genuinely in the document — verified against
+          // the WHOLE document, not the chunk, so an overlap boundary cannot
+          // invalidate a real quote. A model that paraphrases or fabricates
+          // loses its quote, not its verdict, and the reviewer sees an
+          // unevidenced claim for what it is.
+          quote = r.quote && document.text.includes(r.quote.trim()) ? r.quote.trim() : "";
+          break;
+        }
+        criteria.push({ criterion: c.id, met, weight: c.weight, quote, control_refs: c.control_refs });
+      }
 
       const total = rubric.criteria.reduce((s, c) => s + c.weight, 0);
       const metWeight = criteria.filter((v) => v.met).reduce((s, v) => s + v.weight, 0);
