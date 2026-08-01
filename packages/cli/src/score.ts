@@ -118,12 +118,14 @@ async function loadIntake(
 async function loadDocuments(documentsPath: string): Promise<{
   states: Record<string, "open" | "partial" | "satisfied">;
   provenance: Record<string, DocumentProvenance>;
+  maxState: Record<string, "open" | "partial" | "satisfied">;
   warnings: string[];
 }> {
   const file = DocumentsFile.parse(JSON.parse(await readFile(documentsPath, "utf-8")));
   const warnings: string[] = [];
   const out: Record<string, "open" | "partial" | "satisfied"> = {};
   const provenance: Record<string, DocumentProvenance> = {};
+  const maxState: Record<string, "open" | "partial" | "satisfied"> = {};
   for (const [k, entry] of Object.entries(file.documents)) {
     if (entry === undefined || entry.state === "not_applicable") continue;
     out[k] = entry.state;
@@ -131,8 +133,13 @@ async function loadDocuments(documentsPath: string): Promise<{
     // Without it every judged partial would be re-inflated into the claimed
     // number and the evidenced/claimed gap would never close.
     provenance[k] = entry.provenance;
+    // The judge's ceiling, so scoring can tell a judgement that COULD have said
+    // "satisfied" from one that structurally could not (§0.7).
+    if (entry.judgement?.max_state && entry.judgement.max_state !== "not_applicable") {
+      maxState[k] = entry.judgement.max_state;
+    }
   }
-  return { states: out, provenance, warnings };
+  return { states: out, provenance, maxState, warnings };
 }
 
 export async function runScore(opts: ScoreCommandOptions): Promise<ScoreCommandResult> {
@@ -157,10 +164,12 @@ export async function runScore(opts: ScoreCommandOptions): Promise<ScoreCommandR
 
   let documents: Record<string, "open" | "partial" | "satisfied"> = {};
   let documentProvenance: Record<string, DocumentProvenance> = {};
+  let documentMaxState: Record<string, "open" | "partial" | "satisfied"> = {};
   if (opts.documentsPath) {
     const loaded = await loadDocuments(opts.documentsPath);
     documents = loaded.states;
     documentProvenance = loaded.provenance;
+    documentMaxState = loaded.maxState;
     warnings.push(...loaded.warnings);
   }
 
@@ -174,6 +183,7 @@ export async function runScore(opts: ScoreCommandOptions): Promise<ScoreCommandR
       intake,
       documents,
       document_provenance: documentProvenance,
+      document_max_state: documentMaxState,
     },
     inputs: {
       findings_file: findingsHash,
@@ -197,11 +207,33 @@ function fmtPoints(n: number): string {
 }
 
 export function renderTeaser(a: AssessmentResult, packStatus: string, warnings: string[]): string {
+  // Coverage gating applies HERE too, not just in the gauge panel. This is the
+  // non-TTY path — pipes, CI logs, `> out.txt` — and it used to print
+  // "Score 0/100 — RED · not tender-ready" on a scan-only run whose coverage was
+  // 12.6%. That number is exactly what §0 decided to withhold: with nine of
+  // seventy-five controls assessed, 0/100 is not a low score, it is an
+  // unanswered question, and showing it tells a first-time user their codebase
+  // failed when nobody has asked them anything yet.
+  const scoreable = a.coverage?.scoreable ?? true;
   const lines: string[] = [
     `${a.pack} readiness${packStatus === "draft" ? " — methodology DRAFT (report watermark applies)" : ""}`,
-    `Score ${a.score}/100 — ${a.zone.toUpperCase()} · ${ZONE_LABEL[a.zone]}`,
   ];
-  if (a.capped_by_gates.length > 0)
+
+  if (scoreable) {
+    lines.push(`Score ${a.score}/100 — ${a.zone.toUpperCase()} · ${ZONE_LABEL[a.zone]}`);
+  } else {
+    const pct = Math.round((a.coverage?.assessed_weight_share ?? 0) * 100);
+    lines.push(
+      `Not yet scoreable — ${pct}% of controls assessed ` +
+        `(${a.coverage?.assessed_controls ?? 0} of ${a.coverage?.applicable_controls ?? 0}).`,
+      "A scan alone cannot evidence most of this framework. Tell us which documents",
+      "you already hold and the score becomes real.",
+    );
+  }
+
+  // A cap only binds a number that exists. Claiming one while the score is
+  // withheld reads as "you scored 0 because of these gates", which is wrong.
+  if (scoreable && a.capped_by_gates.length > 0)
     lines.push(`Capped by open gates: ${a.capped_by_gates.join(", ")}`);
   const top = a.gap_plan.slice(0, 3);
   if (top.length > 0) {
@@ -215,7 +247,7 @@ export function renderTeaser(a: AssessmentResult, packStatus: string, warnings: 
   } else {
     lines.push("No open gaps in this pack.");
   }
-  lines.push("Full report: founder-run pipeline (milestone 1.6).");
+  lines.push("Full report: complyloop report");
   for (const w of warnings) lines.push(`warning: ${w}`);
   return lines.join("\n");
 }

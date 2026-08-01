@@ -41,9 +41,22 @@ describe("runScore — the §5 1.6 teaser on the SDAIA checklist pack", () => {
     expect(state("SDAIA-PID-03")).toBe("open"); // pii-in-prompt fired
     expect(state("SDAIA-BV-01")).toBe("open"); // no-eval-tests fired
 
-    // teaser: headline + zone + top 3 only (the paywall boundary)
-    expect(teaser).toContain(`Score ${assessment.score}/100 — RED · not tender-ready`);
-    expect(teaser).toContain("Capped by open gates: SDAIA-PD-03, SDAIA-PD-14");
+    // The teaser withholds the number, because scan-only coverage is 12.6% and
+    // §0 decided a score below SCOREABLE_MIN_COVERAGE is not published.
+    //
+    // This assertion previously read `Score 0/100 — RED · not tender-ready` and
+    // it was WRONG: it pinned the non-TTY path emitting exactly the number the
+    // gauge panel already withheld, so a piped or CI run told a first-time user
+    // their codebase scored zero when nobody had asked them anything yet. The
+    // engine was right all along — `assessment.coverage.scoreable` is false
+    // here — only this renderer ignored it.
+    expect(assessment.coverage!.scoreable).toBe(false);
+    expect(teaser).not.toContain("Score 0/100");
+    expect(teaser).not.toContain("not tender-ready");
+    expect(teaser).toMatch(/Not yet scoreable — \d+% of controls assessed/);
+    // A cap only binds a number that exists; claiming one beside a withheld
+    // score reads as "you scored 0 because of these gates".
+    expect(teaser).not.toContain("Capped by open gates");
     expect(teaser).toContain("methodology DRAFT");
     expect(teaser).toContain(`Top 3 of ${assessment.gap_plan.length} gaps:`);
     expect(teaser.split("\n").filter((l) => /^\s+\d\./.test(l))).toHaveLength(3);
