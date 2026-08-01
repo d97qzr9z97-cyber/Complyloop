@@ -10,6 +10,7 @@ import {
   listPinnedModelAliases,
   type PinnedModel,
 } from "./registry.js";
+import { loadLlamaRuntime } from "./runtime.js";
 
 export interface ResolvedModel {
   /** absolute path to the verified GGUF file */
@@ -86,16 +87,9 @@ async function resolvePinnedModel(
 ): Promise<ResolvedModel> {
   await mkdir(cacheDir, { recursive: true });
   if (!(await isProbablyCached(model, cacheDir))) announceDownload(model, cacheDir, notify);
-  // node-llama-cpp handles HuggingFace downloads and caching by filename.
-  let resolveModelFile: (uri: string, cacheDir: string) => Promise<string>;
-  try {
-    ({ resolveModelFile } = await import("node-llama-cpp"));
-  } catch {
-    throw new Error(
-      "node-llama-cpp is not installed. Install it with `npm install node-llama-cpp` " +
-        "or `pnpm add node-llama-cpp` (optional peer dependency) to download a pinned model.",
-    );
-  }
+  // node-llama-cpp handles HuggingFace downloads and caching by filename. It is
+  // not shipped with the CLI — see ./runtime.ts for why and where it is found.
+  const { resolveModelFile } = await loadLlamaRuntime();
   const uri = `hf:${model.repo}:${model.file}`;
   const path = await resolveModelFile(uri, cacheDir);
   const sha256 = await sha256File(path);

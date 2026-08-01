@@ -10,7 +10,10 @@
       "import": "./src/index.ts"
     }
   },
-  "files": ["dist", "i18n"],
+  "files": [
+    "dist",
+    "i18n"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "test": "vitest run",
@@ -38,6 +41,10 @@
         "types": "./dist/index.d.ts",
         "import": "./dist/index.js"
       }
-    }
+    },
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

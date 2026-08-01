@@ -9,6 +9,7 @@
  * (§8.3) rather than relying on deterministic inference. */
 
 import type { ModelClient } from "@complyloop/docanalysis";
+import { loadLlamaRuntime } from "./runtime.js";
 
 export interface LocalModelClientOptions {
   modelPath: string;
@@ -36,19 +37,10 @@ const REPLY_SCHEMA = {
   required: ["criteria"] as const,
 };
 
-async function importNodeLlamaCpp() {
-  try {
-    return await import("node-llama-cpp");
-  } catch {
-    throw new Error(
-      "node-llama-cpp is not installed. Install it with `npm install node-llama-cpp` " +
-        "or `pnpm add node-llama-cpp` (optional peer dependency) to use --local-model.",
-    );
-  }
-}
-
 export async function createLocalModelClient(opts: LocalModelClientOptions): Promise<ModelClient> {
-  const nodeLlamaCpp = await importNodeLlamaCpp();
+  // The runtime is not shipped with the CLI; ./runtime.ts finds it or throws a
+  // RuntimeMissingError naming `complyloop model install`.
+  const nodeLlamaCpp = await loadLlamaRuntime();
   const llama = await nodeLlamaCpp.getLlama();
   const model = await llama.loadModel({ modelPath: opts.modelPath });
   const grammar = await llama.createGrammarForJsonSchema(REPLY_SCHEMA);
