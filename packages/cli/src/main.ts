@@ -16,6 +16,9 @@ import { renderScorecard } from "./ui/scorecard.js";
 import { findingsSummary } from "./findings-summary.js";
 import { runWizard } from "./wizard.js";
 import { runModelCommand } from "./model/command.js";
+import { runScope } from "./scope-command.js";
+import { probeModel } from "./model/probe.js";
+import type { BriefState } from "./brief/render.js";
 
 /** Version from package.json rather than a hand-maintained constant — the one
  *  in ui/brand.ts had already drifted from the real 0.1.0. `../package.json`
@@ -24,6 +27,19 @@ import { runModelCommand } from "./model/command.js";
 function cliVersion(): string {
   const url = new URL("../package.json", import.meta.url);
   return (JSON.parse(readFileSync(url, "utf-8")) as { version: string }).version;
+}
+
+/** Where the user actually is, so the brief's closing step is the right one.
+ *  Cheap by construction — one `existsSync` and one fs probe, no network. */
+async function briefState(): Promise<BriefState> {
+  const scanned = fsExistsSync(resolve(process.cwd(), ".complyloop", "findings.json"));
+  let modelReady = false;
+  try {
+    modelReady = (await probeModel()).ready;
+  } catch {
+    modelReady = false; // an unreadable cache must not stop the help text
+  }
+  return { scanned, modelReady };
 }
 
 /** argv entry point. Logic lives in scan.ts/score.ts/report.ts (testable);
@@ -258,6 +274,27 @@ async function cmdReport(argv: string[]): Promise<void> {
   if (pdfPath) console.log(`pdf: ${relativeOrSelf(pdfPath)}`);
 }
 
+async function cmdScope(argv: string[]): Promise<void> {
+  const { values, positionals } = parseArgs({
+    args: argv,
+    allowPositionals: true,
+    options: { plain: { type: "boolean", default: false } },
+  });
+  const ux = parseUx(values);
+  if (ux.tty) printBrandHeader({ tty: ux.tty });
+
+  const findingsPath = resolveFindingsArgument(positionals[0]);
+  if (!fsExistsSync(findingsPath)) {
+    throw new Error(
+      `no findings file found at ${relativeOrSelf(findingsPath)}. ` +
+        `Run ${colorCmd("complyloop scan .")} first, or pass a path: ` +
+        `${colorCmd("complyloop scope <findings.json>")}`,
+    );
+  }
+  const { text } = await runScope({ findingsPath });
+  console.log(text);
+}
+
 async function cmdDocs(argv: string[]): Promise<void> {
   const { values, positionals } = parseArgs({
     args: argv,
@@ -307,10 +344,11 @@ try {
   else if (command === "score") await cmdScore(rest);
   else if (command === "report") await cmdReport(rest);
   else if (command === "docs") await cmdDocs(rest);
+  else if (command === "scope") await cmdScope(rest);
   else if (command === "model") await runModelCommand({ argv: rest });
   else if (command === "--version" || command === "-v") console.log(cliVersion());
   else if (command === "--help" || command === "-h" || command === "help") {
-    console.log(renderUsage());
+    console.log(renderUsage({ state: await briefState() }));
   } else if (command === undefined || command === "--wizard") {
     // The wizard is the primary entry point, so it is gated on an interactive
     // terminal ONLY — not on colour. `NO_COLOR=1 complyloop` used to fall
