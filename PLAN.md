@@ -332,10 +332,67 @@ That is also why the 46-point gap is real rather than a modelling artifact.
   roll-up. Routing them in needs a control-keyed channel and a decision about
   how it interacts with worst-across — a scoring-model change, listed in §9, not
   made unilaterally.
-- **`complyloop docs` is absent from the usage text** (`packages/cli/src/ui/brand.ts`
-  is a reserved visual surface — CLAUDE.md). One line, needs Claude Code + Fable.
-- **The CLI has no model flag.** Wiring one means deciding how a client supplies
-  a client/key without putting a network path in the shipped binary. Not decided.
+- ~~`complyloop docs` absent from usage text~~ — DONE.
+- ~~The CLI has no model flag~~ — DONE, and then measured. See §0.8.
+
+### 0.8 The local model — decided, built, measured, and capped (2026-07-31)
+
+**Decided by the founder:** a local model is acceptable because no client data
+leaves the machine. Verified, not assumed: the only network call is the weights
+download, the pinned SHA-256 matches the real HuggingFace file (checked against
+a live 2.50 GB fetch), and inference runs in-process. `packages/docanalysis`
+still contains no endpoint, fetch or key lookup; the network path lives in
+`packages/cli/src/model/` behind `--local-model`, off by default.
+
+**Then it was benchmarked, and it lost to the free lexical judge.** Against a
+hand-graded ground truth on the three acme documents (30 criterion judgements):
+
+| judge | accuracy | false positives | `met` verdicts with a verifiable quote |
+|---|---:|---:|---:|
+| lexical (built in, 0s) | **23/30** | 3 | 11/11 |
+| Qwen3-4B, all criteria in one prompt | 20/30 | 5 | 4/15 (27%) |
+| Qwen3-4B, one criterion per prompt | 21/30 | 4 | 9/11 (82%) |
+
+Three things came out of this, all now in the code:
+
+1. **The prompt was the bug, not the model.** `MODEL_PROMPT_VERSION` is now
+   `rubric-judge-2026.2` and asks ONE criterion per call. The accuracy movement
+   is noise — a merely reworded per-criterion prompt scored 23/30 on the same
+   weights — but the quote yield tripled, and that is not noise. Under the old
+   prompt **11 of 15 `met` verdicts shipped with empty evidence spans**: a model
+   juggling eleven judgements paraphrases instead of copying, the paraphrase
+   fails the verbatim check, and the client got a verdict with nothing behind
+   it. An unquotable verdict is an unauditable one (§8.3).
+2. **The model is capped at `partial`** — `LOCAL_MODEL_MAX_STATE` in
+   `packages/cli/src/docs.ts`. At 21/30 with 4 false positives it credited a
+   551-byte stub as "a completed assessment, not an unfilled template", with a
+   verbatim quote. Crediting a bad document inflates a client's score, which
+   §0.3.8 ranks above a miss. Lifting the cap needs corpus evidence, not a code
+   change.
+3. **Documents are now chunked** (`packages/docanalysis/src/chunk.ts`). The
+   fixtures are ~2 KB so nothing ever overflowed the 16k context and the gap
+   went unnoticed; a real 40-page policy would have silently lost its tail, and
+   every requirement evidenced in the final pages would have been reported as a
+   confirmed gap. Splits on blank lines only — a boundary through a sentence
+   would destroy the verbatim quote the judge verifies.
+
+**The evaluation harness is the durable part** (`packages/docanalysis/src/eval.ts`,
+corpus in `eval/cases.json`, `pnpm --filter @complyloop/docanalysis eval`). It
+tracks accuracy, false positives, quote yield, and per-criterion failure rates
+across cases — that last one is the rubric-bug detector, and it earned its place
+immediately by isolating **IA-02** as the corpus's weakest criterion. Both graded
+impact assessments name the sensitive attributes outright and judges still miss
+it; it is REQUIRED, so every miss caps the artifact. That is a rubric-wording
+problem for the §0.6 reviewer, not a judge problem.
+
+**The corpus is not yet sufficient and says so in its own file.** Three
+synthetic documents, 5.4 KB, two of ten artifact types, one grader. Nothing in
+it exercises chunking at realistic length. Any model comparison run against it
+is measuring the prompt and the corpus as much as the model. **Building a real
+graded corpus — redacted client or public-sector documents, realistic length,
+all ten artifact types, graded by someone with compliance standing — is the
+prerequisite for lifting the cap and for the §6 2.2 generator**, whose
+self-check loop scores its own drafts with this same judge.
 
 ### 0.6 Decisions taken, and what is still open
 
@@ -981,6 +1038,10 @@ Web UI in EN + AR. No self-serve billing yet — invoicing is manual.
 - [x] **`self_declared_score` promotion defect** — FOUND AND FIXED as part of the above. It promoted EVERY `partial` to `satisfied`, which reported a considered verdict as an unverified claim the moment docanalysis could return one. `DocumentEntry` now records provenance; only `declared` is promoted; the schema forbids a `declared` entry from being `satisfied` (§0.3.6 enforced at the type level, not by the questionnaire's option list). Bare-string documents files still parse, as `declared`. 6 new scoring tests pin the distinction
 - [ ] **Human review of the ten artifact rubrics** (`packages/docanalysis/rubrics/*.json`) → `status: reviewed`. Same reviewer as the pack and the control→artifact mapping, and the same class of judgement: a rubric decides whether a real client's real document passes. **Focus areas:** which criteria are `required` (a missing required criterion caps the artifact at `partial` however much else it covers); the 0.8/0.35 satisfied/partial thresholds; whether the criterion weights reflect what an assessor actually looks for; and the cue lists, which are the weakest part — they are lexical phrasings, and the acme measurement showed a good document matching only 20% of them before they were widened
 - [ ] **Should per-control document verdicts reach scoring?** `docanalysis` emits them; `EvidenceInput.documents` is keyed by artifact type, so only the conservative artifact-level roll-up is scored. Routing them in needs a control-keyed channel and a decision about how it interacts with worst-across (§0.3.3). Deliberately not decided unilaterally
+- [x] **Local model: built, measured, capped (2026-07-31)** — `--local-model` verified end to end (pinned SHA-256 matches the live 2.50 GB HuggingFace file; inference in-process; no document text leaves the machine). Benchmarked against a hand-graded ground truth: lexical 23/30, model 21/30 with 4 false positives, so `LOCAL_MODEL_MAX_STATE` caps it at `partial`. Prompt rewritten to one criterion per call (`rubric-judge-2026.2`) — quote yield 27% → 82%; documents are chunked so a long policy cannot silently lose its tail. Full detail in §0.8
+- [x] **Judge evaluation harness** — `packages/docanalysis/src/eval.ts` + graded corpus in `eval/cases.json` + `pnpm --filter @complyloop/docanalysis eval`. Tracks accuracy, false positives, quote yield and per-criterion failure rates, with a regression gate pinning the lexical judge at ≥0.76 accuracy / ≤3 false positives so a cue or rubric edit cannot quietly degrade judging
+- [ ] **A real graded corpus** — the seed corpus is 3 synthetic documents, 5.4 KB, 2 of 10 artifact types, 1 grader, and states its own limits in `eval/cases.json`. Needs redacted real documents at realistic length across all ten artifact types, graded by someone with compliance standing. **Blocks** lifting `LOCAL_MODEL_MAX_STATE` and blocks trusting the §6 2.2 generator's self-check loop, which scores drafts with this same judge
+- [ ] **IA-02 rubric wording** — the corpus's weakest criterion. Both graded impact assessments name sensitive personal-data attributes outright and judges still miss it; it is REQUIRED so every miss caps the artifact. For the §0.6 rubric reviewer; `test/eval.test.ts` pins it and should be retired when the wording is fixed
 - [ ] Multi-framework assessment + one report with two gauges and a deduplicated action plan (§7.3)
 - [ ] **Founder task:** confirm whether SDAIA accreditation / a government tender actually requires PDPL evidence in the *same* submission. Changes whether the multi-framework bundle is a convenience or the default. Not answerable from the two archived PDFs
 - [x] Pillar weighting / core-support ratio / SCOREABLE_MIN_COVERAGE — SETTLED 2026-07-29, all three kept as-is with the reasoning recorded in §0.6 (founder delegated the call)
