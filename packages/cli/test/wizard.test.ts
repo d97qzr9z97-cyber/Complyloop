@@ -152,12 +152,39 @@ describe("runWizard — the no-args guided flow", () => {
     expect(printed()).toMatch(/html: .*\.html/);
   });
 
-  test("empty answers take the default — Enter advances the whole flow (intake is opt-in)", async () => {
+  test("pressing Enter through the wizard now REACHES the evidence questions", async () => {
+    // This assertion is inverted from what it used to be, on purpose.
+    //
+    // The questionnaire was the only opt-IN step, so Enter used to skip it —
+    // and it is the step that takes coverage from ~13% to 100%. Someone
+    // pressing Enter through the whole wizard therefore arrived at a withheld
+    // score having never been asked the questions that produce one. Defaulting
+    // to No optimised for not bothering people, at the cost of the tool never
+    // working for the people who did not know to say yes.
+    const dir = await tmpDir();
+    // Enough Enters to carry past the confirms AND through the questions
+    // themselves; scriptedRl falls back to "n" once exhausted.
+    await runWizard({ ...base(dir), rl: scriptedRl(Array(16).fill("")) });
+
+    const output = printed();
+    expect(output).toContain("This is where most of your score");
+    // The preface pays for the flip: it states the cost and the escape before
+    // the default commits anyone to anything.
+    expect(output).toMatch(/questions, about two minutes/);
+    expect(output).toContain("Press q at any point to stop");
+    // And it actually entered the questionnaire rather than just advertising it.
+    expect(output).toMatch(/Do you have an?/i);
+  });
+
+  test("a full Enter-through run still reaches the report", async () => {
     const dir = await tmpDir();
     const opened: string[] = [];
     await runWizard({
+      // scan · score · PDPL applies · framework · questionnaire(n) · intake(n)
+      // · report · open — the questionnaire is declined explicitly here so this
+      // test stays about the flow reaching the end, not about the questions.
       ...base(dir),
-      rl: scriptedRl(["", "", "", "", "", "", ""]),
+      rl: scriptedRl(["", "", "", "", "n", "", "", ""]),
       openFile: (p) => opened.push(p),
     });
 

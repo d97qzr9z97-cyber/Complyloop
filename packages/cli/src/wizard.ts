@@ -230,18 +230,38 @@ async function offerEvidence(
   if (found > 0)
     out(tty, dim(`  the scan found ${found} likely document${found === 1 ? "" : "s"} in your repo — confirm below`));
 
-  // Starting fresh is opt-IN, continuing is opt-OUT: Enter should not drop
-  // someone into a questionnaire they were only pressing through to see.
   const fresh = answered === 0;
   const complete = answered >= total;
+
+  // THIS STEP DEFAULTS TO YES, and that is a deliberate reversal.
+  //
+  // It used to be the only opt-IN step in the wizard, on the reasoning that
+  // Enter should not drop someone into a questionnaire they were pressing
+  // through to see. But it is also the step that takes coverage from ~13% to
+  // 100% — a scan alone cannot evidence most of any framework here — so
+  // someone pressing Enter through the wizard reached the end and was shown a
+  // withheld score and no way to understand why. Defaulting to No optimised
+  // for not bothering people, at the cost of the tool never working.
+  //
+  // The original worry is real, so it is paid for with a preface rather than
+  // ignored: the cost is stated, and the escape is stated. Both claims are
+  // true — `runInteractiveArtifacts` saves after the loop unconditionally, so
+  // quitting at question 4 keeps those 4.
+  if (fresh) {
+    out(tty, "");
+    out(tty, `  ${total} questions, about two minutes. This is where most of your score`);
+    out(tty, "  comes from — a code scan alone cannot evidence most of this framework.");
+    out(tty, dim("  Press q at any point to stop. Everything answered so far is kept."));
+  }
+
   const prompt = fresh
-    ? `Answer ${total} questions about the evidence you hold? ${dim("— this is where most of the score comes from")} ${dim("[y/N]")} `
+    ? `Answer them now? ${hintYn()}`
     : complete
       ? `All ${total} answered. Review them? ${dim("[y/N]")} `
       : `${answered} of ${total} answered. Continue where you left off? ${hintYn()}`;
 
   let usedDocuments = existingDocs !== undefined;
-  if (await confirm(rl, prompt, !fresh && !complete)) {
+  if (await confirm(rl, prompt, !complete)) {
     const result = await runInteractiveArtifacts({
       questions,
       documentsPath,
@@ -407,7 +427,21 @@ async function scoreAndMaybeReport(
     open(htmlPath);
     out(tty, `${colorGreen(tty, "✓")} opened ${relativeOrSelf(htmlPath)}`);
   }
-  out(tty, `\nDone. Full report: founder-run pipeline (the paid deliverable).`);
+  // Closing steps, derived from where this run actually ended up. The previous
+  // line here read "Full report: founder-run pipeline (the paid deliverable)"
+  // — an internal note about the business model, printed to the client.
+  out(tty, "");
+  out(tty, "What to do next");
+  const declared = evidence.documentsPath !== undefined;
+  if (declared) {
+    out(tty, `  ·  Your declared documents count half until someone reads them.`);
+    out(tty, `     ${dim("complyloop docs <file...>")}  reads one against its rubric.`);
+  } else {
+    out(tty, `  ·  Answer the evidence questions — that is where the score comes from.`);
+    out(tty, `     ${dim("complyloop")}  restarts this walkthrough.`);
+  }
+  out(tty, `  ·  The report is a draft methodology until a compliance reviewer signs`);
+  out(tty, `     the pack — the watermark says so, and it is not removable from here.`);
 }
 
 function defaultFindingsPath(scanPath: string): string {
