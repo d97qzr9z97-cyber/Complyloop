@@ -1,6 +1,6 @@
 import { parseArgs } from "node:util";
 import { readFile } from "node:fs/promises";
-import { existsSync as fsExistsSync } from "node:fs";
+import { existsSync as fsExistsSync, readFileSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
 import { basename, dirname, resolve } from "node:path";
 import { FindingsFile, FrameworkPack, type RiskTier, type Severity } from "@complyloop/shared";
@@ -15,6 +15,16 @@ import { createScanReporter, createReportReporter } from "./ui/progress.js";
 import { renderScorecard } from "./ui/scorecard.js";
 import { findingsSummary } from "./findings-summary.js";
 import { runWizard } from "./wizard.js";
+import { runModelCommand } from "./model/command.js";
+
+/** Version from package.json rather than a hand-maintained constant — the one
+ *  in ui/brand.ts had already drifted from the real 0.1.0. `../package.json`
+ *  resolves from BOTH `dist/main.js` and `src/main.ts`, since both sit exactly
+ *  one level under the package root. */
+function cliVersion(): string {
+  const url = new URL("../package.json", import.meta.url);
+  return (JSON.parse(readFileSync(url, "utf-8")) as { version: string }).version;
+}
 
 /** argv entry point. Logic lives in scan.ts/score.ts/report.ts (testable);
  * this file only parses and prints. Run via `pnpm --filter @complyloop/cli complyloop`.
@@ -297,13 +307,23 @@ try {
   else if (command === "score") await cmdScore(rest);
   else if (command === "report") await cmdReport(rest);
   else if (command === "docs") await cmdDocs(rest);
+  else if (command === "model") await runModelCommand({ argv: rest });
+  else if (command === "--version" || command === "-v") console.log(cliVersion());
   else if (command === "--help" || command === "-h" || command === "help") {
     console.log(renderUsage());
-  } else if (command === undefined && supportsColor && !!process.stdout.isTTY) {
-    // No subcommand + TTY: launch the guided wizard.
-    await runWizard();
+  } else if (command === undefined || command === "--wizard") {
+    // The wizard is the primary entry point, so it is gated on an interactive
+    // terminal ONLY — not on colour. `NO_COLOR=1 complyloop` used to fall
+    // through to help, which meant respecting someone's colour preference
+    // silently took away the feature they came for. `--wizard` forces it.
+    if (process.stdout.isTTY) await runWizard();
+    else console.log(renderUsage());
   } else {
-    console.log(renderUsage());
+    // Exit non-zero. Printing help and exiting 0 tells a script that a
+    // misspelled command succeeded.
+    console.error(`unknown command: ${command}\n`);
+    console.error(renderUsage());
+    process.exitCode = 1;
   }
 } catch (err) {
   console.error(`error: ${err instanceof Error ? err.message : String(err)}`);

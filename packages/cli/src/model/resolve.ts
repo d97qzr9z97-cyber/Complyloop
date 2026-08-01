@@ -22,7 +22,7 @@ export interface ResolvedModel {
 }
 
 /** Cross-platform cache directory for downloaded weights. */
-function defaultCacheDir(): string {
+export function defaultCacheDir(): string {
   if (process.platform === "win32" && process.env.LOCALAPPDATA) {
     return join(process.env.LOCALAPPDATA, "complyloop", "cache", "models");
   }
@@ -43,14 +43,21 @@ async function sha256File(path: string): Promise<string> {
  * format here would silently stop matching the day it changes — and a wrong
  * answer only costs a redundant notice, never a wrong download. Deliberately
  * not a hash check: that would read 2.5 GB to decide whether to print a line. */
-async function isProbablyCached(model: PinnedModel, cacheDir: string): Promise<boolean> {
+export async function findCachedWeights(
+  model: PinnedModel,
+  cacheDir: string,
+): Promise<string | undefined> {
   const stem = model.file.replace(/\.gguf$/i, "").toLowerCase();
   try {
-    const entries = await readdir(cacheDir);
-    return entries.some((e) => e.toLowerCase().includes(stem));
+    const hit = (await readdir(cacheDir)).find((e) => e.toLowerCase().includes(stem));
+    return hit === undefined ? undefined : join(cacheDir, hit);
   } catch {
-    return false; // no cache dir yet — nothing is cached
+    return undefined; // no cache dir yet — nothing is cached
   }
+}
+
+async function isProbablyCached(model: PinnedModel, cacheDir: string): Promise<boolean> {
+  return (await findCachedWeights(model, cacheDir)) !== undefined;
 }
 
 /** Bytes → "2.50 GB", so a size is legible before it is committed to. */
