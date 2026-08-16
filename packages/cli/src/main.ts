@@ -16,12 +16,13 @@ import { renderScorecard } from "./ui/scorecard.js";
 import { findingsSummary } from "./findings-summary.js";
 import { createInterface } from "node:readline/promises";
 import { runWizard } from "./wizard.js";
-import { runAssist } from "./assist.js";
+import { runAssist, type AssistOptions } from "./assist.js";
 import { runModelCommand } from "./model/command.js";
 import { detectProjectState, suggestNextStep } from "./project-state.js";
 import { COMMAND_LINES } from "./brief/render.js";
 import { runScope } from "./scope-command.js";
-import { probeModel } from "./model/probe.js";
+import { probeModel, humanBytes } from "./model/probe.js";
+import { DEFAULT_LOCAL_MODEL, PINNED_MODELS } from "./model/registry.js";
 import type { BriefState } from "./brief/render.js";
 
 /** Version from package.json rather than a hand-maintained constant — the one
@@ -309,18 +310,15 @@ async function cmdAssist(argv: string[]): Promise<void> {
     if (!values["local-model"])
       throw new Error("--watch requires --local-model (it re-runs the agent on changes)");
     const runOnce = async (resume: boolean) =>
-      runAssist({
-        scanPath,
-        assessedAt: new Date().toISOString(),
-        client: values.client ?? basename(scanPath),
-        ...(values.pack !== undefined && { packPath: values.pack }),
-        ...(riskTier !== undefined && { riskTier: riskTier as RiskTier }),
-        localModel: values["local-model"]!,
-        autonomous: true,
-        resume,
-        tty: false,
-        out: (s) => console.log(s),
-      });
+      runAssist(
+        buildAssistOptions({
+          scanPath,
+          localModel: values["local-model"]!,
+          autonomous: true,
+          resume,
+          tty: false,
+        }),
+      );
     await runOnce(false);
     let timer: ReturnType<typeof setTimeout> | undefined;
     const watcher = fsWatch(scanPath, { recursive: true }, () => {
@@ -343,19 +341,16 @@ async function cmdAssist(argv: string[]): Promise<void> {
       ? createInterface({ input: process.stdin, output: process.stdout })
       : undefined;
   try {
-    await runAssist({
-      scanPath,
-      assessedAt: new Date().toISOString(),
-      client: values.client ?? basename(scanPath),
-      ...(values.pack !== undefined && { packPath: values.pack }),
-      ...(riskTier !== undefined && { riskTier: riskTier as RiskTier }),
-      ...(values["local-model"] !== undefined && { localModel: values["local-model"] }),
-      autonomous: values.autonomous === true,
-      resume: values.resume === true,
-      tty: ux.tty,
-      ...(rl !== undefined && { rl }),
-      out: (s) => console.log(s),
-    });
+    await runAssist(
+      buildAssistOptions({
+        scanPath,
+        ...(values["local-model"] !== undefined && { localModel: values["local-model"] }),
+        autonomous: values.autonomous === true,
+        resume: values.resume === true,
+        tty: ux.tty,
+        ...(rl !== undefined && { rl }),
+      }),
+    );
   } finally {
     if (rl) rl.close();
   }
@@ -465,6 +460,109 @@ async function runHome(scanPath: string): Promise<void> {
   console.log(`Don't have a model yet?  ${colorCmd("complyloop model install")}  (one-time download, fully offline)`);
 }
 
+/** Shared option builder so `complyloop assist` and the guided onboarding flow
+ *  construct the identical AssistOptions shape (no duplicated field lists). */
+type RL = ReturnType<typeof createInterface>;
+
+function buildAssistOptions(o: {
+  scanPath: string;
+  localModel?: string;
+  autonomous?: boolean;
+  resume?: boolean;
+  tty: boolean;
+  rl?: RL;
+}): AssistOptions {
+  return {
+    scanPath: o.scanPath,
+    assessedAt: new Date().toISOString(),
+    client: basename(o.scanPath),
+    ...(o.localModel !== undefined && { localModel: o.localModel }),
+    autonomous: o.autonomous ?? false,
+    resume: o.resume ?? false,
+    tty: o.tty,
+    ...(o.rl !== undefined && { rl: o.rl }),
+    out: (s) => console.log(s),
+  };
+}
+
+/** A yes/no prompt. The user only ever answers yes or no — no commands to learn. */
+async function confirm(rl: RL, question: string, defaultYes: boolean): Promise<boolean> {
+  const hint = defaultYes ? "[Y/n]" : "[y/N]";
+  const answer = (await rl.question(`${question} ${hint} `)).trim().toLowerCase();
+  if (answer === "") return defaultYes;
+  return answer === "y" || answer === "yes";
+}
+
+/** Make sure the baked-in model is present, downloading it silently in the
+ *  background if not. The user never names or chooses a model — it is an
+ *  implementation detail. */
+async function ensureModel(): Promise<void> {
+  let ready = false;
+  try {
+    ready = (await probeModel()).ready;
+  } catch {
+    ready = false;
+  }
+  if (ready) return;
+  const size = humanBytes(PINNED_MODELS[DEFAULT_LOCAL_MODEL]!.size);
+  console.log(
+    `Downloading the AI model now (one-time, ${size}; afterwards it runs fully offline)…`,
+  );
+  await runModelCommand({ argv: ["install", "--yes"] });
+  console.log("Download complete — the model is ready.");
+}
+
+/** `complyloop` with no arguments: the primary, zero-knowledge entry point.
+ *  Explains the two modes (dry vs AI agent), asks only yes/no, downloads the
+ *  model automatically if needed, and then drives the chosen mode end to end.
+ *  Non-interactive (piped) invocations fall back to the static guide screen. */
+async function runOnboarding(scanPath: string): Promise<void> {
+  if (!process.stdout.isTTY) {
+    await runHome(scanPath);
+    return;
+  }
+  printBrandHeader({ tty: true, version: cliVersion() });
+  console.log("");
+  console.log(
+    `${bold("Welcome to ComplyLoop.")} Your AI-governance readiness assistant for Saudi ` +
+      `Arabia — everything runs on your machine, no account or network needed.`,
+  );
+  console.log("");
+  console.log("You can use ComplyLoop in two ways:");
+  console.log(
+    `  ${bold("1. Dry run")}  — we scan your code and hand you a readiness report. Fast and ` +
+      `fully automatic, but it can't talk to you or draft the documents you're missing.`,
+  );
+  console.log(
+    `  ${bold("2. AI agent")}  — a private AI model runs on your machine and guides you step ` +
+      `by step, confirms which documents you hold, and drafts the ones you're missing. ${bold("(recommended)")}`,
+  );
+  console.log("");
+
+  const rl = createInterface({ input: process.stdin, output: process.stdout });
+  try {
+    const useAgent = await confirm(rl, "Use the AI agent to guide you?", true);
+    if (!useAgent) {
+      console.log("");
+      console.log("Starting the dry run — scanning your repository…\n");
+      await runAssist(buildAssistOptions({ scanPath, tty: true }));
+      return;
+    }
+    console.log("");
+    await ensureModel();
+    console.log(bold("Model ready."));
+    const start = await confirm(rl, "Start the AI scan now?", true);
+    if (!start) {
+      console.log("\nNo rush — run `complyloop` anytime to pick up where you left off.");
+      return;
+    }
+    console.log("");
+    await runAssist(buildAssistOptions({ scanPath, localModel: DEFAULT_LOCAL_MODEL, tty: true, rl }));
+  } finally {
+    rl.close();
+  }
+}
+
 const [command, ...rest] = process.argv.slice(2);
 try {
   if (command === "scan") await cmdScan(rest);
@@ -478,10 +576,10 @@ try {
   else if (command === "--help" || command === "-h" || command === "help") {
     console.log(renderUsage({ state: await briefState() }));
   } else if (command === undefined) {
-    // No command: greet, orient the user on where they are, and suggest the next
-    // step. Fully dynamic — it reads the project state rather than pushing a fixed
-    // flow — so a returning user is pointed at the next gap, not back to step one.
-    await runHome(resolve(rest[0] ?? "."));
+    // No command: the primary, zero-knowledge entry point. Explains the two modes,
+    // asks only yes/no, auto-downloads the model if needed, and drives the chosen
+    // mode. Non-interactive invocations fall back to the static guide screen.
+    await runOnboarding(resolve(rest[0] ?? "."));
   } else if (command === "--wizard" || command === "wizard") {
     // The wizard is the primary guided flow, gated on an interactive terminal
     // ONLY — not on colour. `NO_COLOR=1 complyloop` used to fall through to help,

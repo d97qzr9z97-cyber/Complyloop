@@ -29,7 +29,7 @@ Requires Node ≥ 20 and pnpm 9 (via corepack).
 
 ```bash
 pnpm install
-pnpm complyloop            # the guided wizard — it asks which folder to scan
+pnpm complyloop            # the guided entry point — answers yes/no, no commands to learn
 ```
 
 `pnpm complyloop` runs the CLI from the workspace with no build step. To install a
@@ -40,7 +40,17 @@ from anywhere), run once after install:
 pnpm --filter @complyloop/cli link --global
 ```
 
-The commands, once installed as a binary:
+**Just run `complyloop`.** With no arguments it explains the two modes and asks only
+yes/no:
+
+- **Dry run** — scans your code and hands you a readiness report. Fast, fully
+  automatic.
+- **AI agent** — a private model runs on your machine and guides you step by step,
+  confirms which documents you hold, and drafts the ones you're missing. If the model
+  isn't on your machine yet, it downloads automatically (one-time, fully offline
+  afterwards). You never name or choose a model — that's baked in.
+
+The lower-level commands, once installed as a binary:
 
 ```bash
 complyloop scan .           # writes .complyloop/findings.json — gitignore this
@@ -48,10 +58,6 @@ complyloop score            # readiness scorecard
 complyloop docs <file...>   # read compliance documents against their rubric
 complyloop report           # full HTML/PDF report (EN + AR)
 ```
-
-Run `complyloop` (or `pnpm complyloop`) with no arguments for a guided wizard. It
-asks which folder to scan — defaulting to the current directory — then walks the
-whole flow (scope, held documents, findings, report).
 
 `assist` is the conversational agent. Without a model it's a dry run (scan → score →
 report); with a local model it clarifies findings, confirms the documents you hold, and
