@@ -367,12 +367,12 @@ That is also why the 46-point gap is real rather than a modelling artifact.
   than scoring an unread file as a gap. Plug one in with `registerExtractor` —
   deliberately the caller's dependency, so no parser or spawned process ships
   behind the client's back.
-- **Per-control verdicts do not reach scoring.** They are emitted and stored
-  (`DocumentAnalysis.per_control`), but `EvidenceInput.documents` is keyed by
-  ARTIFACT TYPE, so what the score sees is the conservative artifact-level
-  roll-up. Routing them in needs a control-keyed channel and a decision about
-  how it interacts with worst-across — a scoring-model change, listed in §9, not
-  made unilaterally.
+- **Per-control verdicts now reach scoring.** `DocumentAnalysis.per_control` is
+  persisted and loaded into a control-keyed evidence map. The scorer preserves
+  the conservative artifact-level floor while avoiding unrelated criteria
+  dragging every referenced control down. The rule is documented in
+  `packages/scoring/DESIGN.md` and remains subject to independent methodology
+  review.
 - ~~`complyloop docs` absent from usage text~~ — DONE.
 - ~~The CLI has no model flag~~ — DONE, and then measured. See §0.8.
 
@@ -1078,7 +1078,7 @@ Web UI in EN + AR. No self-serve billing yet — invoicing is manual.
 - [x] **Document adequacy = §6 2.1 docanalysis** — DONE (2026-07-29). `packages/docanalysis` + `complyloop docs`: extraction → content-based classification → rubric judging → per-control `satisfied|partial|open` with quoted spans, written to the DOCUMENT channel so a verdict can move what a claim only pinned. Zero-network by construction (no endpoint/fetch/key in the package; `modelJudge` adapts a caller-supplied function). Every judgement carries analyzer + prompt + rubric version + output hash, required by the schema. 29 new tests. **Measured: acme fixture 44/87 → 44/49 once its two real documents were read; the director's chair unchanged at 48/94 because 0 of 790 text files is a compliance artifact.** Full detail and the four named limits in §0.7
 - [x] **`self_declared_score` promotion defect** — FOUND AND FIXED as part of the above. It promoted EVERY `partial` to `satisfied`, which reported a considered verdict as an unverified claim the moment docanalysis could return one. `DocumentEntry` now records provenance; only `declared` is promoted; the schema forbids a `declared` entry from being `satisfied` (§0.3.6 enforced at the type level, not by the questionnaire's option list). Bare-string documents files still parse, as `declared`. 6 new scoring tests pin the distinction
 - [ ] **Human review of the ten artifact rubrics** (`packages/docanalysis/rubrics/*.json`) → `status: reviewed`. Same reviewer as the pack and the control→artifact mapping, and the same class of judgement: a rubric decides whether a real client's real document passes. **Focus areas:** which criteria are `required` (a missing required criterion caps the artifact at `partial` however much else it covers); the 0.8/0.35 satisfied/partial thresholds; whether the criterion weights reflect what an assessor actually looks for; and the cue lists, which are the weakest part — they are lexical phrasings, and the acme measurement showed a good document matching only 20% of them before they were widened
-- [ ] **Should per-control document verdicts reach scoring?** `docanalysis` emits them; `EvidenceInput.documents` is keyed by artifact type, so only the conservative artifact-level roll-up is scored. Routing them in needs a control-keyed channel and a decision about how it interacts with worst-across (§0.3.3). Deliberately not decided unilaterally
+- [x] **Per-control document verdicts reach scoring** — implemented as a more-specific document verdict that may improve, but never lower, the conservative artifact-level floor. The decision and its limits are recorded in `packages/scoring/DESIGN.md`; independent compliance review remains required before treating the resulting score as client evidence
 - [x] **Local model: built, measured, capped (2026-07-31)** — `--local-model` verified end to end (pinned SHA-256 matches the live 2.50 GB HuggingFace file; inference in-process; no document text leaves the machine). Benchmarked against a hand-graded ground truth: lexical 23/30, model 21/30 with 4 false positives, so `LOCAL_MODEL_MAX_STATE` caps it at `partial`. Prompt rewritten to one criterion per call (`rubric-judge-2026.2`) — quote yield 27% → 82%; documents are chunked so a long policy cannot silently lose its tail. Full detail in §0.8
 - [x] **Judge evaluation harness** — `packages/docanalysis/src/eval.ts` + graded corpus in `eval/cases.json` + `pnpm --filter @complyloop/docanalysis eval`. Tracks accuracy, false positives, quote yield and per-criterion failure rates, with a regression gate pinning the lexical judge at ≥0.76 accuracy / ≤3 false positives so a cue or rubric edit cannot quietly degrade judging
 - [ ] **A real graded corpus** — the seed corpus is 3 synthetic documents, 5.4 KB, 2 of 10 artifact types, 1 grader, and states its own limits in `eval/cases.json`. Needs redacted real documents at realistic length across all ten artifact types, graded by someone with compliance standing. **Blocks** lifting `LOCAL_MODEL_MAX_STATE` and blocks trusting the §6 2.2 generator's self-check loop, which scores drafts with this same judge

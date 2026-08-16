@@ -16,6 +16,7 @@
     "complyloop": "tsx src/main.ts",
     "build": "tsc -p tsconfig.build.json",
     "test": "vitest run",
+    "test:live": "RUN_LIVE_MODEL_TESTS=1 vitest run test/live-model-smoke.test.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "prepack": "pnpm build"
   },
@@ -39,7 +40,7 @@
     "node-llama-cpp": "^3.19.1",
     "tsx": "^4.19.0",
     "typescript": "^5.5.0",
-    "vitest": "^2.1.0"
+    "vitest": "^3.2.7"
   },
   "publishConfig": {
     "main": "./dist/index.js",

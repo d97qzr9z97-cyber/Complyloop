@@ -1,4 +1,4 @@
-import { mkdtemp, readFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
@@ -45,6 +45,16 @@ describe("runScan on the seeded fixture (fake engine → real detectors)", () =>
       started_at: STARTED_AT,
       repo_label: "acme-fintech",
       context_included: true,
+      detectors_run: [
+        "unlogged-model-call",
+        "pii-in-prompt",
+        "unpinned-model",
+        "no-eval-tests",
+        "no-human-checkpoint",
+        "data-residency-signal",
+        "missing-disclosure",
+        "no-kill-switch",
+      ],
     });
     // sys-1 = the SDK-imported system; sys-2 = the Bedrock endpoint in config.ts
     expect(file.systems).toHaveLength(2);
@@ -144,6 +154,16 @@ describe("runScan — onProgress event stream (§0 UX)", () => {
     // each detector id appears once
     const ids = new Set(detectEvents.map((e) => e.detector));
     expect(ids.size).toBe(8);
+    expect(detectEvents.map((e) => e.detector)).toEqual([
+      "unlogged-model-call",
+      "pii-in-prompt",
+      "unpinned-model",
+      "no-eval-tests",
+      "no-human-checkpoint",
+      "data-residency-signal",
+      "missing-disclosure",
+      "no-kill-switch",
+    ]);
 
     // Stage 3: walk event carries the file count; write event carries the out path.
     const walkEvent = events.find((e): e is Extract<ScanProgress, { phase: "walk" }> => e.phase === "walk")!;
@@ -187,5 +207,22 @@ describe("runScan — scan path validation (fail fast, §3 boundaries)", () => {
   test("accepts the fixture directory", async () => {
     const { file } = await runScan(baseOpts());
     expect(file.scan.file_count).toBeGreaterThan(0);
+  });
+
+  test("does not read a source file through a symlink escaping the scan root", async () => {
+    const root = await mkdtemp(join(tmpdir(), "complyloop-symlink-root-"));
+    const outside = await mkdtemp(join(tmpdir(), "complyloop-symlink-outside-"));
+    await mkdir(join(root, "src"));
+    await writeFile(join(outside, "secret.ts"), "const secret = true;\n", "utf-8");
+    await symlink(join(outside, "secret.ts"), join(root, "src", "secret.ts"));
+
+    await expect(
+      runScan(
+        baseOpts({
+          scanPath: root,
+          engine: fakeEngine([], ["src/secret.ts"]),
+        }),
+      ),
+    ).rejects.toThrow(/symlink|outside scan root/i);
   });
 });

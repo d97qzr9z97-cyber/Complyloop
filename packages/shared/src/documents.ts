@@ -81,6 +81,9 @@ export const DocumentEntry = z
     /** required for `analyzed`, forbidden otherwise (see refinement) */
     judgement: JudgementLog.optional(),
     evidence: z.array(EvidenceSpan).default([]),
+    /** Control-specific judgement states. This is more precise than the
+     * artifact roll-up and is consumed by scoring when present. */
+    per_control: z.record(ControlState).optional(),
     /** required for `human`: who signed off (§8.2 — the system records who
      * approved what and when). */
     reviewer: z.string().min(1).optional(),

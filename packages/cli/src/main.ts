@@ -24,6 +24,7 @@ import { runScope } from "./scope-command.js";
 import { probeModel, humanBytes } from "./model/probe.js";
 import { DEFAULT_LOCAL_MODEL, PINNED_MODELS } from "./model/registry.js";
 import type { BriefState } from "./brief/render.js";
+import { startWatchLoop } from "./watch.js";
 
 /** Version from package.json rather than a hand-maintained constant — the one
  *  in ui/brand.ts had already drifted from the real 0.1.0. `../package.json`
@@ -321,16 +322,15 @@ async function cmdAssist(argv: string[]): Promise<void> {
           large: values.large === true,
         }),
       );
-    await runOnce(false);
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const watcher = fsWatch(scanPath, { recursive: true }, () => {
-      if (timer) clearTimeout(timer);
-      timer = setTimeout(() => void runOnce(true), 800);
+    const loop = await startWatchLoop(scanPath, {
+      watch: fsWatch,
+      setTimeout,
+      clearTimeout,
+      runOnce,
     });
     console.log("(Watching for changes — press Ctrl-C to stop.)");
     const stop = () => {
-      watcher.close();
-      if (timer) clearTimeout(timer);
+      loop.stop();
       process.exit(0);
     };
     process.on("SIGINT", stop);

@@ -20,6 +20,10 @@ export const ScanMeta = z.object({
   commit: z.string().min(1).optional(),
   file_count: z.number().int().nonnegative(),
   context_included: z.boolean(),
+  /** Detector IDs that actually executed during this scan. Absence means an
+   * older findings file whose detector coverage is unknown, so scoring fails
+   * closed rather than treating silence as a clean pass. */
+  detectors_run: z.array(z.string().regex(/^[a-z0-9-]+$/)).default([]),
 });
 export type ScanMeta = z.infer<typeof ScanMeta>;
 

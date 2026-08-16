@@ -52,6 +52,13 @@ export interface EvidenceInput {
    *  distinguish a model judgement (can award satisfied) from the lexical judge
    *  (capped at partial) without string-matching analyzer ids. */
   document_max_state?: Record<string, ControlState>;
+  /** control id → the most specific document judgement available. When a
+   * document analyzer records per-control verdicts, this replaces the
+   * artifact-level roll-up for that control; the artifact roll-up remains the
+   * fallback for controls without a specific verdict. */
+  documents_by_control?: Record<string, ControlState>;
+  documents_by_control_provenance?: Record<string, DocumentProvenance>;
+  documents_by_control_max_state?: Record<string, ControlState>;
   /** evidence references (finding ids, doc ids) per control id, for the report */
   evidence_refs?: Record<string, string[]>;
 }
@@ -131,8 +138,16 @@ export function resolveControl(control: Control, evidence: EvidenceInput): Resol
     channels.push(resolveScanChannel(detectors, evidence.detector_findings));
   if (intake_questions.length > 0)
     channels.push(resolveStateChannel(intake_questions, evidence.intake));
-  if (artifact_types.length > 0)
-    channels.push(resolveStateChannel(artifact_types, evidence.documents));
+  if (artifact_types.length > 0) {
+    const specific = evidence.documents_by_control?.[control.id];
+    if (specific !== undefined) {
+      const artifact = resolveStateChannel(artifact_types, evidence.documents);
+      // The artifact roll-up carries the lexical judge's conservative floor.
+      // A control-specific verdict may improve that floor, but must not turn a
+      // cue miss into a confirmed gap.
+      channels.push({ state: combineSpecificWithArtifactFloor(specific, artifact.state), assessed: true });
+    } else channels.push(resolveStateChannel(artifact_types, evidence.documents));
+  }
 
   // A control declaring no channel at all cannot be evidenced — fail closed.
   if (channels.length === 0) return { state: "open", reason: "unassessed" };
@@ -159,6 +174,12 @@ function worstState(states: (ControlState | undefined)[]): ControlState {
   return worst;
 }
 
+function combineSpecificWithArtifactFloor(a: ControlState, b: ControlState): ControlState {
+  if (a === "satisfied" || b === "satisfied") return "satisfied";
+  if (a === "partial" || b === "partial") return "partial";
+  return "open";
+}
+
 const EARN: Record<ControlState, number> = { satisfied: 1, partial: 0.5, open: 0, not_applicable: 0 };
 
 /** Is this control's `partial` something the CLIENT claimed, or something a
@@ -175,6 +196,8 @@ const EARN: Record<ControlState, number> = { satisfied: 1, partial: 0.5, open: 0
  * judged shortfall is what is holding the control down, so waving it away would
  * be promoting exactly the finding a reviewer just made. */
 function isClaimedPartial(control: Control, evidence: EvidenceInput): boolean {
+  if ((evidence.documents_by_control_provenance?.[control.id] ?? "declared") !== "declared")
+    return false;
   return !control.satisfied_by.artifact_types.some(
     (a) =>
       evidence.documents[a] === "partial" &&
@@ -200,7 +223,8 @@ const TIER_ORDER: VerificationTierType[] = ["self-declared", "model-verified", "
  *  (§0.7). Only a judge permitted to award `satisfied` has verified anything. */
 function deriveVerificationTier(evidence: EvidenceInput): VerificationTierType | undefined {
   const artifacts = Object.keys(evidence.documents);
-  if (artifacts.length === 0) return undefined;
+  const controls = Object.keys(evidence.documents_by_control_provenance ?? {});
+  if (artifacts.length === 0 && controls.length === 0) return undefined;
 
   let weakest = 2; // index into TIER_ORDER; start at the strongest
   for (const artifact of artifacts) {
@@ -216,6 +240,17 @@ function deriveVerificationTier(evidence: EvidenceInput): VerificationTierType |
           : 0;
     weakest = Math.min(weakest, tier);
     if (weakest === 0) break; // cannot go lower
+  }
+  for (const control of controls) {
+    const provenance = evidence.documents_by_control_provenance?.[control] ?? "declared";
+    const tier =
+      provenance === "human"
+        ? 2
+        : provenance === "analyzed" && evidence.documents_by_control_max_state?.[control] === "satisfied"
+          ? 1
+          : 0;
+    weakest = Math.min(weakest, tier);
+    if (weakest === 0) break;
   }
   return TIER_ORDER[weakest];
 }

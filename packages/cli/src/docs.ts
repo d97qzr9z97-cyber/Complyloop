@@ -11,6 +11,7 @@ import {
 import { ARTIFACT_TYPES, DocumentsFile, type ArtifactType } from "@complyloop/shared";
 import { createLocalModelClient, resolveLocalModel } from "./model/index.js";
 import type { Judge } from "@complyloop/docanalysis";
+import { assertRegularDocument, UnsafeDocumentPathError } from "./fs.js";
 
 /** `complyloop docs <file...>` — PLAN §6 2.1 from the terminal.
  *
@@ -109,6 +110,7 @@ export async function runDocs(opts: DocsCommandOptions): Promise<DocsCommandResu
 
   for (const path of opts.paths) {
     try {
+      await assertRegularDocument(path);
       analyses.push(
         await analyzeDocument({
           path,
@@ -120,7 +122,11 @@ export async function runDocs(opts: DocsCommandOptions): Promise<DocsCommandResu
     } catch (err) {
       // A file we could not read or could not confidently classify is reported
       // as a question, not resolved by guessing (§0.3.4).
-      if (err instanceof AmbiguousArtifactError || err instanceof UnsupportedFormatError)
+      if (
+        err instanceof AmbiguousArtifactError ||
+        err instanceof UnsupportedFormatError ||
+        err instanceof UnsafeDocumentPathError
+      )
         skipped.push({ path, reason: err.message });
       else throw err;
     }

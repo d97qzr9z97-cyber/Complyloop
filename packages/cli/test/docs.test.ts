@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -45,6 +45,20 @@ describe("runDocs", () => {
       expect(entry!.judgement).toBeDefined();
       expect(entry!.judgement!.output_hash).toMatch(/^sha256:[a-f0-9]{64}$/);
     }
+  });
+
+  test("reports symlinked documents as skipped instead of following them", async () => {
+    const dir = await tmp();
+    const link = join(dir, "policy.md");
+    await symlink(POLICY, link);
+    const result = await runDocs({
+      paths: [link],
+      documentsPath: join(dir, "documents.json"),
+      client: "acme",
+      analyzedAt: AT,
+    });
+    expect(result.analyses).toHaveLength(0);
+    expect(result.skipped[0]?.reason).toMatch(/symlink|non-regular/i);
   });
 
   test("a verdict lands on the same channel a declaration wrote to, and replaces it", async () => {
@@ -183,9 +197,10 @@ describe("the verdict moves the numbers when score reads it", () => {
     await runDocs({ paths: [STRONG], documentsPath: judgedPath, client: "acme", analyzedAt: AT });
     const judged = await runScore({ findingsPath, documentsPath: judgedPath, assessedAt: AT });
 
-    // The evidenced score is unchanged — partial either way, nobody has shown
-    // the control is met.
-    expect(judged.assessment.score).toBe(declared.assessment.score);
+    // Control-level verdicts are now routed to scoring, so a strong document can
+    // improve the controls it actually supports instead of being flattened into
+    // one artifact-wide state.
+    expect(judged.assessment.score).toBeGreaterThan(declared.assessment.score);
     // But the CLAIMED number drops: a client can no longer assume the gate
     // document would clear once a judge has read it and found it short.
     expect(judged.assessment.self_declared_score!).toBeLessThan(

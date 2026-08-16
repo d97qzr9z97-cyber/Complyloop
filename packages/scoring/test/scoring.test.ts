@@ -388,6 +388,20 @@ describe("multi-channel evidence resolution", () => {
     ).toEqual({ state: "open", reason: "confirmed_gap" });
   });
 
+  test("uses a control-specific document verdict instead of an artifact roll-up", () => {
+    const control = pack.controls.find(
+      (c) => c.satisfied_by.artifact_types.length > 0 && c.satisfied_by.detectors.length === 0 && c.satisfied_by.intake_questions.length === 0,
+    );
+    if (!control) return;
+    const artifact = control.satisfied_by.artifact_types[0]!;
+    expect(resolveControl(control, {
+      detector_findings: {},
+      intake: {},
+      documents: { [artifact]: "open" },
+      documents_by_control: { [control.id]: "satisfied" },
+    })).toEqual({ state: "satisfied" });
+  });
+
   test("output always validates against the AssessmentResult schema", () => {
     // score() parses through the schema internally; reaching here means it passed
     const a = score(base(worstEvidence()));

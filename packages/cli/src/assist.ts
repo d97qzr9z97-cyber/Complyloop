@@ -1,4 +1,5 @@
 import { existsSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile, unlink } from "node:fs/promises";
 import type * as readline from "node:readline/promises";
 import { dirname, join } from "node:path";
@@ -82,6 +83,7 @@ interface SavedState {
     client: string;
     assessedAt: string;
     riskTier?: RiskTier;
+    documents_hash?: string;
   };
 }
 
@@ -133,6 +135,13 @@ export async function runAssist(opts: AssistOptions): Promise<void> {
   const resuming = opts.resume === true && existsSync(resumePath);
   if (resuming) {
     const saved = JSON.parse(await readFile(resumePath, "utf-8")) as SavedState;
+    if (saved.ctx.documents_hash !== undefined && existsSync(saved.ctx.documentsPath)) {
+      const currentHash = hashText(await readFile(saved.ctx.documentsPath, "utf-8"));
+      if (currentHash !== saved.ctx.documents_hash)
+        throw new Error(
+          "assist checkpoint is stale: documents.json changed since the last turn; rerun without --resume to rescan safely",
+        );
+    }
     const pack = FrameworkPack.parse(JSON.parse(await readFile(saved.ctx.packPath, "utf-8")));
     ctx = {
       findingsPath: saved.ctx.findingsPath,
@@ -326,6 +335,10 @@ export async function runAssist(opts: AssistOptions): Promise<void> {
   opts.out("\n(Reached the turn limit — stopping. Re-run with `--resume` to continue.)");
 }
 
+function hashText(text: string): string {
+  return `sha256:${createHash("sha256").update(text).digest("hex")}`;
+}
+
 function findingsPathForScan(scanPath: string): string {
   return join(scanPath, ".complyloop", "findings.json");
 }
@@ -346,6 +359,9 @@ async function persistState(
       client: ctx.client,
       assessedAt: ctx.assessedAt,
       ...(ctx.riskTier !== undefined && { riskTier: ctx.riskTier }),
+      ...(existsSync(ctx.documentsPath) && {
+        documents_hash: hashText(await readFile(ctx.documentsPath, "utf-8")),
+      }),
     },
   };
   await mkdir(dirname(path), { recursive: true });

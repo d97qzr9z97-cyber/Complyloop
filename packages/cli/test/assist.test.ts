@@ -225,6 +225,10 @@ describe("runAssist — conversational agent", () => {
     });
     expect(existsSync(documentsPath)).toBe(true);
     expect(existsSync(statePath)).toBe(true); // checkpoint kept for resume
+    const checkpoint = JSON.parse(await readFile(statePath, "utf-8")) as {
+      ctx: { documents_hash?: string };
+    };
+    expect(checkpoint.ctx.documents_hash).toMatch(/^sha256:[a-f0-9]{64}$/);
     const afterPause = DocumentsFile.parse(JSON.parse(await readFile(documentsPath, "utf-8")));
     expect(afterPause.documents["impact-assessment"]!.state).toBe("partial");
 

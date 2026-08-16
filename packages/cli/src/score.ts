@@ -119,6 +119,9 @@ async function loadDocuments(documentsPath: string): Promise<{
   states: Record<string, "open" | "partial" | "satisfied">;
   provenance: Record<string, DocumentProvenance>;
   maxState: Record<string, "open" | "partial" | "satisfied">;
+  byControl: Record<string, "open" | "partial" | "satisfied">;
+  byControlProvenance: Record<string, DocumentProvenance>;
+  byControlMaxState: Record<string, "open" | "partial" | "satisfied">;
   warnings: string[];
 }> {
   const file = DocumentsFile.parse(JSON.parse(await readFile(documentsPath, "utf-8")));
@@ -126,6 +129,9 @@ async function loadDocuments(documentsPath: string): Promise<{
   const out: Record<string, "open" | "partial" | "satisfied"> = {};
   const provenance: Record<string, DocumentProvenance> = {};
   const maxState: Record<string, "open" | "partial" | "satisfied"> = {};
+  const byControl: Record<string, "open" | "partial" | "satisfied"> = {};
+  const byControlProvenance: Record<string, DocumentProvenance> = {};
+  const byControlMaxState: Record<string, "open" | "partial" | "satisfied"> = {};
   for (const [k, entry] of Object.entries(file.documents)) {
     if (entry === undefined || entry.state === "not_applicable") continue;
     out[k] = entry.state;
@@ -138,8 +144,23 @@ async function loadDocuments(documentsPath: string): Promise<{
     if (entry.judgement?.max_state && entry.judgement.max_state !== "not_applicable") {
       maxState[k] = entry.judgement.max_state;
     }
+    for (const [control, state] of Object.entries(entry.per_control ?? {})) {
+      if (state === "not_applicable") continue;
+      const current = byControl[control];
+      if (current === undefined || ["open", "partial", "satisfied"].indexOf(state) < ["open", "partial", "satisfied"].indexOf(current))
+        byControl[control] = state;
+      const currentProvenance = byControlProvenance[control];
+      if (
+        currentProvenance === undefined ||
+        { declared: 0, analyzed: 1, human: 2 }[entry.provenance] >
+          { declared: 0, analyzed: 1, human: 2 }[currentProvenance]
+      )
+        byControlProvenance[control] = entry.provenance;
+      if (entry.judgement?.max_state && entry.judgement.max_state !== "not_applicable")
+        byControlMaxState[control] = entry.judgement.max_state;
+    }
   }
-  return { states: out, provenance, maxState, warnings };
+  return { states: out, provenance, maxState, byControl, byControlProvenance, byControlMaxState, warnings };
 }
 
 export async function runScore(opts: ScoreCommandOptions): Promise<ScoreCommandResult> {
@@ -165,11 +186,17 @@ export async function runScore(opts: ScoreCommandOptions): Promise<ScoreCommandR
   let documents: Record<string, "open" | "partial" | "satisfied"> = {};
   let documentProvenance: Record<string, DocumentProvenance> = {};
   let documentMaxState: Record<string, "open" | "partial" | "satisfied"> = {};
+  let documentsByControl: Record<string, "open" | "partial" | "satisfied"> = {};
+  let documentsByControlProvenance: Record<string, DocumentProvenance> = {};
+  let documentsByControlMaxState: Record<string, "open" | "partial" | "satisfied"> = {};
   if (opts.documentsPath) {
     const loaded = await loadDocuments(opts.documentsPath);
     documents = loaded.states;
     documentProvenance = loaded.provenance;
     documentMaxState = loaded.maxState;
+    documentsByControl = loaded.byControl;
+    documentsByControlProvenance = loaded.byControlProvenance;
+    documentsByControlMaxState = loaded.byControlMaxState;
     warnings.push(...loaded.warnings);
   }
 
@@ -184,6 +211,9 @@ export async function runScore(opts: ScoreCommandOptions): Promise<ScoreCommandR
       documents,
       document_provenance: documentProvenance,
       document_max_state: documentMaxState,
+      documents_by_control: documentsByControl,
+      documents_by_control_provenance: documentsByControlProvenance,
+      documents_by_control_max_state: documentsByControlMaxState,
     },
     inputs: {
       findings_file: findingsHash,

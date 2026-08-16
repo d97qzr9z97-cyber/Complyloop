@@ -149,6 +149,9 @@ export async function analyzeDocument(opts: AnalyzeOptions): Promise<DocumentAna
       max_state: judge.maxState,
     },
     evidence: toEvidenceSpans(result),
+    per_control: Object.fromEntries(
+      perControl(result, judge.maxState).map((v) => [v.control, v.state]),
+    ),
   };
 
   return {

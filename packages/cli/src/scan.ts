@@ -1,6 +1,5 @@
 import { existsSync, statSync } from "node:fs";
-import { readFile, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { writeFile } from "node:fs/promises";
 import {
   FINDINGS_FORMAT_VERSION,
   FindingsFile,
@@ -18,6 +17,7 @@ import {
   type ScannedFile,
 } from "@complyloop/detectors";
 import { ENGINE_VERSION, systimaEngine, type Engine } from "./engine.js";
+import { readWithinRoot, ScanPathBoundaryError } from "./fs.js";
 import {
   collectDetections,
   detectionsToAiFiles,
@@ -49,11 +49,12 @@ async function readDocHeadings(
   for (const path of paths) {
     if (!MARKDOWN_EXTENSIONS.has(ext(path))) continue;
     try {
-      const content = await readFile(join(scanPath, path), "utf-8");
+      const content = await readWithinRoot(scanPath, path);
       if (Buffer.byteLength(content) > MAX_DOC_BYTES) continue;
       const headings = extractHeadings(content);
       if (headings.length > 0) out[path] = headings;
-    } catch {
+    } catch (err) {
+      if (err instanceof ScanPathBoundaryError) throw err;
       // unreadable file — skip, never abort the scan
     }
   }
@@ -67,9 +68,10 @@ async function readSources(scanPath: string, paths: string[]): Promise<ScannedFi
   for (const path of paths) {
     if (!SOURCE_EXTENSIONS.has(ext(path))) continue;
     try {
-      const content = await readFile(join(scanPath, path), "utf-8");
+      const content = await readWithinRoot(scanPath, path);
       if (Buffer.byteLength(content) <= MAX_FILE_BYTES) out.push({ path, content });
-    } catch {
+    } catch (err) {
+      if (err instanceof ScanPathBoundaryError) throw err;
       // unreadable file (permissions, race with deletion) — skip, never abort the scan
     }
   }
@@ -144,9 +146,11 @@ export async function runScan(opts: ScanCommandOptions): Promise<ScanCommandResu
   const httpOnlyFiles = http.aiFiles.filter((f) => !engineAiFiles.includes(f));
   const httpSystem = httpUsageToSystem(httpOnlyFiles, systems.length + 1);
   if (httpSystem) systems.push(httpSystem);
-  const raw = runDetectors(ctx, DETECTORS, (d, fired) =>
-    emit({ phase: "detect", detector: d.id, fired }),
-  );
+  const detectorsRun: string[] = [];
+  const raw = runDetectors(ctx, DETECTORS, (d, fired) => {
+    detectorsRun.push(d.id);
+    emit({ phase: "detect", detector: d.id, fired });
+  });
 
   const findings: Finding[] = raw.map((r, i) => ({
     id: `f-${String(i + 1).padStart(3, "0")}`,
@@ -190,6 +194,7 @@ export async function runScan(opts: ScanCommandOptions): Promise<ScanCommandResu
       ...(opts.commit !== undefined && { commit: opts.commit }),
       file_count: walked.length,
       context_included: opts.includeContext,
+      detectors_run: detectorsRun,
     },
     systems,
     findings,

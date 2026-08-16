@@ -1,6 +1,7 @@
 import type { Detector, RawFinding } from "../types.js";
 import { isProductionPath } from "../classify.js";
 import { clipContext } from "../lib.js";
+import { GLOBAL_AI_GATEWAY } from "../gateway-hosts.js";
 
 /** Cloud regions/endpoints that place processing OUTSIDE the GCC.
  * Deliberately an allowlist-of-GCC + explicit non-GCC match: we only flag
@@ -23,9 +24,6 @@ const ENDPOINT_WITH_REGION = /https?:\/\/[^\s"'`]*\b(?:amazonaws|azure|googleapi
  * them. A GCC buyer routing inference through one of these has an unproven-
  * residency gap that scanning for foreign *regions* alone completely misses
  * (a real product ran every model through OpenRouter and scanned as in-region). */
-const GLOBAL_AI_GATEWAY =
-  /\b(openrouter\.ai|[a-z0-9-]+\.helicone\.ai|api\.openai\.com|api\.anthropic\.com|generativelanguage\.googleapis\.com|api\.replicate\.com|(?:queue\.)?fal\.run|api\.together\.xyz|api\.groq\.com|api\.mistral\.ai|api\.cohere\.(?:ai|com)|api\.deepseek\.com|api\.x\.ai|api\.perplexity\.ai|api\.stability\.ai|api\.elevenlabs\.io|api\.runwayml\.com|api\.lumalabs\.ai|api\.minimax\.chat)\b/i;
-
 export const dataResidencySignal: Detector = {
   id: "data-residency-signal",
   run(ctx): RawFinding[] {

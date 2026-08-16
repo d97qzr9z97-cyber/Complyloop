@@ -1,5 +1,6 @@
 import type { AiCallSite, ScannedFile } from "./types.js";
 import { clipContext } from "./lib.js";
+import { GLOBAL_AI_GATEWAY } from "./gateway-hosts.js";
 
 /** Engine-independent discovery of AI usage over plain HTTP.
  *
@@ -15,8 +16,7 @@ import { clipContext } from "./lib.js";
  */
 
 /** Hosts that are unambiguously model-serving APIs or AI gateways. */
-const AI_HOST =
-  /\b(openrouter\.ai|[a-z0-9-]+\.helicone\.ai|gateway\.ai\.cloudflare\.com|api\.openai\.com|[a-z0-9-]+\.openai\.azure\.com|api\.anthropic\.com|generativelanguage\.googleapis\.com|[a-z0-9-]*aiplatform\.googleapis\.com|bedrock-runtime\.[a-z0-9-]+\.amazonaws\.com|api\.replicate\.com|(?:queue\.)?fal\.run|api\.together\.xyz|api\.groq\.com|api\.mistral\.ai|api\.cohere\.(?:ai|com)|api\.deepseek\.com|api\.x\.ai|api\.perplexity\.ai|api\.stability\.ai|api\.elevenlabs\.io|api\.runwayml\.com|api\.lumalabs\.ai|api\.minimax\.chat)\b/i;
+const AI_HOST = GLOBAL_AI_GATEWAY;
 
 /** Model-API route shapes, for self-hosted or proxied endpoints with no
  * recognizable host. Requires an accompanying HTTP call to count. */

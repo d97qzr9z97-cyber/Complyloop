@@ -46,11 +46,9 @@ export function fakeScanResult(detections: AiUsageDetection[]): ScanResult {
   };
 }
 
-export function fakeEngine(detections: AiUsageDetection[]): Engine {
+export function fakeEngine(detections: AiUsageDetection[], walkedFiles = ["src/score.ts", "src/ui.ts", "src/config.ts", "README.md"]): Engine {
   return {
     scan: async () => fakeScanResult(detections),
-    // Keep in sync with e2e/fixtures/acme-fintech — a stale list here silently
-    // hides detectors whose seeded violation lives in a missing file.
-    walk: async () => ["src/score.ts", "src/ui.ts", "src/config.ts", "README.md"],
+    walk: async () => walkedFiles,
   };
 }

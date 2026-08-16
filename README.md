@@ -67,11 +67,14 @@ drafts the ones you're missing:
 complyloop assist . --local-model <alias>              # conversational pass (add --autonomous)
 complyloop assist . --resume                          # continue a paused session from its checkpoint
 complyloop assist . --local-model <alias> --watch      # re-run the agent whenever the repo changes
+complyloop assist . --large                            # extra spacing for narrow terminals
 ```
 
 A session checkpoints to `.complyloop/assist-state.json` every turn, so `--resume` picks
 up where a turn-cap or Ctrl-C left off, and `--watch` loops continuously without re-scanning
-from scratch. Neither mutates evidence in the background beyond what the agent itself records.
+from scratch. Resume refuses to continue if `documents.json` changed since the checkpoint.
+Watch debounces bursts of file changes and always runs autonomously. Neither mutates evidence
+in the background beyond what the agent itself records.
 
 A scan alone evidences only ~13% of the SDAIA framework — most controls are satisfied
 by documents, not code. The tool withholds the headline score below 50% coverage and
@@ -104,6 +107,11 @@ PLAN §0.6.
 
 Not published to npm yet. Not yet built: the evidence generator (§6 2.2), the web
 platform, and the CBUAE / PDPL-UAE / EU AI Act packs.
+
+For an investor-safe walkthrough, see
+[`knowledge/review/investor-demo.md`](knowledge/review/investor-demo.md) and the
+provisional methodology packet at
+[`knowledge/review/provisional-compliance-review.md`](knowledge/review/provisional-compliance-review.md).
 
 ## Development
 
