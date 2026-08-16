@@ -17,6 +17,8 @@ import { runReport } from "./report.js";
 import { documentsPathFor, loadDocumentsIfPresent, saveDocuments } from "./artifact-runner.js";
 import { findingsSummary } from "./findings-summary.js";
 import { renderScorecard } from "./ui/scorecard.js";
+import { startSpinner } from "./ui/spinner.js";
+import { detectProjectState, suggestNextStep } from "./project-state.js";
 import { resolveLocalModel } from "./model/index.js";
 import {
   createLocalChatClient,
@@ -109,6 +111,7 @@ export async function runAssist(opts: AssistOptions): Promise<void> {
       "\nThis was a dry run. Re-run with `--local-model <alias>` for conversational assistance " +
         "(clarify findings, confirm documents, draft the missing ones).",
     );
+    opts.out(`\nNext: ${suggestNextStep(detectProjectState(opts.scanPath))}`);
     return;
   }
 
@@ -201,7 +204,8 @@ export async function runAssist(opts: AssistOptions): Promise<void> {
             2,
           )}\n\n` +
           `Begin. Clarify ambiguous findings, confirm which documents the client holds, ` +
-          `and when you have done what you can, call finish with a short summary.`,
+          `and when you have done what you can, call finish with a short summary.\n\n` +
+          priorStateNarration(opts.scanPath),
       },
     ];
   }
@@ -224,9 +228,21 @@ export async function runAssist(opts: AssistOptions): Promise<void> {
   // Persist an initial checkpoint so the session is resumable from the start.
   await persistState(resumePath, messages, state, ctx);
 
-  opts.out("Agent is reviewing your scan — it works step by step and checks in after each change.\n");
+  const prior = detectProjectState(opts.scanPath);
+  opts.out(`\nWelcome to ComplyLoop Assist — I'll guide you step by step toward AI-governance readiness.`);
+  if (prior.scanned) {
+    const docs = prior.documentCount > 0 ? ` and ${prior.documentCount} document(s) already recorded` : "";
+    opts.out(`I can see an existing scan (${prior.findingCount} findings)${docs} on disk, so I'll continue from there.`);
+  } else {
+    opts.out(`First I'll scan your repository to see what you have.`);
+  }
+  opts.out(
+    `Tell me if you'd rather jump straight to drafting or reviewing the report — you don't have to start at step one.\n`,
+  );
   for (let turn = 0; turn < MAX_TURNS; turn++) {
+    const spinner = startSpinner("thinking…");
     const res = await client.chat({ messages, tools });
+    spinner?.stop();
     if (res.finish) {
       await finalize(opts, ctx, documentsPath);
       opts.out(`\n${res.finish.summary}`);
@@ -370,6 +386,22 @@ function currentAssessment(ctx: AgentContext) {
   return { note: "not yet scored with documents" };
 }
 
+/** A snapshot of what's already on disk, folded into the opening message so the
+ *  model continues from where the user left off instead of replaying every step. */
+function priorStateNarration(scanPath: string): string {
+  const s = detectProjectState(scanPath);
+  return [
+    "## What is already on disk (do NOT redo these — continue from where the client is)",
+    `- scanned: ${s.scanned ? `yes (${s.findingCount} findings)` : "no"}`,
+    `- documents already confirmed held: ${s.documentCount}`,
+    `- drafts already written: ${s.draftCount}`,
+    `- readiness report generated: ${s.hasReport ? "yes" : "no"}`,
+    "",
+    "If the client has already completed some steps, skip them and pick up at the next gap. ",
+    "If they ask to jump to a specific step (e.g. 'skip to drafting'), follow their lead.",
+  ].join("\n");
+}
+
 /** node-llama-cpp treats tool `enum`s as hints, not guarantees — a model can
  *  still emit an out-of-vocabulary artifact. Reject it in code before it can
  *  reach the persisted DocumentsFile, rather than trusting the schema hint. */
@@ -391,6 +423,8 @@ function systemPrompt(autonomous: boolean): string {
     `(3) drafting the documents they are missing via draft_document. After any change, the score ` +
     `updates — call recompute to see it.\n\n` +
     `${mode}\n\n` +
+    `When the session begins, GREET the client briefly, state the current state you were given ` +
+    `(score/zone/documents on disk), and propose the first concrete step. Keep the greeting short.\n\n` +
     `Work ONE STEP AT A TIME. After each tool call:\n` +
     `  1. Say what you just did in one plain sentence.\n` +
     `  2. Show the current findings: the score, the zone, and how many gaps remain ` +
@@ -399,6 +433,13 @@ function systemPrompt(autonomous: boolean): string {
     `client can confirm or redirect before you continue.\n` +
     `Repeat until you have done what you can, then call finish({summary}) with the ` +
     `final score and the remaining gaps.\n\n` +
+    `DYNAMIC, NOT A FIXED SCRIPT. A returning client may have already done some steps. Read the ` +
+    `"what is already on disk" block: skip completed steps and pick up at the next gap. If they ask ` +
+    `to jump to a specific step (e.g. "skip to drafting" or "just build the report"), follow their ` +
+    `lead — do not force them back through earlier steps.\n\n` +
+    `If the client seems unsure what to do or asks for commands, list the available CLI commands and ` +
+    `point them at the right one: \`complyloop scan\`, \`score\`, \`docs <file>\`, \`report\`, ` +
+    `\`assist\`, \`wizard\`. You can also just do the step for them.\n\n` +
     `Rules:\n` +
     `- Never claim a document is "satisfied". record_document only records declared/partial or open.\n` +
     `- Use the tools. Base every statement on the scan summary and the tools' results.\n` +

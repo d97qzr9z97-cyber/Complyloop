@@ -42,6 +42,11 @@ export const COMMAND_LINES: readonly { group: string; commands: readonly Command
         summary:
           "conversational agent: clarify findings, confirm docs (--local-model; --resume to continue; --watch to loop on changes)",
       },
+      {
+        name: "wizard",
+        args: "[path]",
+        summary: "guided, question-by-question setup (the same flow you get with no arguments)",
+      },
     ],
   },
   {

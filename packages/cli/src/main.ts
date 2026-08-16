@@ -10,7 +10,7 @@ import { runReport } from "./report.js";
 import { isArtifactType, runDocs } from "./docs.js";
 import { documentsPathFor } from "./artifact-runner.js";
 import { printBrandHeader, renderUsage, supportsColor } from "./ui/brand.js";
-import { color as colorPicocolors } from "./ui/theme.js";
+import { color as colorPicocolors, bold, dim } from "./ui/theme.js";
 import { createScanReporter, createReportReporter } from "./ui/progress.js";
 import { renderScorecard } from "./ui/scorecard.js";
 import { findingsSummary } from "./findings-summary.js";
@@ -18,6 +18,8 @@ import { createInterface } from "node:readline/promises";
 import { runWizard } from "./wizard.js";
 import { runAssist } from "./assist.js";
 import { runModelCommand } from "./model/command.js";
+import { detectProjectState, suggestNextStep } from "./project-state.js";
+import { COMMAND_LINES } from "./brief/render.js";
 import { runScope } from "./scope-command.js";
 import { probeModel } from "./model/probe.js";
 import type { BriefState } from "./brief/render.js";
@@ -423,6 +425,46 @@ async function cmdDocs(argv: string[]): Promise<void> {
   console.log(`next: ${colorCmd(`complyloop score --documents ${relativeOrSelf(documentsPath)}`)}`);
 }
 
+/** The no-command entry point: a friendly, state-aware home screen that greets
+ *  the user, shows where they are, suggests the next step, and lists commands.
+ *  It is the "guide" the agent should always provide — not a fixed flow. */
+async function runHome(scanPath: string): Promise<void> {
+  if (process.stdout.isTTY) printBrandHeader({ tty: true, version: cliVersion() });
+  const state = detectProjectState(scanPath);
+  const rel = relativeOrSelf(scanPath);
+
+  console.log("");
+  console.log(
+    `${bold("Welcome to ComplyLoop.")} Your AI-governance readiness assistant for Saudi ` +
+      `Arabia — everything runs locally on your machine, no account or network needed.`,
+  );
+  console.log("");
+  console.log(bold("Where you are right now:"));
+  if (state.scanned) {
+    console.log(`  • Scan: ${state.findingCount} finding(s) analyzed in ${rel}`);
+    console.log(`  • Documents confirmed held: ${state.documentCount}`);
+    console.log(`  • Draft documents: ${state.draftCount}`);
+    console.log(`  • Readiness report: ${state.hasReport ? "generated" : "not yet"}`);
+  } else {
+    console.log(`  • No scan yet — nothing has been analyzed in ${rel}.`);
+  }
+  console.log("");
+  console.log(`${bold("Suggested next step:")} ${colorCmd(suggestNextStep(state))}`);
+  console.log("");
+  console.log(bold("Commands:"));
+  for (const group of COMMAND_LINES) {
+    console.log(`  ${bold(group.group)}`);
+    for (const c of group.commands) {
+      console.log(`    ${colorCmd(`${c.name}${c.args ? " " + c.args : ""}`)}  ${dim(c.summary)}`);
+    }
+  }
+  console.log("");
+  console.log(
+    `Or just run the agent and let it guide you:  ${colorCmd("complyloop assist . --local-model <alias>")}`,
+  );
+  console.log(`Don't have a model yet?  ${colorCmd("complyloop model install")}  (one-time download, fully offline)`);
+}
+
 const [command, ...rest] = process.argv.slice(2);
 try {
   if (command === "scan") await cmdScan(rest);
@@ -435,11 +477,16 @@ try {
   else if (command === "--version" || command === "-v") console.log(cliVersion());
   else if (command === "--help" || command === "-h" || command === "help") {
     console.log(renderUsage({ state: await briefState() }));
-  } else if (command === undefined || command === "--wizard") {
-    // The wizard is the primary entry point, so it is gated on an interactive
-    // terminal ONLY — not on colour. `NO_COLOR=1 complyloop` used to fall
-    // through to help, which meant respecting someone's colour preference
-    // silently took away the feature they came for. `--wizard` forces it.
+  } else if (command === undefined) {
+    // No command: greet, orient the user on where they are, and suggest the next
+    // step. Fully dynamic — it reads the project state rather than pushing a fixed
+    // flow — so a returning user is pointed at the next gap, not back to step one.
+    await runHome(resolve(rest[0] ?? "."));
+  } else if (command === "--wizard" || command === "wizard") {
+    // The wizard is the primary guided flow, gated on an interactive terminal
+    // ONLY — not on colour. `NO_COLOR=1 complyloop` used to fall through to help,
+    // which meant respecting someone's colour preference silently took away the
+    // feature they came for. `--wizard` forces it.
     if (process.stdout.isTTY) await runWizard();
     else console.log(renderUsage());
   } else {

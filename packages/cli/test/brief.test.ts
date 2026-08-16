@@ -72,7 +72,7 @@ describe("the command list", () => {
     // The old hand-maintained flag list drifted from the real parseArgs tables.
     // This is the same failure mode one level up: advertising a command that
     // does not exist is worse than not advertising it.
-    const dispatched = ["scan", "scope", "score", "report", "docs", "model", "assist"];
+    const dispatched = ["scan", "scope", "score", "report", "docs", "model", "assist", "wizard"];
     for (const group of COMMAND_LINES) {
       for (const c of group.commands) {
         expect(dispatched, `${c.name} is advertised`).toContain(c.name.split(" ")[0]);
