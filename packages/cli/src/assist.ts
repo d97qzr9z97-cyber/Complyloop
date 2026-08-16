@@ -224,6 +224,7 @@ export async function runAssist(opts: AssistOptions): Promise<void> {
   // Persist an initial checkpoint so the session is resumable from the start.
   await persistState(resumePath, messages, state, ctx);
 
+  opts.out("Agent is reviewing your scan — it works step by step and checks in after each change.\n");
   for (let turn = 0; turn < MAX_TURNS; turn++) {
     const res = await client.chat({ messages, tools });
     if (res.finish) {
@@ -390,11 +391,18 @@ function systemPrompt(autonomous: boolean): string {
     `(3) drafting the documents they are missing via draft_document. After any change, the score ` +
     `updates — call recompute to see it.\n\n` +
     `${mode}\n\n` +
+    `Work ONE STEP AT A TIME. After each tool call:\n` +
+    `  1. Say what you just did in one plain sentence.\n` +
+    `  2. Show the current findings: the score, the zone, and how many gaps remain ` +
+    `(call get_assessment or recompute to get the real numbers — never guess).\n` +
+    `  3. Propose the single next step, and in INTERACTIVE mode stop there so the ` +
+    `client can confirm or redirect before you continue.\n` +
+    `Repeat until you have done what you can, then call finish({summary}) with the ` +
+    `final score and the remaining gaps.\n\n` +
     `Rules:\n` +
     `- Never claim a document is "satisfied". record_document only records declared/partial or open.\n` +
-    `- Use the tools. When you have clarified what you can and recorded what the client holds, ` +
-    `call finish({summary}) with a short summary of the resulting score and the remaining gaps.\n` +
-    `- Do not invent findings. Base every statement on the scan summary and the tools' results.`
+    `- Use the tools. Base every statement on the scan summary and the tools' results.\n` +
+    `- Do not invent findings or scores.`
   );
 }
 
@@ -467,6 +475,11 @@ interface Executor {
 }
 
 function createExecutor(opts: AssistOptions, ctx: AgentContext, state: AgentState): Executor {
+  // A short, human-readable progress line for every tool step. Printed here —
+  // inside the executor — so it shows in BOTH the scripted test path and the
+  // real node-llama-cpp path (which runs tools internally through this same call).
+  const say = (s: string) => opts.out(`  · ${s}`);
+
   async function recordDocument(artifact: string, holds: boolean, source?: string): Promise<string> {
     const at = asArtifactType(artifact);
     if (!at) return JSON.stringify({ ok: false, error: `unknown artifact: ${artifact}` });
@@ -493,6 +506,7 @@ function createExecutor(opts: AssistOptions, ctx: AgentContext, state: AgentStat
       documentsPath: ctx.documentsPath,
     });
     ctx.assessment = assessment;
+    say(`Recorded ${at} → ${entry.state} (score ${assessment.score}/100, ${assessment.zone})`);
     return JSON.stringify({
       ok: true,
       artifact: at,
@@ -513,6 +527,7 @@ function createExecutor(opts: AssistOptions, ctx: AgentContext, state: AgentStat
       documentsPath: ctx.documentsPath,
     });
     ctx.assessment = assessment;
+    say(`Re-scored: ${assessment.score}/100 · ${assessment.zone} · ${assessment.gap_plan.length} gaps`);
     return JSON.stringify({
       score: assessment.score,
       zone: assessment.zone,
@@ -529,11 +544,13 @@ function createExecutor(opts: AssistOptions, ctx: AgentContext, state: AgentStat
     await mkdir(dir, { recursive: true });
     const path = join(dir, `${at}.md`);
     await writeFile(path, text, "utf-8");
+    say(`Drafted ${at} → ${path}`);
     return JSON.stringify({ ok: true, artifact: at, path, status: rubric.status });
   }
 
   async function askUser(question: string, options?: string[]): Promise<string> {
     if (!opts.rl) return "no interactive input available";
+    say("Asking the user…");
     const prompt = options && options.length > 0 ? `${question} (${options.join("/")}) ` : `${question} `;
     return (await opts.rl.question(prompt)).trim();
   }
@@ -551,7 +568,9 @@ function createExecutor(opts: AssistOptions, ctx: AgentContext, state: AgentStat
             })),
           },
         ]);
-        return JSON.stringify(questions.map((q) => ({ artifact: q.artifact, label: q.label, controls: q.controls })));
+        const r = JSON.stringify(questions.map((q) => ({ artifact: q.artifact, label: q.label, controls: q.controls })));
+        say(`Listed ${questions.length} artifact types`);
+        return r;
       }
       case "record_document":
         return recordDocument(
@@ -561,13 +580,17 @@ function createExecutor(opts: AssistOptions, ctx: AgentContext, state: AgentStat
         );
       case "recompute":
         return recompute();
-      case "get_assessment":
+      case "get_assessment": {
+        const a = ctx.assessment;
+        say(a ? `Current: ${a.score}/100 · ${a.zone} · ${a.gap_plan.length} gaps` : "No score yet — record or recompute first");
         return JSON.stringify(ctx.assessment ?? { note: "not yet scored with documents" });
+      }
       case "draft_document":
         return draft(String(call.arguments.artifact));
       case "ask_user":
         return askUser(String(call.arguments.question), call.arguments.options as string[] | undefined);
       case "finish":
+        say("Finishing session");
         state.finished = true;
         state.lastSummary = call.arguments.summary !== undefined ? String(call.arguments.summary) : "done";
         return "done";
