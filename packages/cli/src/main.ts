@@ -10,7 +10,7 @@ import { runReport } from "./report.js";
 import { isArtifactType, runDocs } from "./docs.js";
 import { documentsPathFor } from "./artifact-runner.js";
 import { printBrandHeader, renderUsage, supportsColor } from "./ui/brand.js";
-import { color as colorPicocolors, bold, dim } from "./ui/theme.js";
+import { color as colorPicocolors, bold, dim, ai, tool } from "./ui/theme.js";
 import { createScanReporter, createReportReporter } from "./ui/progress.js";
 import { renderScorecard } from "./ui/scorecard.js";
 import { findingsSummary } from "./findings-summary.js";
@@ -506,10 +506,10 @@ async function ensureModel(): Promise<void> {
   if (ready) return;
   const size = humanBytes(PINNED_MODELS[DEFAULT_LOCAL_MODEL]!.size);
   console.log(
-    `Downloading the AI model now (one-time, ${size}; afterwards it runs fully offline)…`,
+    tool(`Downloading the AI model now (one-time, ${size}; afterwards it runs fully offline)…`),
   );
   await runModelCommand({ argv: ["install", "--yes"] });
-  console.log("Download complete — the model is ready.");
+  console.log(tool("Download complete — the model is ready."));
 }
 
 /** `complyloop` with no arguments: the primary, zero-knowledge entry point.
@@ -544,7 +544,7 @@ async function runOnboarding(scanPath: string): Promise<void> {
     const useAgent = await confirm(rl, "Use the AI agent to guide you?", true);
     if (!useAgent) {
       console.log("");
-      console.log("Starting the dry run — scanning your repository…\n");
+      console.log(tool("Starting the dry run — scanning your repository…\n"));
       await runAssist(buildAssistOptions({ scanPath, tty: true }));
       return;
     }

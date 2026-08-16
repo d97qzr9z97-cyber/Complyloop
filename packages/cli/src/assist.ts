@@ -18,6 +18,8 @@ import { documentsPathFor, loadDocumentsIfPresent, saveDocuments } from "./artif
 import { findingsSummary } from "./findings-summary.js";
 import { renderScorecard } from "./ui/scorecard.js";
 import { startSpinner } from "./ui/spinner.js";
+import { ai, tool, user } from "./ui/theme.js";
+import { streamAI } from "./ui/stream.js";
 import { detectProjectState, suggestNextStep } from "./project-state.js";
 import { resolveLocalModel } from "./model/index.js";
 import {
@@ -229,15 +231,15 @@ export async function runAssist(opts: AssistOptions): Promise<void> {
   await persistState(resumePath, messages, state, ctx);
 
   const prior = detectProjectState(opts.scanPath);
-  opts.out(`\nWelcome to ComplyLoop Assist — I'll guide you step by step toward AI-governance readiness.`);
+  opts.out(ai(`\nWelcome to ComplyLoop Assist — I'll guide you step by step toward AI-governance readiness.`));
   if (prior.scanned) {
     const docs = prior.documentCount > 0 ? ` and ${prior.documentCount} document(s) already recorded` : "";
-    opts.out(`I can see an existing scan (${prior.findingCount} findings)${docs} on disk, so I'll continue from there.`);
+    opts.out(ai(`I can see an existing scan (${prior.findingCount} findings)${docs} on disk, so I'll continue from there.`));
   } else {
-    opts.out(`First I'll scan your repository to see what you have.`);
+    opts.out(ai(`First I'll scan your repository to see what you have.`));
   }
   opts.out(
-    `Tell me if you'd rather jump straight to drafting or reviewing the report — you don't have to start at step one.\n`,
+    ai(`Tell me if you'd rather jump straight to drafting or reviewing the report — you don't have to start at step one.\n`),
   );
   for (let turn = 0; turn < MAX_TURNS; turn++) {
     const spinner = startSpinner("thinking…");
@@ -245,7 +247,8 @@ export async function runAssist(opts: AssistOptions): Promise<void> {
     spinner?.stop();
     if (res.finish) {
       await finalize(opts, ctx, documentsPath);
-      opts.out(`\n${res.finish.summary}`);
+      opts.out("");
+      await streamAI(res.finish.summary, opts);
       await clearState(resumePath);
       return;
     }
@@ -289,7 +292,7 @@ export async function runAssist(opts: AssistOptions): Promise<void> {
       continue;
     }
     if (res.message) {
-      opts.out(res.message);
+      await streamAI(res.message, opts);
       // The real (node-llama-cpp) client sets `state.finished` internally via the
       // `finish` tool but never returns `res.finish`, so this is the stop signal
       // on that path. Never ask the user a question once finished.
@@ -303,7 +306,8 @@ export async function runAssist(opts: AssistOptions): Promise<void> {
         await persistState(resumePath, messages, state, ctx);
         continue;
       }
-      const reply = (await opts.rl.question("  > ")).trim();
+      const reply = (await opts.rl.question(user("  › "))).trim();
+      if (reply) opts.out(user(`  › ${reply}`));
       messages.push({ role: "assistant", content: res.message });
       messages.push({ role: "user", content: reply });
       await persistState(resumePath, messages, state, ctx);
@@ -519,7 +523,7 @@ function createExecutor(opts: AssistOptions, ctx: AgentContext, state: AgentStat
   // A short, human-readable progress line for every tool step. Printed here —
   // inside the executor — so it shows in BOTH the scripted test path and the
   // real node-llama-cpp path (which runs tools internally through this same call).
-  const say = (s: string) => opts.out(`  · ${s}`);
+  const say = (s: string) => opts.out(tool(`  · ${s}`));
 
   async function recordDocument(artifact: string, holds: boolean, source?: string): Promise<string> {
     const at = asArtifactType(artifact);
