@@ -509,7 +509,7 @@ async function ensureModel(): Promise<void> {
     tool(`Downloading the AI model now (one-time, ${size}; afterwards it runs fully offline)…`),
   );
   await runModelCommand({ argv: ["install", "--yes"] });
-  console.log(tool("Download complete — the model is ready."));
+  console.log(tool("⬇️  Download complete — the model is ready."));
 }
 
 /** `complyloop` with no arguments: the primary, zero-knowledge entry point.
@@ -530,11 +530,11 @@ async function runOnboarding(scanPath: string): Promise<void> {
   console.log("");
   console.log("You can use ComplyLoop in two ways:");
   console.log(
-    `  ${bold("1. Dry run")}  — we scan your code and hand you a readiness report. Fast and ` +
+    `  ${bold("📋 1. Dry run")}  — we scan your code and hand you a readiness report. Fast and ` +
       `fully automatic, but it can't talk to you or draft the documents you're missing.`,
   );
   console.log(
-    `  ${bold("2. AI agent")}  — a private AI model runs on your machine and guides you step ` +
+    `  ${bold("🤖 2. AI agent")}  — a private AI model runs on your machine and guides you step ` +
       `by step, confirms which documents you hold, and drafts the ones you're missing. ${bold("(recommended)")}`,
   );
   console.log("");
@@ -550,7 +550,7 @@ async function runOnboarding(scanPath: string): Promise<void> {
     }
     console.log("");
     await ensureModel();
-    console.log(bold("Model ready."));
+    console.log(bold("✅ Model ready."));
     const start = await confirm(rl, "Start the AI scan now?", true);
     if (!start) {
       console.log("\nNo rush — run `complyloop` anytime to pick up where you left off.");

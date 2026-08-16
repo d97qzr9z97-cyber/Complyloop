@@ -29,6 +29,11 @@ export const ai = c.magenta;
 export const user = c.white;
 export const tool = c.gray;
 
+/** Words we surface to the user as "the important numbers": the readiness score
+ *  and any artifact/document name. Rendered bold + cyan so they pop inside the
+ *  purple prose without recoloring the whole message. */
+export const highlight = c.cyan;
+
 /** True when ANSI escapes will actually reach the terminal. picocolors
  *  respects NO_COLOR / CI / non-TTY; we expose the same predicate so the
  *  progress bar and brand header can gate themselves independently. */

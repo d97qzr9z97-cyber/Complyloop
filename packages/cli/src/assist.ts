@@ -18,6 +18,7 @@ import { documentsPathFor, loadDocumentsIfPresent, saveDocuments } from "./artif
 import { findingsSummary } from "./findings-summary.js";
 import { renderScorecard } from "./ui/scorecard.js";
 import { startSpinner } from "./ui/spinner.js";
+import { createScanReporter } from "./ui/progress.js";
 import { ai, tool, user } from "./ui/theme.js";
 import { streamAI } from "./ui/stream.js";
 import { detectProjectState, suggestNextStep } from "./project-state.js";
@@ -95,6 +96,7 @@ export async function runAssist(opts: AssistOptions): Promise<void> {
       repoLabel: opts.client,
       includeContext: true,
       outFile: findingsPath,
+      onProgress: createScanReporter({ tty: opts.tty }),
     });
     opts.out(findingsSummary(file));
     opts.out("");
@@ -161,6 +163,7 @@ export async function runAssist(opts: AssistOptions): Promise<void> {
       repoLabel: opts.client,
       includeContext: true,
       outFile: findingsPath,
+      onProgress: createScanReporter({ tty: opts.tty }),
     });
     opts.out(findingsSummary(file));
     opts.out("");
@@ -231,7 +234,7 @@ export async function runAssist(opts: AssistOptions): Promise<void> {
   await persistState(resumePath, messages, state, ctx);
 
   const prior = detectProjectState(opts.scanPath);
-  opts.out(ai(`\nWelcome to ComplyLoop Assist — I'll guide you step by step toward AI-governance readiness.`));
+  opts.out(ai(`\n🤖 Welcome to ComplyLoop Assist — I'll guide you step by step toward AI-governance readiness.`));
   if (prior.scanned) {
     const docs = prior.documentCount > 0 ? ` and ${prior.documentCount} document(s) already recorded` : "";
     opts.out(ai(`I can see an existing scan (${prior.findingCount} findings)${docs} on disk, so I'll continue from there.`));
@@ -551,7 +554,7 @@ function createExecutor(opts: AssistOptions, ctx: AgentContext, state: AgentStat
       documentsPath: ctx.documentsPath,
     });
     ctx.assessment = assessment;
-    say(`Recorded ${at} → ${entry.state} (score ${assessment.score}/100, ${assessment.zone})`);
+    say(`📝 Recorded ${at} → ${entry.state} (score ${assessment.score}/100, ${assessment.zone})`);
     return JSON.stringify({
       ok: true,
       artifact: at,
@@ -572,7 +575,7 @@ function createExecutor(opts: AssistOptions, ctx: AgentContext, state: AgentStat
       documentsPath: ctx.documentsPath,
     });
     ctx.assessment = assessment;
-    say(`Re-scored: ${assessment.score}/100 · ${assessment.zone} · ${assessment.gap_plan.length} gaps`);
+    say(`🔢 Re-scored: ${assessment.score}/100 · ${assessment.zone} · ${assessment.gap_plan.length} gaps`);
     return JSON.stringify({
       score: assessment.score,
       zone: assessment.zone,
@@ -589,13 +592,13 @@ function createExecutor(opts: AssistOptions, ctx: AgentContext, state: AgentStat
     await mkdir(dir, { recursive: true });
     const path = join(dir, `${at}.md`);
     await writeFile(path, text, "utf-8");
-    say(`Drafted ${at} → ${path}`);
+    say(`📄 Drafted ${at} → ${path}`);
     return JSON.stringify({ ok: true, artifact: at, path, status: rubric.status });
   }
 
   async function askUser(question: string, options?: string[]): Promise<string> {
     if (!opts.rl) return "no interactive input available";
-    say("Asking the user…");
+    say("❓ Asking the user…");
     const prompt = options && options.length > 0 ? `${question} (${options.join("/")}) ` : `${question} `;
     return (await opts.rl.question(prompt)).trim();
   }
@@ -614,7 +617,7 @@ function createExecutor(opts: AssistOptions, ctx: AgentContext, state: AgentStat
           },
         ]);
         const r = JSON.stringify(questions.map((q) => ({ artifact: q.artifact, label: q.label, controls: q.controls })));
-        say(`Listed ${questions.length} artifact types`);
+        say(`📚 Listed ${questions.length} artifact types`);
         return r;
       }
       case "record_document":
@@ -627,7 +630,7 @@ function createExecutor(opts: AssistOptions, ctx: AgentContext, state: AgentStat
         return recompute();
       case "get_assessment": {
         const a = ctx.assessment;
-        say(a ? `Current: ${a.score}/100 · ${a.zone} · ${a.gap_plan.length} gaps` : "No score yet — record or recompute first");
+        say(a ? `📊 Current: ${a.score}/100 · ${a.zone} · ${a.gap_plan.length} gaps` : "No score yet — record or recompute first");
         return JSON.stringify(ctx.assessment ?? { note: "not yet scored with documents" });
       }
       case "draft_document":
@@ -635,7 +638,7 @@ function createExecutor(opts: AssistOptions, ctx: AgentContext, state: AgentStat
       case "ask_user":
         return askUser(String(call.arguments.question), call.arguments.options as string[] | undefined);
       case "finish":
-        say("Finishing session");
+        say("🏁 Finishing session");
         state.finished = true;
         state.lastSummary = call.arguments.summary !== undefined ? String(call.arguments.summary) : "done";
         return "done";
