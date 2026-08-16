@@ -35,11 +35,12 @@ function paintWord(tok: string): string {
  *  agent "working" instead of a wall of text appearing at once. Key facts inside
  *  the text (score / zone / artifact) are highlighted in bold + cyan. Newlines in
  *  the source are preserved as line breaks, and continuation lines stay in the
- *  same two-space gutter. Non-TTY runs (CI, tests, pipes) skip the effect and
- *  emit the whole string through `out` so output stays deterministic. */
+ *  same two-space gutter. `large` adds breathing room before each message for
+ *  readability. Non-TTY runs (CI, tests, pipes) skip the effect and emit the
+ *  whole string through `out` so output stays deterministic. */
 export async function streamAI(
   text: string,
-  opts: { tty: boolean; out: (s: string) => void },
+  opts: { tty: boolean; out: (s: string) => void; large?: boolean },
 ): Promise<void> {
   const trimmed = text.trim();
   if (!trimmed) return;
@@ -47,7 +48,7 @@ export async function streamAI(
     opts.out(ai(trimmed));
     return;
   }
-  process.stdout.write("  ");
+  process.stdout.write(opts.large ? "\n  " : "  ");
   for (const tok of trimmed.split(/(\s+)/)) {
     if (tok === "") continue;
     if (/^\s+$/.test(tok)) {

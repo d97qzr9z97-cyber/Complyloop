@@ -292,6 +292,7 @@ async function cmdAssist(argv: string[]): Promise<void> {
       "risk-tier": { type: "string" },
       client: { type: "string" },
       plain: { type: "boolean", default: false },
+      large: { type: "boolean", default: false },
     },
   });
   const scanPath = resolve(positionals[0] ?? ".");
@@ -317,6 +318,7 @@ async function cmdAssist(argv: string[]): Promise<void> {
           autonomous: true,
           resume,
           tty: false,
+          large: values.large === true,
         }),
       );
     await runOnce(false);
@@ -348,6 +350,7 @@ async function cmdAssist(argv: string[]): Promise<void> {
         autonomous: values.autonomous === true,
         resume: values.resume === true,
         tty: ux.tty,
+        large: values.large === true,
         ...(rl !== undefined && { rl }),
       }),
     );
@@ -470,6 +473,7 @@ function buildAssistOptions(o: {
   autonomous?: boolean;
   resume?: boolean;
   tty: boolean;
+  large?: boolean;
   rl?: RL;
 }): AssistOptions {
   return {
@@ -479,6 +483,7 @@ function buildAssistOptions(o: {
     ...(o.localModel !== undefined && { localModel: o.localModel }),
     autonomous: o.autonomous ?? false,
     resume: o.resume ?? false,
+    large: o.large ?? false,
     tty: o.tty,
     ...(o.rl !== undefined && { rl: o.rl }),
     out: (s) => console.log(s),
@@ -521,6 +526,7 @@ async function runOnboarding(scanPath: string): Promise<void> {
     await runHome(scanPath);
     return;
   }
+  const large = rest.includes("--large");
   printBrandHeader({ tty: true, version: cliVersion() });
   console.log("");
   console.log(
@@ -545,7 +551,7 @@ async function runOnboarding(scanPath: string): Promise<void> {
     if (!useAgent) {
       console.log("");
       console.log(tool("Starting the dry run — scanning your repository…\n"));
-      await runAssist(buildAssistOptions({ scanPath, tty: true }));
+      await runAssist(buildAssistOptions({ scanPath, tty: true, large }));
       return;
     }
     console.log("");
@@ -557,7 +563,7 @@ async function runOnboarding(scanPath: string): Promise<void> {
       return;
     }
     console.log("");
-    await runAssist(buildAssistOptions({ scanPath, localModel: DEFAULT_LOCAL_MODEL, tty: true, rl }));
+    await runAssist(buildAssistOptions({ scanPath, localModel: DEFAULT_LOCAL_MODEL, tty: true, large, rl }));
   } finally {
     rl.close();
   }

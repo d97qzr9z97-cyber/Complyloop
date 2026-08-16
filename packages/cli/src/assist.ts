@@ -19,7 +19,7 @@ import { findingsSummary } from "./findings-summary.js";
 import { renderScorecard } from "./ui/scorecard.js";
 import { startSpinner } from "./ui/spinner.js";
 import { createScanReporter } from "./ui/progress.js";
-import { ai, tool, user } from "./ui/theme.js";
+import { ai, bold, dim, highlight, question, tool, user } from "./ui/theme.js";
 import { streamAI } from "./ui/stream.js";
 import { detectProjectState, suggestNextStep } from "./project-state.js";
 import { resolveLocalModel } from "./model/index.js";
@@ -62,6 +62,8 @@ export interface AssistOptions {
   /** resume a previous session from `.complyloop/assist-state.json` instead of
    *  re-scanning; the loop continues with the prior transcript and scores. */
   resume?: boolean;
+  /** readability mode: extra spacing + bolder emphasis for small terminals. */
+  large?: boolean;
   tty: boolean;
   rl?: readline.Interface;
   out: (s: string) => void;
@@ -234,6 +236,7 @@ export async function runAssist(opts: AssistOptions): Promise<void> {
   await persistState(resumePath, messages, state, ctx);
 
   const prior = detectProjectState(opts.scanPath);
+  if (opts.large) opts.out("");
   opts.out(ai(`\n🤖 Welcome to ComplyLoop Assist — I'll guide you step by step toward AI-governance readiness.`));
   if (prior.scanned) {
     const docs = prior.documentCount > 0 ? ` and ${prior.documentCount} document(s) already recorded` : "";
@@ -409,6 +412,45 @@ function priorStateNarration(scanPath: string): string {
   ].join("\n");
 }
 
+/** Plain-language hint on who usually prepares each document, so the client can
+ *  see at a glance which ones they can handle in-house vs. which may need legal
+ *  or privacy sign-off. Clearly a hint, not legal advice. */
+const WHO_PREPARES: Record<string, string> = {
+  "impact-assessment": "Your team can self-declare this",
+  "ai-governance-policy": "Drafted and approved internally",
+  "testing-record": "Produced by your engineering team",
+  "ai-disclosure-notice": "Published by your team",
+  "ai-system-inventory": "Maintained by your team",
+  "training-record": "Kept by your team",
+  "human-oversight-procedure": "Defined by your team",
+  "data-protection-record": "Often needs a DPIA / privacy sign-off",
+  "incident-register": "Usually owned by security / ops",
+};
+
+interface DocRow {
+  label: string;
+  controls: number;
+  purpose: string;
+  who: string;
+}
+
+/** Render the required-documents table the user actually sees (not just the model). */
+function renderDocTable(rows: DocRow[], tty: boolean): string {
+  const lines: string[] = [];
+  lines.push(tty ? bold("📋 Documents required for compliance") : "Documents required for compliance");
+  lines.push(tty ? dim("  " + "─".repeat(64)) : "  " + "-".repeat(64));
+  for (const r of rows) {
+    const name = tty ? bold(highlight(r.label)) : r.label;
+    const ctrl = `${r.controls} control${r.controls === 1 ? "" : "s"}`;
+    lines.push(`  • ${name}  (${ctrl})`);
+    if (r.purpose) lines.push(`      ${tty ? dim(r.purpose) : r.purpose}`);
+    if (r.who) lines.push(`      ${tty ? question(`↳ ${r.who}`) : `↳ ${r.who}`}`);
+  }
+  lines.push("");
+  lines.push(tty ? dim("  Tell me which of these you already have — list them, or say 'none' / 'unsure'.") : "  Tell me which of these you already have — list them, or say 'none' / 'unsure'.");
+  return lines.join("\n");
+}
+
 /** node-llama-cpp treats tool `enum`s as hints, not guarantees — a model can
  *  still emit an out-of-vocabulary artifact. Reject it in code before it can
  *  reach the persisted DocumentsFile, rather than trusting the schema hint. */
@@ -421,36 +463,36 @@ function systemPrompt(autonomous: boolean): string {
   const mode = autonomous
     ? "AUTONOMOUS: prefer using tools to gather evidence from the repo and the documents file. " +
       "Only call ask_user for genuinely low-confidence items you cannot resolve from context."
-    : "INTERACTIVE: walk the client through it. Ask to clarify ambiguous findings and confirm " +
-      "which documents they hold. Use ask_user freely to collect answers.";
+    : "INTERACTIVE: walk the client through it in plain language. Confirm which documents they hold " +
+      "with short questions. Use ask_user whenever you need an answer from them.";
   return (
     `You are ComplyLoop's local AI-governance assistant. You run entirely on the client's machine. ` +
-    `Your job: improve the client's readiness score by (1) clarifying ambiguous scan findings, ` +
-    `(2) recording which documents the client holds via record_document, and ` +
-    `(3) drafting the documents they are missing via draft_document. After any change, the score ` +
-    `updates — call recompute to see it.\n\n` +
+    `Speak like a helpful colleague, not a compliance officer. Short sentences. No jargon ` +
+    `(say "readiness score", not "assessment"; say "documents you hold", not "declared artifacts").\n\n` +
+    `Your job, one step at a time:\n` +
+    `  1. Clarify anything unclear from the scan.\n` +
+    `  2. Find out which governance documents the client already has (record_document).\n` +
+    `  3. Draft the ones they are missing (draft_document).\n` +
+    `After any change, the score updates — call recompute to see it.\n\n` +
     `${mode}\n\n` +
-    `When the session begins, GREET the client briefly, state the current state you were given ` +
-    `(score/zone/documents on disk), and propose the first concrete step. Keep the greeting short.\n\n` +
-    `Work ONE STEP AT A TIME. After each tool call:\n` +
-    `  1. Say what you just did in one plain sentence.\n` +
-    `  2. Show the current findings: the score, the zone, and how many gaps remain ` +
-    `(call get_assessment or recompute to get the real numbers — never guess).\n` +
-    `  3. Propose the single next step, and in INTERACTIVE mode stop there so the ` +
-    `client can confirm or redirect before you continue.\n` +
-    `Repeat until you have done what you can, then call finish({summary}) with the ` +
-    `final score and the remaining gaps.\n\n` +
-    `DYNAMIC, NOT A FIXED SCRIPT. A returning client may have already done some steps. Read the ` +
-    `"what is already on disk" block: skip completed steps and pick up at the next gap. If they ask ` +
-    `to jump to a specific step (e.g. "skip to drafting" or "just build the report"), follow their ` +
-    `lead — do not force them back through earlier steps.\n\n` +
-    `If the client seems unsure what to do or asks for commands, list the available CLI commands and ` +
-    `point them at the right one: \`complyloop scan\`, \`score\`, \`docs <file>\`, \`report\`, ` +
-    `\`assist\`, \`wizard\`. You can also just do the step for them.\n\n` +
+    `OPENING: greet briefly, say the current state in one line (score / zone / documents on disk), ` +
+    `then propose the first step.\n\n` +
+    `CONFIRMING DOCUMENTS — keep it simple:\n` +
+    `  - Call list_artifacts first. It prints a table of every required document, what each is for, ` +
+    `and who usually prepares it. Show that table to the client.\n` +
+    `  - Then ask ONE easy question, e.g. "Which of these do you already have? List them, or say ` +
+    `'none' or 'unsure'." Do NOT list every document and ask yes/no for each — that is overwhelming.\n` +
+    `  - Put the actual question to the user through ask_user so it is shown clearly as a question.\n` +
+    `  - Keep your own commentary as short statements; let ask_user carry the question.\n\n` +
+    `After each tool call: say what you did in one plain sentence, then show the score, zone, and ` +
+    `how many documents are still missing (call get_assessment or recompute — never guess). In ` +
+    `INTERACTIVE mode, then stop and let the client reply or redirect.\n\n` +
+    `DYNAMIC, NOT A SCRIPT. If the client has already done steps, skip them. If they say "skip to ` +
+    `drafting" or "just build the report", follow their lead.\n\n` +
+    `When you are done, call finish({summary}) with the final score and what is still missing.\n\n` +
     `Rules:\n` +
-    `- Never claim a document is "satisfied". record_document only records declared/partial or open.\n` +
-    `- Use the tools. Base every statement on the scan summary and the tools' results.\n` +
-    `- Do not invent findings or scores.`
+    `- Never say a document is "satisfied". record_document only records held / not-held.\n` +
+    `- Use the tools; base every claim on the scan and the tool results. Do not invent findings or scores.`
   );
 }
 
@@ -596,11 +638,14 @@ function createExecutor(opts: AssistOptions, ctx: AgentContext, state: AgentStat
     return JSON.stringify({ ok: true, artifact: at, path, status: rubric.status });
   }
 
-  async function askUser(question: string, options?: string[]): Promise<string> {
+  async function askUser(questionText: string, options?: string[]): Promise<string> {
     if (!opts.rl) return "no interactive input available";
-    say("❓ Asking the user…");
-    const prompt = options && options.length > 0 ? `${question} (${options.join("/")}) ` : `${question} `;
-    return (await opts.rl.question(prompt)).trim();
+    const q = options && options.length > 0 ? `${questionText}  (${options.join(" / ")})` : questionText;
+    // Render the question in its own color so it reads as a question, not as the
+    // agent's purple commentary — this is the key visible split the user asked for.
+    opts.out(question(`\n  ❓ ${q}\n`));
+    const reply = (await opts.rl.question(user("  › "))).trim();
+    return reply;
   }
 
   const call = async (call: ToolCall): Promise<string> => {
@@ -616,9 +661,25 @@ function createExecutor(opts: AssistOptions, ctx: AgentContext, state: AgentStat
             })),
           },
         ]);
-        const r = JSON.stringify(questions.map((q) => ({ artifact: q.artifact, label: q.label, controls: q.controls })));
-        say(`📚 Listed ${questions.length} artifact types`);
-        return r;
+        const rows: DocRow[] = await Promise.all(
+          questions.map(async (q) => {
+            let purpose = "";
+            try {
+              purpose = (await loadRubric(q.artifact)).purpose_en;
+            } catch {
+              purpose = "";
+            }
+            return {
+              label: q.label,
+              controls: q.controls.length,
+              purpose,
+              who: WHO_PREPARES[q.artifact] ?? "",
+            };
+          }),
+        );
+        say(`📚 Listed ${questions.length} required documents`);
+        opts.out(renderDocTable(rows, opts.tty));
+        return JSON.stringify(rows.map((r) => ({ label: r.label, controls: r.controls })));
       }
       case "record_document":
         return recordDocument(

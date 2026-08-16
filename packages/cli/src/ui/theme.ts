@@ -34,6 +34,10 @@ export const tool = c.gray;
  *  purple prose without recoloring the whole message. */
 export const highlight = c.cyan;
 
+/** Questions the agent puts to the user — a distinct color (yellow) so they are
+ *  visually separate from the agent's purple statements and the gray tool steps. */
+export const question = c.yellow;
+
 /** True when ANSI escapes will actually reach the terminal. picocolors
  *  respects NO_COLOR / CI / non-TTY; we expose the same predicate so the
  *  progress bar and brand header can gate themselves independently. */
