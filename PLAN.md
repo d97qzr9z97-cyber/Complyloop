@@ -11,14 +11,15 @@ product from this file alone. Read the whole file before starting any phase.
 
 ---
 
-## 0. Current state & handoff (updated 2026-07-29)
+## 0. Current state & handoff (updated 2026-08-16)
 
 > This section is the handoff. It is restructured, not appended to — git log is
 > the changelog, this is the *state*. Keep it scannable: if it grows past ~200
 > lines again, compress it.
 
 **Repo:** private, github.com/d97qzr9z97-cyber/Complyloop. Work on a branch,
-never `main`. Current branch: `feat/cli-ux-and-1.7-e2e` (unpushed).
+never `main`. Current branch: `feat/cli-ux-and-1.7-e2e` (pushed to origin,
+**not merged into main**).
 
 > **Engine agent — start here.** All three items this block used to name are
 > now done: `npx` packaging (§0.5.6), the findings-file summary (§0.5.7), and
@@ -42,6 +43,46 @@ change** — 9 packages, ~385 tests, all must stay green (1 PDF test is opt-in v
 tier to build with.
 
 ---
+
+### CLI conversational agent & onboarding UX (built on this branch)
+
+`complyloop` is the only client-side surface a user touches. It is now a
+zero-knowledge, yes/no onboarding entry point — not a command you must learn.
+This is the headline UX and the bulk of the work on this branch.
+
+- **No-args `complyloop`** greets the user, explains two modes (dry run vs AI
+  agent), asks only yes/no, and auto-downloads the baked-in local model if needed
+  — the user **never names or chooses a model** (`DEFAULT_LOCAL_MODEL =
+  qwen3-4b-instruct-q4_k_m`). Resolves the §0.7 open limit "the CLI model flag":
+  the model is now internal, not a flag the user passes.
+- **`complyloop assist [path]`** is the local-LLM agent. It scans, then drives a
+  step-by-step conversation: clarify findings → confirm held documents → draft
+  the missing ones. It shows a "thinking" spinner, streams replies word by word in
+  **purple**, highlights the score / maturity zone / artifact names in **bold
+  cyan**, prints a readable **table of all required documents** (purpose + a
+  plain hint on who usually prepares each), and renders its questions in a
+  distinct **yellow block** so questions read separately from statements. Supports
+  `--resume` (continue a paused session), `--watch` (re-run on repo changes), and
+  `--large` (extra spacing for small terminals).
+- **Where-am-I detection:** `packages/cli/src/project-state.ts` reads the
+  `.complyloop` dir and lets the agent continue from the user's last step instead
+  of replaying every step.
+- **Files:** `packages/cli/src/assist.ts` (agent loop + executor + system
+  prompt), `packages/cli/src/main.ts` (onboarding + dispatch),
+  `packages/cli/src/ui/{theme,stream,spinner,progress}.ts`,
+  `packages/cli/src/project-state.ts`, and
+  `packages/cli/src/model/{chat,command,probe,registry}.ts` (local model +
+  download). Tests: `packages/cli/test/assist.test.ts`,
+  `packages/cli/test/project-state.test.ts`.
+- **Status:** implemented; **181 CLI tests + full monorepo `pnpm typecheck`
+  green**; pushed to `origin/feat/cli-ux-and-1.7-e2e`; **not merged to main**.
+  Scoring and renderers are untouched (still engine-side, pure/deterministic).
+- **Caveat for the next agent:** the *real* node-llama-cpp path (model download +
+  live word-by-word streaming + scan progress bar) is **runtime-unverified in
+  CI** — only the scripted-client path is exercised by tests, because no model or
+  network runs in CI. Confirm the live UX on a machine that has run
+  `complyloop model install` before claiming it works end to end. The valid model
+  alias is `qwen3-4b-instruct-q4_k_m` (not `default`).
 
 ### 0.1 Strategy — one product, local-first, zero network (revised 2026-07-29)
 

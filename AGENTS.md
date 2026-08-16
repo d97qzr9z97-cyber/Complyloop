@@ -8,3 +8,10 @@ Quick rules: run `pnpm test && pnpm typecheck` before and after every change
 CLI is the only client-side artifact (rubric/scoring stay engine-side); scoring
 and renderers are pure/deterministic; run `graphify update .` after code
 changes; work on a branch and don't commit or push unless asked.
+
+**Current surface (see PLAN.md §0 "CLI conversational agent & onboarding UX"):**
+the user-facing product is `complyloop` — a yes/no onboarding that auto-downloads
+a baked-in local model and runs `complyloop assist`, a step-by-step local-LLM
+agent. Built on branch `feat/cli-ux-and-1.7-e2e` (pushed, not merged). The
+node-llama-cpp inference path is **not exercised by CI** (no model/network); only
+the scripted-client path is tested — verify live UX on a machine with the model.
