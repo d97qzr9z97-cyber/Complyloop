@@ -29,7 +29,15 @@ Requires Node ≥ 20 and pnpm 9 (via corepack).
 
 ```bash
 pnpm install
-pnpm --filter @complyloop/cli complyloop scan /path/to/your/repo
+pnpm complyloop            # the guided wizard — it asks which folder to scan
+```
+
+`pnpm complyloop` runs the CLI from the workspace with no build step. To install a
+permanent `complyloop` command on your PATH (so you can just type `complyloop`
+from anywhere), run once after install:
+
+```bash
+pnpm --filter @complyloop/cli link --global
 ```
 
 The commands, once installed as a binary:
@@ -41,7 +49,23 @@ complyloop docs <file...>   # read compliance documents against their rubric
 complyloop report           # full HTML/PDF report (EN + AR)
 ```
 
-Run `complyloop` with no arguments for a guided wizard that walks the whole flow.
+Run `complyloop` (or `pnpm complyloop`) with no arguments for a guided wizard. It
+asks which folder to scan — defaulting to the current directory — then walks the
+whole flow (scope, held documents, findings, report).
+
+`assist` is the conversational agent. Without a model it's a dry run (scan → score →
+report); with a local model it clarifies findings, confirms the documents you hold, and
+drafts the ones you're missing:
+
+```bash
+complyloop assist . --local-model <alias>              # conversational pass (add --autonomous)
+complyloop assist . --resume                          # continue a paused session from its checkpoint
+complyloop assist . --local-model <alias> --watch      # re-run the agent whenever the repo changes
+```
+
+A session checkpoints to `.complyloop/assist-state.json` every turn, so `--resume` picks
+up where a turn-cap or Ctrl-C left off, and `--watch` loops continuously without re-scanning
+from scratch. Neither mutates evidence in the background beyond what the agent itself records.
 
 A scan alone evidences only ~13% of the SDAIA framework — most controls are satisfied
 by documents, not code. The tool withholds the headline score below 50% coverage and
@@ -90,10 +114,10 @@ pnpm --filter @complyloop/docanalysis eval       # judge accuracy against the gr
 packages. One PDF test is opt-in behind `RUN_PDF_TESTS=1` to avoid a 300 MB Chromium
 download in the default suite.
 
-Note: run the CLI in this workspace through `pnpm --filter @complyloop/cli complyloop`
-(tsx). Workspace packages resolve `exports` to TypeScript source for development;
-`publishConfig` repoints them at `dist/` on pack and publish, so an installed copy runs
-the compiled build.
+Note: run the CLI in this workspace through `pnpm complyloop` (an alias for
+`pnpm --filter @complyloop/cli complyloop`, which runs via tsx). Workspace packages
+resolve `exports` to TypeScript source for development; `publishConfig` repoints them
+at `dist/` on pack and publish, so an installed copy runs the compiled build.
 
 Conventional commits. Files ≤ 800 lines. New behaviour gets vitest tests. Never weaken
 a failing test to make it pass — fix the code, or say the test is wrong.

@@ -30,6 +30,11 @@ export const CAPABILITIES: readonly Capability[] = [
   { label: "Ranked gap plan and a full HTML report (EN + AR)", dryScan: true, withModel: false },
   { label: "Reject a document that misses its rubric", dryScan: true, withModel: true },
   { label: "Read a document closely against its rubric", dryScan: false, withModel: true },
+  {
+    label: "Run a conversational agent that clarifies findings and drafts missing docs",
+    dryScan: false,
+    withModel: true,
+  },
 ];
 
 /** The one-line honesty note that belongs beside the model column. It is the

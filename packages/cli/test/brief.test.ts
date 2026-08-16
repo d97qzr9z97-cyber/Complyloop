@@ -14,7 +14,9 @@ describe("the opening brief answers the question a first-time user actually has"
     // be a sales tactic, not a description.
     const dry = CAPABILITIES.filter((c) => c.dryScan);
     expect(dry.length).toBeGreaterThanOrEqual(8);
-    expect(CAPABILITIES.filter((c) => !c.dryScan)).toHaveLength(1);
+    // Almost everything is dry; the optional model unlocks close document reading
+    // and the conversational `assist` agent.
+    expect(CAPABILITIES.filter((c) => !c.dryScan)).toHaveLength(2);
   });
 
   test("it leads with the trust boundary, not with features", () => {
@@ -70,7 +72,7 @@ describe("the command list", () => {
     // The old hand-maintained flag list drifted from the real parseArgs tables.
     // This is the same failure mode one level up: advertising a command that
     // does not exist is worse than not advertising it.
-    const dispatched = ["scan", "scope", "score", "report", "docs", "model"];
+    const dispatched = ["scan", "scope", "score", "report", "docs", "model", "assist"];
     for (const group of COMMAND_LINES) {
       for (const c of group.commands) {
         expect(dispatched, `${c.name} is advertised`).toContain(c.name.split(" ")[0]);

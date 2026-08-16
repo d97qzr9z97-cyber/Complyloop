@@ -14,7 +14,7 @@
 
 import * as readline from "node:readline/promises";
 import { stdin as input, stdout as output } from "node:process";
-import { existsSync, mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, statSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { basename, dirname, resolve } from "node:path";
 import { spawn } from "node:child_process";
@@ -65,9 +65,15 @@ export interface WizardOptions {
 
 export async function runWizard(opts: WizardOptions = {}): Promise<void> {
   const tty = !opts.plain && supportsColor && !!process.stdout.isTTY;
-  const scanPath = resolve(opts.scanPath ?? process.cwd());
-  const findingsPath = resolve(opts.findingsPath ?? defaultFindingsPath(scanPath));
   const rl = opts.rl ?? readline.createInterface({ input, output, terminal: tty });
+  // The wizard is the "just type `complyloop`" entry point, so it must not assume
+  // the user is already standing in the repo they want scored. Ask for the folder
+  // (defaulting to cwd) and validate it, rather than silently scanning the wrong
+  // directory. A caller that already knows the path passes `scanPath` (tests do).
+  const scanPath = resolve(
+    opts.scanPath !== undefined ? opts.scanPath : await promptScanPath(rl, tty),
+  );
+  const findingsPath = resolve(opts.findingsPath ?? defaultFindingsPath(scanPath));
   const open = opts.openFile ?? defaultOpen;
 
   try {
@@ -452,6 +458,28 @@ async function confirm(rl: readline.Interface, prompt: string, def: boolean): Pr
   const answer = (await rl.question(prompt + " ")).trim().toLowerCase();
   if (answer === "") return def;
   return answer === "y" || answer === "yes";
+}
+
+/** Ask which folder to scan, defaulting to cwd. Re-prompts on a missing or
+ *  non-directory path so the wizard never silently scans the wrong place. After
+ *  three bad tries it falls back to the default rather than looping forever. */
+async function promptScanPath(rl: readline.Interface, tty: boolean): Promise<string> {
+  const def = resolve(process.cwd());
+  out(tty, "");
+  out(tty, "I'll scan a codebase for AI usage and score it against SDAIA / PDPL.");
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const raw = (await rl.question(`Which folder should I scan? ${dim(`[default: ${def}] `)}`)).trim();
+    const candidate = raw === "" ? def : resolve(raw);
+    if (!existsSync(candidate)) {
+      out(tty, dim(`  no such path: ${candidate}`));
+    } else if (!statSync(candidate).isDirectory()) {
+      out(tty, dim(`  that is a file, not a folder: ${candidate}`));
+    } else {
+      return candidate;
+    }
+  }
+  out(tty, dim(`  using ${def}`));
+  return def;
 }
 
 function hintYn(): string {

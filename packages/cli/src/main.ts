@@ -1,6 +1,6 @@
 import { parseArgs } from "node:util";
 import { readFile } from "node:fs/promises";
-import { existsSync as fsExistsSync, readFileSync } from "node:fs";
+import { existsSync as fsExistsSync, readFileSync, statSync, watch as fsWatch } from "node:fs";
 import { mkdir } from "node:fs/promises";
 import { basename, dirname, resolve } from "node:path";
 import { FindingsFile, FrameworkPack, type RiskTier, type Severity } from "@complyloop/shared";
@@ -14,7 +14,9 @@ import { color as colorPicocolors } from "./ui/theme.js";
 import { createScanReporter, createReportReporter } from "./ui/progress.js";
 import { renderScorecard } from "./ui/scorecard.js";
 import { findingsSummary } from "./findings-summary.js";
+import { createInterface } from "node:readline/promises";
 import { runWizard } from "./wizard.js";
+import { runAssist } from "./assist.js";
 import { runModelCommand } from "./model/command.js";
 import { runScope } from "./scope-command.js";
 import { probeModel } from "./model/probe.js";
@@ -274,6 +276,89 @@ async function cmdReport(argv: string[]): Promise<void> {
   if (pdfPath) console.log(`pdf: ${relativeOrSelf(pdfPath)}`);
 }
 
+async function cmdAssist(argv: string[]): Promise<void> {
+  const { values, positionals } = parseArgs({
+    args: argv,
+    allowPositionals: true,
+    options: {
+      "local-model": { type: "string" },
+      autonomous: { type: "boolean", default: false },
+      resume: { type: "boolean", default: false },
+      watch: { type: "boolean", default: false },
+      pack: { type: "string" },
+      "risk-tier": { type: "string" },
+      client: { type: "string" },
+      plain: { type: "boolean", default: false },
+    },
+  });
+  const scanPath = resolve(positionals[0] ?? ".");
+  if (!fsExistsSync(scanPath) || !statSync(scanPath).isDirectory())
+    throw new Error(`scan path does not exist or is not a directory: ${scanPath}`);
+  const riskTier = values["risk-tier"];
+  if (riskTier !== undefined && !["high", "limited", "minimal"].includes(riskTier))
+    throw new Error(`invalid --risk-tier "${riskTier}"`);
+  const ux = parseUx(values);
+  if (ux.tty) printBrandHeader({ tty: ux.tty });
+
+  // `--watch` is a continuous loop: re-scan and re-enter the agent on repo
+  // changes. It must be autonomous (no interactive prompts), so it requires a
+  // local model and forces autonomous mode.
+  if (values.watch) {
+    if (!values["local-model"])
+      throw new Error("--watch requires --local-model (it re-runs the agent on changes)");
+    const runOnce = async (resume: boolean) =>
+      runAssist({
+        scanPath,
+        assessedAt: new Date().toISOString(),
+        client: values.client ?? basename(scanPath),
+        ...(values.pack !== undefined && { packPath: values.pack }),
+        ...(riskTier !== undefined && { riskTier: riskTier as RiskTier }),
+        localModel: values["local-model"]!,
+        autonomous: true,
+        resume,
+        tty: false,
+        out: (s) => console.log(s),
+      });
+    await runOnce(false);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const watcher = fsWatch(scanPath, { recursive: true }, () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => void runOnce(true), 800);
+    });
+    console.log("(Watching for changes — press Ctrl-C to stop.)");
+    const stop = () => {
+      watcher.close();
+      if (timer) clearTimeout(timer);
+      process.exit(0);
+    };
+    process.on("SIGINT", stop);
+    process.on("SIGTERM", stop);
+    return;
+  }
+
+  const rl =
+    process.stdout.isTTY && !ux.plain
+      ? createInterface({ input: process.stdin, output: process.stdout })
+      : undefined;
+  try {
+    await runAssist({
+      scanPath,
+      assessedAt: new Date().toISOString(),
+      client: values.client ?? basename(scanPath),
+      ...(values.pack !== undefined && { packPath: values.pack }),
+      ...(riskTier !== undefined && { riskTier: riskTier as RiskTier }),
+      ...(values["local-model"] !== undefined && { localModel: values["local-model"] }),
+      autonomous: values.autonomous === true,
+      resume: values.resume === true,
+      tty: ux.tty,
+      ...(rl !== undefined && { rl }),
+      out: (s) => console.log(s),
+    });
+  } finally {
+    if (rl) rl.close();
+  }
+}
+
 async function cmdScope(argv: string[]): Promise<void> {
   const { values, positionals } = parseArgs({
     args: argv,
@@ -345,6 +430,7 @@ try {
   else if (command === "report") await cmdReport(rest);
   else if (command === "docs") await cmdDocs(rest);
   else if (command === "scope") await cmdScope(rest);
+  else if (command === "assist") await cmdAssist(rest);
   else if (command === "model") await runModelCommand({ argv: rest });
   else if (command === "--version" || command === "-v") console.log(cliVersion());
   else if (command === "--help" || command === "-h" || command === "help") {

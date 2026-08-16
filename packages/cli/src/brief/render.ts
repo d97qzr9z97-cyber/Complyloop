@@ -36,6 +36,12 @@ export const COMMAND_LINES: readonly { group: string; commands: readonly Command
       { name: "scope", args: "[findings]", summary: "which frameworks apply, and why" },
       { name: "score", args: "[findings]", summary: "the readiness scorecard" },
       { name: "report", args: "[findings]", summary: "full HTML/PDF report (EN + AR)" },
+      {
+        name: "assist",
+        args: "[path]",
+        summary:
+          "conversational agent: clarify findings, confirm docs (--local-model; --resume to continue; --watch to loop on changes)",
+      },
     ],
   },
   {

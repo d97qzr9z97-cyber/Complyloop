@@ -1,0 +1,149 @@
+/** Conversational client for the `assist` agent (PLAN §0.8 follow-on).
+ *
+ * The single-shot `ModelClient` in `./client.ts` stays untouched — it serves the
+ * document judge and the eval harness, which need a forced JSON grammar and no
+ * memory. This is the multi-turn, tool-calling surface the agent drives.
+ *
+ * The real implementation is backed by node-llama-cpp's tool-calling loop: the
+ * model may call tools, the library invokes their handlers and feeds the results
+ * back, repeating until the model returns plain text. `callTool` is the only
+ * bridge into the agent's state, so the same executor powers both this client
+ * and the scripted fake used in tests. */
+
+import type { ModelClient } from "@complyloop/docanalysis";
+import { loadLlamaRuntime } from "./runtime.js";
+
+export type ChatRole = "system" | "user" | "assistant" | "tool";
+
+export interface ChatMessage {
+  role: ChatRole;
+  content: string;
+  /** for a `tool` message: which tool call it answers */
+  toolCallId?: string;
+  /** for a `tool` message: the tool that produced it */
+  toolName?: string;
+}
+
+/** A tool the model may call. `parameters` is a JSON-Schema object. */
+export interface Tool {
+  name: string;
+  description: string;
+  parameters: {
+    type: "object";
+    properties: Record<string, unknown>;
+    required?: string[];
+  };
+}
+
+export interface ToolCall {
+  id: string;
+  name: string;
+  arguments: Record<string, unknown>;
+}
+
+export interface ChatResult {
+  /** assistant text (a question, status, or closing summary) */
+  message?: string;
+  /** a single tool to perform before continuing — only returned by clients
+   *  that expose tool calls at the loop level (the scripted test client). The
+   *  node-llama-cpp client consumes tool calls internally and never returns this. */
+  toolCall?: ToolCall;
+  /** the model is done; the loop should stop */
+  finish?: { summary: string };
+}
+
+export interface ChatClient {
+  chat(opts: { messages: ChatMessage[]; tools: Tool[] }): Promise<ChatResult>;
+  /** Optional seam for injected clients (tests, alternate backends). The agent
+   *  wiring calls this with the real tool executor and shared state, mirroring
+   *  how `createLocalChatClient` receives `callTool` + `state`. A client that
+   *  runs tools internally (like node-llama-cpp) uses it to dispatch through the
+   *  same executor; a client that surfaces tool calls (scripted test fake) ignores
+   *  it. Keeping one contract is what makes the two paths testable together. */
+  bindExecutor?(call: (call: ToolCall) => Promise<string>, state: AgentState): void;
+}
+
+export interface AgentState {
+  finished: boolean;
+  lastSummary?: string;
+}
+
+export interface LocalChatClientOptions {
+  modelPath: string;
+  /** shared with the agent loop; the `finish` tool flips `finished` */
+  state: AgentState;
+  /** runs a tool and returns the string the model sees as the result */
+  callTool: (call: ToolCall) => Promise<string>;
+  temperature?: number;
+  seed?: number;
+  contextSize?: number;
+}
+
+/** Build a node-llama-cpp-backed chat client. Tool calls happen inside the
+ *  library's own loop: `callTool` is invoked per tool call and its return value
+ *  is fed back as the tool result. Multi-turn memory is the session's, so we
+ *  only (re)send user/assistant turns — tool messages are already in context. */
+export function createLocalChatClient(opts: LocalChatClientOptions): ChatClient {
+  let session: { prompt: (text: string, o?: Record<string, unknown>) => Promise<string> } | undefined;
+  // Number of messages already pushed into the session, so each `chat` sends
+  // only the delta rather than replaying the whole conversation.
+  let sent = 0;
+
+  function toNlcTools(tools: Tool[]) {
+    return tools.map((t) => ({
+      type: "function" as const,
+      function: {
+        name: t.name,
+        description: t.description,
+        parameters: t.parameters as unknown,
+      },
+      handler: async (args: Record<string, unknown>) =>
+        opts.callTool({ id: "", name: t.name, arguments: args }),
+    }));
+  }
+
+  let systemFolded = false;
+
+  return {
+    async chat({ messages, tools }) {
+      const nodeLlamaCpp = await loadLlamaRuntime();
+      if (session === undefined) {
+        const llama = await nodeLlamaCpp.getLlama();
+        const model = await llama.loadModel({ modelPath: opts.modelPath });
+        const context = await model.createContext({ contextSize: opts.contextSize ?? 16384 });
+        // Structural type, not the real package — see ./runtime.ts.
+        const LlamaChatSession = (nodeLlamaCpp as unknown as {
+          LlamaChatSession: new (o: { contextSequence: unknown }) => {
+            prompt: (text: string, o?: Record<string, unknown>) => Promise<string>;
+          };
+        }).LlamaChatSession;
+        session = new LlamaChatSession({ contextSequence: context.getSequence() });
+      }
+
+      const nlcTools = toNlcTools(tools);
+      const sys = messages.find((x) => x.role === "system");
+      let lastText = "";
+      for (let i = sent; i < messages.length; i++) {
+        const m = messages[i]!;
+        // Only user turns enter the model; assistant/tool turns are already in
+        // the session from prior tool-call loops. The session holds all memory.
+        if (m.role !== "user") continue;
+        // A `system` message is folded into the first user turn we send —
+        // node-llama-cpp has no separate system role on the session.
+        const text = !systemFolded && sys ? `${sys.content}\n\n${m.content}` : m.content;
+        systemFolded = systemFolded || !!sys;
+        const isLast = i === messages.length - 1;
+        lastText = await session.prompt(
+          text,
+          isLast ? { tools: nlcTools, temperature: opts.temperature ?? 0, seed: opts.seed ?? 1 } : {},
+        );
+      }
+      sent = messages.length;
+      return { message: lastText };
+    },
+  };
+}
+
+/** The judge shape is what `docanalysis` expects; re-exported so `assist` can
+ *  reuse the same model loading without a second code path. */
+export type { ModelClient };

@@ -1,7 +1,11 @@
 #!/usr/bin/env node
-// Launcher for `complyloop`. Prefers the compiled artifact when it exists
-// (production / packed installs) and falls back to tsx in the workspace
-// so `pnpm --filter @complyloop/cli complyloop` still works without a build.
+// Launcher for `complyloop`. Prefers the source entrypoint through tsx in the
+// workspace and runs the compiled artifact in production / packed installs.
+// The order matters: workspace package `exports` point at `src/*.ts`, and plain
+// Node's type stripping resolves `./x.js` specifiers literally — it does not map
+// them to `./x.ts`, so `dist/main.js` fails the moment a dependency resolves to
+// source. `src/` is not shipped in packed installs, so the tsx branch only fires
+// where dev resolution is the point.
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -22,16 +26,18 @@ if (Number.isFinite(major) && major < MIN_NODE_MAJOR) {
 }
 
 const here = dirname(fileURLToPath(import.meta.url));
-const built = join(here, "..", "dist", "main.js");
 
-if (existsSync(built)) {
-  const result = spawnSync(process.execPath, [built, ...process.argv.slice(2)], {
-    stdio: "inherit",
-  });
+// Workspace checkout: run the sources via tsx so every workspace package
+// resolves from `src/` the same way `pnpm --filter @complyloop/cli complyloop`
+// does. Only fires when `src/main.ts` exists, i.e. never in a packed install.
+const source = join(here, "..", "src", "main.ts");
+if (existsSync(source)) {
+  const tsx = join(here, "..", "node_modules", ".bin", "tsx");
+  const result = spawnSync(tsx, [source, ...process.argv.slice(2)], { stdio: "inherit" });
   process.exit(result.status ?? 1);
 }
 
-const tsx = join(here, "..", "node_modules", ".bin", "tsx");
-const main = join(here, "..", "src", "main.ts");
-const result = spawnSync(tsx, [main, ...process.argv.slice(2)], { stdio: "inherit" });
+// Packed / production install: run the compiled build.
+const built = join(here, "..", "dist", "main.js");
+const result = spawnSync(process.execPath, [built, ...process.argv.slice(2)], { stdio: "inherit" });
 process.exit(result.status ?? 1);

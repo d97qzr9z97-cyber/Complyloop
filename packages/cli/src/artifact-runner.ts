@@ -38,8 +38,13 @@ export async function loadDocumentsIfPresent(path: string): Promise<DocumentsFil
 }
 
 export async function saveDocuments(path: string, documents: DocumentsFile): Promise<void> {
+  // Validate before write: `documents` is the persisted evidence file, and the
+  // assistant can route arbitrary artifact strings here. `DocumentsFile` rejects
+  // out-of-vocabulary artifact keys and malformed entries, so a bad tool call
+  // fails loudly instead of corrupting on-disk evidence.
+  const validated = DocumentsFile.parse(documents);
   await mkdir(dirname(path), { recursive: true });
-  await writeFile(path, `${JSON.stringify(documents, null, 2)}\n`, "utf-8");
+  await writeFile(path, `${JSON.stringify(validated, null, 2)}\n`, "utf-8");
 }
 
 export function formatArtifactPrompt(p: ArtifactPrompt, colored: boolean): string {
