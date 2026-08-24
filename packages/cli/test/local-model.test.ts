@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, test, vi } from "vitest";
 import { DocumentsFile } from "@complyloop/shared";
 import { PINNED_MODELS, createLocalModelClient, resolveLocalModel } from "../src/model/index.js";
+import { createLocalChatClient } from "../src/model/chat.js";
 import { LOCAL_MODEL_MAX_STATE, runDocs } from "../src/docs.js";
 
 /** node-llama-cpp is mocked so every test that builds a client uses a tiny
@@ -14,6 +15,7 @@ vi.mock("node-llama-cpp", () => ({
   getLlama: vi.fn(),
   resolveModelFile: vi.fn(),
   LlamaChatSession: vi.fn(),
+  QwenChatWrapper: vi.fn(),
 }));
 
 const tmp = async () => mkdtemp(join(tmpdir(), "complyloop-model-"));
@@ -101,6 +103,59 @@ describe("createLocalModelClient", () => {
     const client = await createLocalModelClient({ modelPath: "/fake/model.gguf" });
     const reply = await client("judge this");
     expect(reply).toBe(expected);
+  });
+});
+
+describe("createLocalChatClient", () => {
+  test("uses node-llama-cpp's name-keyed functions contract", async () => {
+    const { getLlama, LlamaChatSession } = await import("node-llama-cpp");
+    vi.mocked(getLlama).mockResolvedValue({
+      loadModel: vi.fn().mockResolvedValue({
+        createContext: vi.fn().mockResolvedValue({
+          getSequence: vi.fn().mockReturnValue({}),
+          dispose: vi.fn().mockResolvedValue(undefined),
+        }),
+      }),
+    } as unknown as never);
+    const prompt = vi.fn().mockResolvedValue("done");
+    vi.mocked(LlamaChatSession).mockImplementation(
+      () => ({ prompt }) as unknown as never,
+    );
+    const callTool = vi.fn().mockResolvedValue("scanned");
+    const client = createLocalChatClient({
+      modelPath: "/fake/model.gguf",
+      state: { finished: false, phase: "awaiting_scan" },
+      callTool,
+    });
+
+    await client.chat({
+      messages: [
+        { role: "system", content: "system" },
+        { role: "user", content: "start" },
+      ],
+      tools: [
+        {
+          name: "scan_source",
+          description: "Scan locally",
+          parameters: { type: "object", properties: {} },
+        },
+      ],
+    });
+
+    const options = prompt.mock.calls[0]?.[1] as {
+      functions: Record<string, { handler: (args: Record<string, unknown>) => Promise<string> }>;
+      maxTokens: number;
+      maxParallelFunctionCalls: number;
+      budgets: { thoughtTokens: number };
+    };
+    expect(options.maxTokens).toBe(64);
+    expect(options.maxParallelFunctionCalls).toBe(1);
+    expect(options.budgets.thoughtTokens).toBe(0);
+    const scan = options.functions.scan_source;
+    expect(scan).toBeDefined();
+    expect(scan!.handler).toBeTypeOf("function");
+    await scan!.handler({});
+    expect(callTool).toHaveBeenCalledWith({ id: "", name: "scan_source", arguments: {} });
   });
 });
 

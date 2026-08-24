@@ -413,10 +413,10 @@ describe("renderHtml — SDAIA real pack", () => {
       })),
     } as AssessmentResult;
     const html = await renderHtml({ assessment, pack: sdaiaPack, locale: "en" });
-    expect(html).toContain("Where to start");
+    expect(html).toContain("What to do first");
     expect(html).toContain("Tell us which documents you already hold");
     expect(html).toContain("Score trajectory");
-    expect(html).toContain("How your score works");
+    expect(html).toContain("How this readiness indicator works");
     // unassessed vs confirmed reasons both surface as badges
     expect(html).toContain("reason-unassessed");
     expect(html).toContain("reason-confirmed");

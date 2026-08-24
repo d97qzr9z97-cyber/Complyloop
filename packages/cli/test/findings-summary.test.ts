@@ -108,16 +108,16 @@ describe("renderFindingsSummary", () => {
     const text = renderFindingsSummary(summarizeFindings(baseFile()));
     expect(text).toContain("acme/backend");
     expect(text).toContain("120 file(s)");
-    expect(text).toContain("1 AI system(s)");
-    expect(text).toContain("2 control-mapped finding(s)");
-    expect(text).toContain("1 personal-data signal(s)");
-    expect(text).toContain("1 document candidate(s)");
+    expect(text).toContain("1 AI-enabled area(s)");
+    expect(text).toContain("2 potential issue(s) linked to assessment requirements");
+    expect(text).toContain("1 possible personal-information signal(s)");
+    expect(text).toContain("1 possible governance document(s) found");
     expect(text).toContain("Source context: 2 line(s)");
   });
 
   test("states what the file does NOT contain", () => {
     const text = renderFindingsSummary(summarizeFindings(baseFile()));
-    expect(text).toContain("What this file does NOT contain");
+    expect(text).toContain("What stays private");
     expect(text).toContain("Source code beyond the optional context lines above");
     expect(text).toContain("Full files, credentials, or business logic");
     expect(text).toContain("Any upload, telemetry, or analytics payload");

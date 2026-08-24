@@ -39,10 +39,12 @@ import { KNOWN_FRAMEWORKS, runScore, type FrameworkChoice } from "./score.js";
 import { runReport } from "./report.js";
 import { createScanReporter, createReportReporter } from "./ui/progress.js";
 import { renderScorecard } from "./ui/scorecard.js";
-import { dim, bold, supportsColor } from "./ui/theme.js";
+import { dim, bold, question, questionBlock, supportsColor } from "./ui/theme.js";
 import { color as colorPicocolors } from "./ui/theme.js";
 import { printBrandHeader } from "./ui/brand.js";
 import { findingsSummary } from "./findings-summary.js";
+import { runAssist, type AssistOptions } from "./assist.js";
+import { DEFAULT_LOCAL_MODEL } from "./model/registry.js";
 
 export interface WizardOptions {
   /** Scan target dir. Defaults to cwd. Pass for testing. */
@@ -61,6 +63,10 @@ export interface WizardOptions {
   /** Override the framework choices offered (test seam). Defaults to
    *  `KNOWN_FRAMEWORKS` — every pack the CLI ships out of the box. */
   frameworks?: readonly FrameworkChoice[];
+  /** Test seam and explicit mode for callers embedding the wizard. */
+  mode?: "dry" | "ai";
+  /** Test seam for the local-agent branch. */
+  assist?: (options: AssistOptions) => Promise<void>;
 }
 
 export async function runWizard(opts: WizardOptions = {}): Promise<void> {
@@ -80,6 +86,24 @@ export async function runWizard(opts: WizardOptions = {}): Promise<void> {
     if (tty) printBrandHeader({ tty });
 
     const frameworks = opts.frameworks ?? KNOWN_FRAMEWORKS;
+
+    const mode = opts.mode ?? (tty ? await selectMode(rl, tty) : "dry");
+    if (mode === "ai") {
+      out(tty, "");
+      out(tty, bold("Starting the AI-assisted scan. The local model will inspect the source and you can chat with it."));
+      const runAgent = opts.assist ?? runAssist;
+      await runAgent({
+        scanPath,
+        assessedAt: new Date().toISOString(),
+        client: basename(scanPath),
+        localModel: DEFAULT_LOCAL_MODEL,
+        autonomous: true,
+        tty,
+        rl,
+        out: (s) => out(tty, s),
+      });
+      return;
+    }
 
     const scanName = tty ? bold(basename(scanPath)) : basename(scanPath);
     const existing = existsSync(findingsPath);
@@ -124,6 +148,15 @@ export async function runWizard(opts: WizardOptions = {}): Promise<void> {
   } finally {
     if (!opts.rl) rl.close();
   }
+}
+
+async function selectMode(rl: readline.Interface, tty: boolean): Promise<"dry" | "ai"> {
+  out(tty, "");
+  out(tty, bold("Choose how ComplyLoop should scan this codebase:"));
+  out(tty, "  [1] Dry scan — deterministic findings and readiness report");
+  out(tty, "  [2] AI-assisted scan — local agent, source understanding, questions, and chat");
+  const raw = (await rl.question(question(`Choose [1/2] ${dim("(default: 1)")}  MODE > `))).trim();
+  return raw === "2" ? "ai" : "dry";
 }
 
 /** Show what applies and what evidence exists, confirm any conditional
@@ -455,7 +488,8 @@ function defaultFindingsPath(scanPath: string): string {
 }
 
 async function confirm(rl: readline.Interface, prompt: string, def: boolean): Promise<boolean> {
-  const answer = (await rl.question(prompt + " ")).trim().toLowerCase();
+  out(true, questionBlock(prompt));
+  const answer = (await rl.question(question(`${prompt}  ANSWER > `))).trim().toLowerCase();
   if (answer === "") return def;
   return answer === "y" || answer === "yes";
 }
@@ -468,7 +502,8 @@ async function promptScanPath(rl: readline.Interface, tty: boolean): Promise<str
   out(tty, "");
   out(tty, "I'll scan a codebase for AI usage and score it against SDAIA / PDPL.");
   for (let attempt = 0; attempt < 3; attempt++) {
-    const raw = (await rl.question(`Which folder should I scan? ${dim(`[default: ${def}] `)}`)).trim();
+    out(tty, questionBlock(`Which folder should I scan? ${dim(`[default: ${def}]`)}`));
+    const raw = (await rl.question(question(`Which folder should I scan? ${dim(`[default: ${def}]`)}  PATH > `))).trim();
     const candidate = raw === "" ? def : resolve(raw);
     if (!existsSync(candidate)) {
       out(tty, dim(`  no such path: ${candidate}`));

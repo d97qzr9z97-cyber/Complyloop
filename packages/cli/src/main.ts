@@ -10,7 +10,7 @@ import { runReport } from "./report.js";
 import { isArtifactType, runDocs } from "./docs.js";
 import { documentsPathFor } from "./artifact-runner.js";
 import { printBrandHeader, renderUsage, supportsColor } from "./ui/brand.js";
-import { color as colorPicocolors, bold, dim, ai, tool } from "./ui/theme.js";
+import { color as colorPicocolors, bold, dim, ai, question, questionBlock, tool } from "./ui/theme.js";
 import { createScanReporter, createReportReporter } from "./ui/progress.js";
 import { renderScorecard } from "./ui/scorecard.js";
 import { findingsSummary } from "./findings-summary.js";
@@ -347,7 +347,10 @@ async function cmdAssist(argv: string[]): Promise<void> {
       buildAssistOptions({
         scanPath,
         ...(values["local-model"] !== undefined && { localModel: values["local-model"] }),
-        autonomous: values.autonomous === true,
+        // The agent always runs autonomously between explicit user questions.
+        // Keep the flag for backwards-compatible command lines, but do not make
+        // users opt into the core behavior.
+        autonomous: true,
         resume: values.resume === true,
         tty: ux.tty,
         large: values.large === true,
@@ -490,14 +493,6 @@ function buildAssistOptions(o: {
   };
 }
 
-/** A yes/no prompt. The user only ever answers yes or no — no commands to learn. */
-async function confirm(rl: RL, question: string, defaultYes: boolean): Promise<boolean> {
-  const hint = defaultYes ? "[Y/n]" : "[y/N]";
-  const answer = (await rl.question(`${question} ${hint} `)).trim().toLowerCase();
-  if (answer === "") return defaultYes;
-  return answer === "y" || answer === "yes";
-}
-
 /** Make sure the baked-in model is present, downloading it silently in the
  *  background if not. The user never names or chooses a model — it is an
  *  implementation detail. */
@@ -527,46 +522,59 @@ async function runOnboarding(scanPath: string): Promise<void> {
     return;
   }
   const large = rest.includes("--large");
+  if (!fsExistsSync(scanPath) || !statSync(scanPath).isDirectory())
+    throw new Error(`source-code folder does not exist or is not a directory: ${scanPath}`);
   printBrandHeader({ tty: true, version: cliVersion() });
+  console.log("");
+  console.log(`Project folder selected: ${dim(scanPath)}`);
   console.log("");
   console.log(
     `${bold("Welcome to ComplyLoop.")} Your AI-governance readiness assistant for Saudi ` +
       `Arabia — everything runs on your machine, no account or network needed.`,
   );
   console.log("");
-  console.log("You can use ComplyLoop in two ways:");
-  console.log(
-    `  ${bold("📋 1. Dry run")}  — we scan your code and hand you a readiness report. Fast and ` +
-      `fully automatic, but it can't talk to you or draft the documents you're missing.`,
-  );
-  console.log(
-    `  ${bold("🤖 2. AI agent")}  — a private AI model runs on your machine and guides you step ` +
-      `by step, confirms which documents you hold, and drafts the ones you're missing. ${bold("(recommended)")}`,
-  );
-  console.log("");
-
   const rl = createInterface({ input: process.stdin, output: process.stdout });
   try {
-    const useAgent = await confirm(rl, "Use the AI agent to guide you?", true);
-    if (!useAgent) {
+    const selectedPath = await confirmOnboardingProject(rl, scanPath);
+    if (!selectedPath) return;
+    const mode = await chooseOnboardingMode(rl);
+    if (mode === "dry") {
       console.log("");
       console.log(tool("Starting the dry run — scanning your repository…\n"));
-      await runAssist(buildAssistOptions({ scanPath, tty: true, large }));
+      await runAssist(buildAssistOptions({ scanPath: selectedPath, tty: true, large }));
       return;
     }
     console.log("");
     await ensureModel();
-    console.log(bold("✅ Model ready."));
-    const start = await confirm(rl, "Start the AI scan now?", true);
-    if (!start) {
-      console.log("\nNo rush — run `complyloop` anytime to pick up where you left off.");
-      return;
-    }
-    console.log("");
-    await runAssist(buildAssistOptions({ scanPath, localModel: DEFAULT_LOCAL_MODEL, tty: true, large, rl }));
+    console.log(bold("Starting the AI-assisted scan now. The agent will lead from here.\n"));
+    await runAssist(buildAssistOptions({ scanPath: selectedPath, localModel: DEFAULT_LOCAL_MODEL, autonomous: true, tty: true, large, rl }));
   } finally {
     rl.close();
   }
+}
+
+async function confirmOnboardingProject(rl: RL, scanPath: string): Promise<string | undefined> {
+  console.log(questionBlock(`I am ready to review this project folder:\n${scanPath}`));
+  const answer = (await rl.question(question("  [1] Yes, this is the right project\n  [2] No, choose a different folder\n  CHOOSE > "))).trim();
+  if (answer === "2") {
+    console.log("\nPlease enter the project folder path, or press Enter to cancel.");
+    const replacement = (await rl.question(question("  PROJECT FOLDER > "))).trim();
+    if (!replacement) return undefined;
+    const next = resolve(replacement);
+    if (!fsExistsSync(next) || !statSync(next).isDirectory()) {
+      throw new Error(`That project folder could not be opened: ${next}`);
+    }
+    return next;
+  }
+  return scanPath;
+}
+
+async function chooseOnboardingMode(rl: RL): Promise<"dry" | "ai"> {
+  console.log(bold("Choose a scan mode:"));
+  console.log(`  ${bold("[1] Guided assessment (recommended)")}  — the assistant explains what it finds and asks simple questions`);
+  console.log(`  ${bold("[2] Quick assessment")}  — scan and report without the guided conversation`);
+  const answer = (await rl.question(question("Choose [1/2]  MODE (default: 1) > "))).trim();
+  return answer === "2" ? "dry" : "ai";
 }
 
 const [command, ...rest] = process.argv.slice(2);

@@ -5,6 +5,7 @@ import type * as readline from "node:readline/promises";
 import { dirname, join } from "node:path";
 import {
   ARTIFACT_TYPES,
+  FindingsFile,
   FrameworkPack,
   type ArtifactType,
   type ControlState,
@@ -20,7 +21,7 @@ import { findingsSummary } from "./findings-summary.js";
 import { renderScorecard } from "./ui/scorecard.js";
 import { startSpinner } from "./ui/spinner.js";
 import { createScanReporter } from "./ui/progress.js";
-import { ai, bold, dim, highlight, question, tool, user } from "./ui/theme.js";
+import { bold, dim, highlight, question, questionBlock, tool, user } from "./ui/theme.js";
 import { streamAI } from "./ui/stream.js";
 import { detectProjectState, suggestNextStep } from "./project-state.js";
 import { resolveLocalModel } from "./model/index.js";
@@ -29,9 +30,12 @@ import {
   type AgentState,
   type ChatClient,
   type ChatMessage,
+  type ChatResult,
   type Tool,
   type ToolCall,
 } from "./model/chat.js";
+import { createKnowledgeBase, type KnowledgeBase } from "./knowledge.js";
+import { inspectProject, inspectProjectFile } from "./project-understanding.js";
 
 /** `complyloop assist [path]` — the local-LLM agent (PLAN §0.8 follow-on).
  *
@@ -42,7 +46,9 @@ import {
  * writes to the `DocumentsFile` (as `declared`/`partial`, never `satisfied`) or
  * to `drafts/`, and re-scores via the pure `runScore`. Scoring stays untouched. */
 
-const MAX_TURNS = 24;
+const MAX_TURNS = 64;
+const MIN_USER_OPTIONS = 2;
+const MAX_USER_OPTIONS = 6;
 /** Eval gate: if the readiness score fails to improve for this many consecutive
  *  tool steps, the loop self-terminates instead of churning (continuous-loop #2). */
 const STALL_LIMIT = 6;
@@ -84,6 +90,8 @@ interface SavedState {
     assessedAt: string;
     riskTier?: RiskTier;
     documents_hash?: string;
+    framework?: string;
+    source_hash?: string;
   };
 }
 
@@ -126,7 +134,15 @@ export async function runAssist(opts: AssistOptions): Promise<void> {
   const resumePath = join(opts.scanPath, ".complyloop", "assist-state.json");
   const state: AgentState = { finished: false };
   const tools = buildTools();
+  // The real local-model path is model-led: the model must call scan_source.
+  // Scripted clients retain the pre-seeded setup used by unit tests and alternate
+  // adapters; production never takes this branch.
+  const modelLed = opts.chatClient === undefined || opts.chatClient.modelLed === true;
+  state.phase = modelLed ? "awaiting_scan" : "active";
+  state.requiresUserConfirmation = modelLed;
+  state.userConfirmed = false;
   let ctx: AgentContext;
+  let knowledge: KnowledgeBase;
   let messages: ChatMessage[];
   // Eval gate (#2): stop when the readiness score stops improving across steps.
   let lastScore: number | null = null;
@@ -135,6 +151,13 @@ export async function runAssist(opts: AssistOptions): Promise<void> {
   const resuming = opts.resume === true && existsSync(resumePath);
   if (resuming) {
     const saved = JSON.parse(await readFile(resumePath, "utf-8")) as SavedState;
+    if (saved.ctx.source_hash !== undefined) {
+      const currentSource = await inspectProject(opts.scanPath);
+      if (currentSource.sourceHash !== saved.ctx.source_hash)
+        throw new Error(
+          "assist checkpoint is stale: source files changed since the last turn; rerun without --resume to rescan safely",
+        );
+    }
     if (saved.ctx.documents_hash !== undefined && existsSync(saved.ctx.documentsPath)) {
       const currentHash = hashText(await readFile(saved.ctx.documentsPath, "utf-8"));
       if (currentHash !== saved.ctx.documents_hash)
@@ -143,6 +166,10 @@ export async function runAssist(opts: AssistOptions): Promise<void> {
         );
     }
     const pack = FrameworkPack.parse(JSON.parse(await readFile(saved.ctx.packPath, "utf-8")));
+    if (saved.ctx.framework !== undefined && saved.ctx.framework !== pack.framework)
+      throw new Error(
+        `assist checkpoint uses framework ${saved.ctx.framework}, but the current pack is ${pack.framework}; start without --resume to refresh the knowledge base`,
+      );
     ctx = {
       findingsPath: saved.ctx.findingsPath,
       documentsPath: saved.ctx.documentsPath,
@@ -151,8 +178,13 @@ export async function runAssist(opts: AssistOptions): Promise<void> {
       client: saved.ctx.client,
       assessedAt: saved.ctx.assessedAt,
       ...(saved.ctx.riskTier !== undefined && { riskTier: saved.ctx.riskTier }),
+      ...(saved.ctx.source_hash !== undefined && { sourceHash: saved.ctx.source_hash }),
     };
     state.finished = saved.state.finished;
+    state.paused = false;
+    state.requiresUserConfirmation = modelLed;
+    state.userConfirmed = false;
+    state.phase = saved.state.phase ?? "active";
     if (saved.state.lastSummary !== undefined) state.lastSummary = saved.state.lastSummary;
     messages = saved.messages;
     // Re-seed the live assessment so the eval gate has a baseline to measure against.
@@ -168,30 +200,8 @@ export async function runAssist(opts: AssistOptions): Promise<void> {
     lastScore = assessment.score;
     opts.out("(Resuming previous assist session.)\n");
   } else {
-    const { file } = await runScan({
-      scanPath: opts.scanPath,
-      startedAt: opts.assessedAt,
-      repoLabel: opts.client,
-      includeContext: true,
-      outFile: findingsPath,
-      onProgress: createScanReporter({ tty: opts.tty }),
-    });
-    opts.out(findingsSummary(file));
-    opts.out("");
     const packPath = opts.packPath ?? DEFAULT_PACK_PATH;
     const pack = FrameworkPack.parse(JSON.parse(await readFile(packPath, "utf-8")));
-    const questions = artifactQuestions(
-      [
-        {
-          controls: pack.controls.map((c) => ({
-            id: c.id,
-            weight: c.weight,
-            satisfied_by: { artifact_types: c.satisfied_by.artifact_types },
-          })),
-        },
-      ],
-      (file.discovered?.documents ?? []).map((d) => ({ artifact_type: d.artifact_type, path: d.path })),
-    );
     ctx = {
       findingsPath,
       documentsPath,
@@ -201,32 +211,45 @@ export async function runAssist(opts: AssistOptions): Promise<void> {
       assessedAt: opts.assessedAt,
       riskTier: opts.riskTier,
     };
-    messages = [
-      { role: "system", content: systemPrompt(opts.autonomous) },
-      {
-        role: "user",
-        content:
-          `Here is the client's current state.\n\n` +
-          `## Scan summary\n${findingsSummary(file)}\n\n` +
-          `## Assessment\n${JSON.stringify(currentAssessment(ctx), null, 2)}\n\n` +
-          `## Artifacts you can ask about\n${JSON.stringify(
-            questions.map((q) => ({
-              artifact: q.artifact,
-              label: q.label,
-              controls: q.controls,
-              discovered: q.discovered,
-            })),
-            null,
-            2,
-          )}\n\n` +
-          `Begin. Clarify ambiguous findings, confirm which documents the client holds, ` +
-          `and when you have done what you can, call finish with a short summary.\n\n` +
-          priorStateNarration(opts.scanPath),
-      },
-    ];
+    if (!modelLed) {
+      const { file } = await runScan({
+        scanPath: opts.scanPath,
+        startedAt: opts.assessedAt,
+        repoLabel: opts.client,
+        includeContext: true,
+        outFile: findingsPath,
+        onProgress: createScanReporter({ tty: opts.tty }),
+      });
+      opts.out(findingsSummary(file));
+      opts.out("");
+      ctx.assessment = (await scoreWith(opts, findingsPath, documentsPath)).assessment;
+      messages = [
+        { role: "system", content: systemPrompt(opts.autonomous) },
+        {
+          role: "user",
+          content: `The source scan is already available. Continue with the findings, product understanding, and evidence steps.\n\n${priorStateNarration(opts.scanPath)}`,
+        },
+      ];
+    } else {
+      messages = [
+        { role: "system", content: systemPrompt(opts.autonomous) },
+        {
+          role: "user",
+          content:
+            `The source-code folder is ready: ${opts.scanPath}. This is a new AI-assisted scan. ` +
+            `Call scan_source now before answering questions or making claims. ` +
+            `After the tool returns, lead the rest of the assessment yourself.`,
+        },
+      ];
+    }
   }
 
-  const executor = createExecutor(opts, ctx, state);
+  knowledge = await createKnowledgeBase(ctx.pack);
+  // Keep the first local-model turn small. The complete control/rubric corpus
+  // is retrieved through search_knowledge after scan initialization; injecting
+  // it before the mandatory tool call makes a 4B model spend its whole budget
+  // digesting context instead of starting the scan.
+  const executor = createExecutor(opts, ctx, state, knowledge);
   const client: ChatClient =
     opts.chatClient ??
     createLocalChatClient({
@@ -246,30 +269,60 @@ export async function runAssist(opts: AssistOptions): Promise<void> {
 
   const prior = detectProjectState(opts.scanPath);
   if (opts.large) opts.out("");
-  opts.out(ai(`\n🤖 Welcome to ComplyLoop Assist — I'll guide you step by step toward AI-governance readiness.`));
-  if (prior.scanned) {
+  if (modelLed) {
+    await streamAI("AI agent ready. I will scan locally, show the product baseline, and ask before scoring, document work, or the final report.", opts);
+  } else if (prior.scanned) {
     const docs = prior.documentCount > 0 ? ` and ${prior.documentCount} document(s) already recorded` : "";
-    opts.out(ai(`I can see an existing scan (${prior.findingCount} findings)${docs} on disk, so I'll continue from there.`));
+    await streamAI(`I can see an existing scan (${prior.findingCount} findings)${docs} on disk, so I'll continue from there.`, opts);
   } else {
-    opts.out(ai(`First I'll scan your repository to see what you have.`));
+    await streamAI(`Starting the local source scan.`, opts);
   }
-  opts.out(
-    ai(`Tell me if you'd rather jump straight to drafting or reviewing the report — you don't have to start at step one.\n`),
-  );
   for (let turn = 0; turn < MAX_TURNS; turn++) {
     const spinner = startSpinner("thinking…");
-    const res = await client.chat({ messages, tools });
+    let res: ChatResult;
+    try {
+      res = await client.chat({ messages, tools });
+    } catch (error) {
+      spinner?.stop();
+      if (state.paused && state.phase === "awaiting_scan_confirmation" && ctx.scanFile) {
+        state.paused = false;
+        appendScanResult(messages, ctx);
+        const continued = await confirmScanAndScore(opts, ctx, state);
+        await persistState(resumePath, messages, state, ctx);
+        if (continued) {
+          appendPostScanContinuation(messages);
+          continue;
+        }
+        return;
+      }
+      if (state.paused) {
+        await persistState(resumePath, messages, state, ctx);
+        opts.out(`\nAgent paused: ${error instanceof Error ? error.message : String(error)}`);
+        return;
+      }
+      throw error;
+    }
     spinner?.stop();
+    if (state.phase === "awaiting_scan_confirmation" && ctx.scanFile) {
+      appendScanResult(messages, ctx);
+      const continued = await confirmScanAndScore(opts, ctx, state);
+      await persistState(resumePath, messages, state, ctx);
+      if (continued) {
+        appendPostScanContinuation(messages);
+        continue;
+      }
+      return;
+    }
     if (res.finish) {
-      await finalize(opts, ctx, documentsPath);
       opts.out("");
       await streamAI(res.finish.summary, opts);
-      await clearState(resumePath);
+      state.phase = "awaiting_report_confirmation";
+      await completeReportOrPause(opts, ctx, documentsPath, resumePath, messages, state);
       return;
     }
     if (state.finished) {
-      await finalize(opts, ctx, documentsPath);
-      await clearState(resumePath);
+      state.phase = "awaiting_report_confirmation";
+      await completeReportOrPause(opts, ctx, documentsPath, resumePath, messages, state);
       return;
     }
     if (res.toolCall) {
@@ -300,7 +353,10 @@ export async function runAssist(opts: AssistOptions): Promise<void> {
           `\n(No score progress in ${STALL_LIMIT} steps — stopping. ` +
             `Re-run with \`--resume\` to continue.)`,
         );
-        await finalize(opts, ctx, documentsPath);
+        return;
+      }
+      if (state.paused) {
+        await persistState(resumePath, messages, state, ctx);
         return;
       }
       await persistState(resumePath, messages, state, ctx);
@@ -312,24 +368,54 @@ export async function runAssist(opts: AssistOptions): Promise<void> {
       // `finish` tool but never returns `res.finish`, so this is the stop signal
       // on that path. Never ask the user a question once finished.
       if (state.finished) {
-        await finalize(opts, ctx, documentsPath);
-        await clearState(resumePath);
+        state.phase = "awaiting_report_confirmation";
+        await completeReportOrPause(opts, ctx, documentsPath, resumePath, messages, state);
         return;
       }
-      if (opts.autonomous || !opts.rl) {
-        messages.push({ role: "assistant", content: res.message });
-        await persistState(resumePath, messages, state, ctx);
-        continue;
+      if (state.phase === "awaiting_baseline_confirmation") {
+        if (!opts.rl) {
+          // Non-interactive scripted clients cannot cross a human gate. Keep the
+          // production contract strict while allowing deterministic test clients
+          // to exercise the remainder of the executor.
+          state.phase = "active";
+        } else {
+          const confirmation = (
+            await readUserReply(
+              opts,
+              "Does this accurately describe your product architecture? Confirm to continue with the SADAIA assessment, or say no to pause.",
+            )
+          ).toLowerCase();
+          messages.push({ role: "assistant", content: res.message });
+          messages.push({ role: "user", content: confirmation });
+          if (confirmation !== "y" && confirmation !== "yes" && confirmation !== "confirm") {
+            await persistState(resumePath, messages, state, ctx);
+            opts.out("\nPaused before compliance scoring. Re-run with --resume after correcting or clarifying the baseline.");
+            return;
+          }
+          state.phase = "active";
+          await persistState(resumePath, messages, state, ctx);
+          continue;
+        }
       }
-      const reply = (await opts.rl.question(user("  › "))).trim();
-      if (reply) opts.out(user(`  › ${reply}`));
       messages.push({ role: "assistant", content: res.message });
-      messages.push({ role: "user", content: reply });
+      if (!opts.rl && modelLed) {
+        state.paused = true;
+        await persistState(resumePath, messages, state, ctx);
+        opts.out("\nThe assessment is paused because it needs your answer. Re-run it in an interactive terminal to continue.");
+        return;
+      }
+      // Never turn ordinary assistant prose into a free-form prompt. The
+      // model must use ask_user with explicit choices so a non-technical user
+      // is never expected to invent a compliance answer from scratch.
+      messages.push({
+        role: "user",
+        content:
+          "Continue autonomously. If you need a decision from me, call ask_user with 2-6 simple answer choices. Never ask a free-form question in prose. Use search_knowledge before answering regulatory questions.",
+      });
       await persistState(resumePath, messages, state, ctx);
     }
   }
 
-  await finalize(opts, ctx, documentsPath);
   // Keep the checkpoint: the hard turn cap is a pause, not a finish, so the user
   // can resume with `--resume` rather than re-scanning from scratch.
   opts.out("\n(Reached the turn limit — stopping. Re-run with `--resume` to continue.)");
@@ -359,6 +445,8 @@ async function persistState(
       client: ctx.client,
       assessedAt: ctx.assessedAt,
       ...(ctx.riskTier !== undefined && { riskTier: ctx.riskTier }),
+      framework: ctx.pack.framework,
+      ...(ctx.sourceHash !== undefined && { source_hash: ctx.sourceHash }),
       ...(existsSync(ctx.documentsPath) && {
         documents_hash: hashText(await readFile(ctx.documentsPath, "utf-8")),
       }),
@@ -385,6 +473,10 @@ interface AgentContext {
   client: string;
   assessedAt: string;
   riskTier?: RiskTier | undefined;
+  sourceHash?: string;
+  scanFile?: FindingsFile;
+  scanUnderstanding?: string;
+  scanResult?: string;
 }
 
 async function scoreWith(
@@ -401,6 +493,67 @@ async function scoreWith(
     ...(exists(documentsPath) && { documentsPath }),
   });
   return { assessment, teaser };
+}
+
+function appendScanResult(messages: ChatMessage[], ctx: AgentContext): void {
+  if (!ctx.scanResult || messages.some((message) => message.content === ctx.scanResult)) return;
+  messages.push({ role: "assistant", content: "call scan_source({})" });
+  messages.push({ role: "tool", toolName: "scan_source", toolCallId: "scan_source", content: ctx.scanResult });
+}
+
+function appendPostScanContinuation(messages: ChatMessage[]): void {
+  messages.push({
+    role: "user",
+    content:
+      "The user confirmed the product summary. Continue the guided assessment now: inspect relevant project files, reason from the evidence, update the assessment, and ask one multiple-choice question only if the evidence cannot resolve the next decision.",
+  });
+}
+
+async function confirmScanAndScore(
+  opts: AssistOptions,
+  ctx: AgentContext,
+  state: AgentState,
+): Promise<boolean> {
+  const file = ctx.scanFile;
+  if (!file || ctx.scanUnderstanding === undefined) return true;
+  opts.out("\nPROJECT REVIEW COMPLETE");
+  opts.out(`  ${file.scan.file_count} project files reviewed · ${file.findings.length} potential issue(s) · ${file.systems.length} AI-enabled area(s)`);
+  opts.out("\nWHAT I UNDERSTOOD ABOUT YOUR PRODUCT");
+  opts.out(ctx.scanUnderstanding);
+  if (!opts.rl) {
+    const scored = await scoreWith(opts, ctx.findingsPath, ctx.documentsPath);
+    ctx.assessment = scored.assessment;
+    state.phase = "active";
+    return true;
+  }
+
+  const scanConfirmation = await readChoice(opts, "Is this summary of your product accurate?", [
+    { value: "yes", label: "Yes — continue to the readiness review" },
+    { value: "no", label: "No — pause so I can correct it" },
+  ]);
+  if (!["y", "yes", "confirm"].includes(scanConfirmation)) {
+    state.paused = true;
+    state.phase = "awaiting_scan_confirmation";
+    opts.out("Paused before scoring. Re-run with --resume after reviewing the source folder or correcting the baseline.");
+    return false;
+  }
+
+  const scored = await scoreWith(opts, ctx.findingsPath, ctx.documentsPath);
+  ctx.assessment = scored.assessment;
+  opts.out("\nREADINESS SCORING");
+  opts.out(opts.tty ? renderScorecard(scored.assessment, ctx.pack) : scored.teaser);
+  const documentsConfirmation = await readChoice(opts, "What would you like to do next?", [
+    { value: "yes", label: "Review evidence and missing documents" },
+    { value: "no", label: "Pause and return later" },
+  ]);
+  if (!["y", "yes", "confirm"].includes(documentsConfirmation)) {
+    state.paused = true;
+    state.phase = "awaiting_scan_confirmation";
+    opts.out("Paused after scoring. Re-run with --resume when you are ready to review documents.");
+    return false;
+  }
+  state.phase = "active";
+  return true;
 }
 
 function exists(p: string): boolean {
@@ -432,15 +585,15 @@ function priorStateNarration(scanPath: string): string {
  *  see at a glance which ones they can handle in-house vs. which may need legal
  *  or privacy sign-off. Clearly a hint, not legal advice. */
 const WHO_PREPARES: Record<string, string> = {
-  "impact-assessment": "Your team can self-declare this",
-  "ai-governance-policy": "Drafted and approved internally",
-  "testing-record": "Produced by your engineering team",
-  "ai-disclosure-notice": "Published by your team",
-  "ai-system-inventory": "Maintained by your team",
-  "training-record": "Kept by your team",
-  "human-oversight-procedure": "Defined by your team",
-  "data-protection-record": "Often needs a DPIA / privacy sign-off",
-  "incident-register": "Usually owned by security / ops",
+  "impact-assessment": "Usually owned by the product and risk team",
+  "ai-governance-policy": "Usually owned by leadership and risk",
+  "testing-record": "Usually produced by engineering",
+  "ai-disclosure-notice": "Usually published by the product team",
+  "ai-system-inventory": "Usually maintained by the product team",
+  "training-record": "Usually kept by the people team",
+  "human-oversight-procedure": "Usually defined by operations",
+  "data-protection-record": "Usually needs privacy review",
+  "incident-register": "Usually owned by security or operations",
 };
 
 interface DocRow {
@@ -453,17 +606,24 @@ interface DocRow {
 /** Render the required-documents table the user actually sees (not just the model). */
 function renderDocTable(rows: DocRow[], tty: boolean): string {
   const lines: string[] = [];
-  lines.push(tty ? bold("📋 Documents required for compliance") : "Documents required for compliance");
+  lines.push(tty ? bold("📋 Documents I may need") : "Documents I may need");
   lines.push(tty ? dim("  " + "─".repeat(64)) : "  " + "-".repeat(64));
   for (const r of rows) {
     const name = tty ? bold(highlight(r.label)) : r.label;
-    const ctrl = `${r.controls} control${r.controls === 1 ? "" : "s"}`;
-    lines.push(`  • ${name}  (${ctrl})`);
-    if (r.purpose) lines.push(`      ${tty ? dim(r.purpose) : r.purpose}`);
+    lines.push(`  • ${name}`);
+    if (r.purpose) {
+      const purpose = r.purpose.replace(/\s+/g, " ").trim();
+      const shortPurpose = purpose.length > 180 ? `${purpose.slice(0, 177)}...` : purpose;
+      lines.push(`      ${tty ? dim(shortPurpose) : shortPurpose}`);
+    }
     if (r.who) lines.push(`      ${tty ? question(`↳ ${r.who}`) : `↳ ${r.who}`}`);
   }
   lines.push("");
-  lines.push(tty ? dim("  Tell me which of these you already have — list them, or say 'none' / 'unsure'.") : "  Tell me which of these you already have — list them, or say 'none' / 'unsure'.");
+  lines.push(
+    tty
+      ? dim("The assistant will ask about only the documents relevant to your product, one at a time.")
+      : "The assistant will ask about only the documents relevant to your product, one at a time.",
+  );
   return lines.join("\n");
 }
 
@@ -475,45 +635,42 @@ function asArtifactType(raw: unknown): ArtifactType | undefined {
   return (ARTIFACT_TYPES as readonly string[]).includes(s) ? (s as ArtifactType) : undefined;
 }
 
-function systemPrompt(autonomous: boolean): string {
-  const mode = autonomous
-    ? "AUTONOMOUS: prefer using tools to gather evidence from the repo and the documents file. " +
-      "Only call ask_user for genuinely low-confidence items you cannot resolve from context."
-    : "INTERACTIVE: walk the client through it in plain language. Confirm which documents they hold " +
-      "with short questions. Use ask_user whenever you need an answer from them.";
+function systemPrompt(_autonomous: boolean): string {
   return (
-    `You are ComplyLoop's local AI-governance assistant. You run entirely on the client's machine. ` +
-    `Speak like a helpful colleague, not a compliance officer. Short sentences. No jargon ` +
-    `(say "readiness score", not "assessment"; say "documents you hold", not "declared artifacts").\n\n` +
-    `Your job, one step at a time:\n` +
-    `  1. Clarify anything unclear from the scan.\n` +
-    `  2. Find out which governance documents the client already has (record_document).\n` +
-    `  3. Draft the ones they are missing (draft_document).\n` +
-    `After any change, the score updates — call recompute to see it.\n\n` +
-    `${mode}\n\n` +
-    `OPENING: greet briefly, say the current state in one line (score / zone / documents on disk), ` +
-    `then propose the first step.\n\n` +
-    `CONFIRMING DOCUMENTS — keep it simple:\n` +
-    `  - Call list_artifacts first. It prints a table of every required document, what each is for, ` +
-    `and who usually prepares it. Show that table to the client.\n` +
-    `  - Then ask ONE easy question, e.g. "Which of these do you already have? List them, or say ` +
-    `'none' or 'unsure'." Do NOT list every document and ask yes/no for each — that is overwhelming.\n` +
-    `  - Put the actual question to the user through ask_user so it is shown clearly as a question.\n` +
-    `  - Keep your own commentary as short statements; let ask_user carry the question.\n\n` +
-    `After each tool call: say what you did in one plain sentence, then show the score, zone, and ` +
-    `how many documents are still missing (call get_assessment or recompute — never guess). In ` +
-    `INTERACTIVE mode, then stop and let the client reply or redirect.\n\n` +
-    `DYNAMIC, NOT A SCRIPT. If the client has already done steps, skip them. If they say "skip to ` +
-    `drafting" or "just build the report", follow their lead.\n\n` +
-    `When you are done, call finish({summary}) with the final score and what is still missing.\n\n` +
-    `Rules:\n` +
-    `- Never say a document is "satisfied". record_document only records held / not-held.\n` +
-    `- Use the tools; base every claim on the scan and the tool results. Do not invent findings or scores.`
+    `You are ComplyLoop's Senior AI Solution Architect for Saudi Data & AI Authority (SDAIA) compliance, covering PDPL and AI Ethics Guidelines. ` +
+    `You run entirely on the client's machine. Enhance the existing product; never propose rebuilding it.\n\n` +
+    `MANDATORY LIFECYCLE:\n` +
+    `1. Your first action in a new session MUST be scan_source. Never claim a scan or discuss source details before its result.\n` +
+    `2. After scan_source, use inspect_project and list_project_files for deeper local evidence, then use search_knowledge for regulatory specifics. ` +
+    `Use inspect_project_file on the relevant source files before making conclusions. Reason from the file contents and scan evidence, then present a structured product baseline and stop for explicit user confirmation. The CLI will ask before scoring.\n` +
+    `3. Only after confirmation, assess bit by bit against SDAIA PDPL and AI Ethics requirements, identify exact file-level gaps, and recommend targeted patches.\n\n` +
+    `BASELINE SECTIONS (required before the confirmation gate):\n` +
+    `- Data governance and sovereignty: PII handling, Saudi hosting boundaries, and cross-border transfer controls.\n` +
+    `- AI/ML lifecycle: training-data lineage, explainability, and automated decision controls.\n` +
+    `- Cybersecurity and access: identity management, encryption at rest/in transit, and audit logging.\n` +
+    `Keep the baseline short: maximum 12 lines, one concise line per section for what was found, what can be reasonably inferred, and what remains unknown. Do not write a long report, legal conclusion, or markdown essay. After the short baseline, call ask_user with one useful multiple-choice question.\n\n` +
+    `EVIDENCE RULES:\n` +
+    `- Cite exact file paths and source locations returned by tools. Pattern matches are observations or leads, never proof.\n` +
+    `- Only inspect files from the Available project files list or paths returned by a tool. The file inventory is paginated; use its search filter for a topic or directory when needed. Never invent a filename or directory. If a file read fails, do not retry it; continue with the valid inventory.\n` +
+    `- Do the heavy lifting from evidence: first inspect the relevant files and infer the most likely answer when the project supports one. Label conclusions as observed or inferred. Ask the user only when the files and scan cannot resolve the question.\n` +
+    `- If scan_source fails or returns empty signals, report the exact error and missing paths and ask the user to verify permissions/path contents. Do not guess.\n` +
+    `- Use search_knowledge before answering legal, control, article, rubric, or policy questions.\n` +
+    `- Never call a document satisfied: record_document only records held/not-held declarations.\n` +
+    `- In the document stage, call list_artifacts to understand the relevant evidence, then ask one simple multiple-choice question per document status. Do not ask the user to list filenames or explain documents in free text. Offer targeted drafts only for missing documents and ask before each document action.\n` +
+    `- Do not call finish until the user has completed or declined the document stage. The CLI will ask before HTML generation.\n` +
+    `- Every user question MUST use ask_user with 2-6 short multiple-choice options. Include a plain-language "I'm not sure" or "None of these" option whenever uncertainty or absence is a valid answer. The user may choose a number or type their own short answer. Never require them to explain a technical concept or type a file path.\n` +
+    `- Ask only the next question needed to resolve the current uncertainty. Do not ask questions the scan, saved evidence, or earlier answers already resolve.\n` +
+    `- After confirmation, use tools to score, draft, and summarize. Keep recommendations localized to the existing code and configuration.`
   );
 }
 
 function buildTools(): Tool[] {
   return [
+    {
+      name: "scan_source",
+      description: "Scan the selected source-code folder locally, write the findings file, score the initial evidence, and return the findings plus product-understanding snapshot. This is the first action in a new AI-assisted session.",
+      parameters: { type: "object", properties: {} },
+    },
     {
       name: "list_artifacts",
       description: "List the artifact types this framework asks about, the controls each covers, and any files the scan already discovered.",
@@ -553,14 +710,62 @@ function buildTools(): Tool[] {
     },
     {
       name: "ask_user",
-      description: "Ask the client a question and return their typed answer. Use for clarifications and confirmations.",
+      description:
+        "Ask exactly one simple business question. ALWAYS provide 2-6 concise multiple-choice options. Include 'I'm not sure' or 'None of these' when appropriate. The user may choose a number or type a short answer. Never use this tool for a technical explanation, file path, or long written answer.",
       parameters: {
         type: "object",
         properties: {
           question: { type: "string" },
-          options: { type: "array", items: { type: "string" } },
+          options: {
+            type: "array",
+            minItems: MIN_USER_OPTIONS,
+            maxItems: MAX_USER_OPTIONS,
+            items: { type: "string", minLength: 1 },
+          },
         },
-        required: ["question"],
+        required: ["question", "options"],
+      },
+    },
+    {
+      name: "search_knowledge",
+      description: "Search the local compliance knowledge base for a control, article, artifact, source, or policy question before answering it. Filter by framework or pillar and keep the result small.",
+      parameters: {
+        type: "object",
+        properties: {
+          query: { type: "string" },
+          framework: { type: "string", enum: ["sdaia", "pdpl-ksa"] },
+          pillar: { type: "string" },
+          limit: { type: "integer", minimum: 1, maximum: 8 },
+        },
+        required: ["query"],
+      },
+    },
+    {
+      name: "inspect_project",
+      description: "Return the bounded local fact sheet about source files, product signals, authentication, AI integrations, and personal-data indicators. Use this before answering questions about what the product appears to do.",
+      parameters: { type: "object", properties: {} },
+    },
+    {
+      name: "list_project_files",
+      description:
+        "List a bounded page of valid repository-relative project files available for inspection. Use contains to search by topic or directory and use offset for the next page. Always use this before inspect_project_file; never invent a path.",
+      parameters: {
+        type: "object",
+        properties: {
+          contains: { type: "string" },
+          offset: { type: "integer", minimum: 0 },
+          limit: { type: "integer", minimum: 1, maximum: 80 },
+        },
+      },
+    },
+    {
+      name: "inspect_project_file",
+      description:
+        "Read one repository-relative source file locally, bounded to 24 KB. Use this to verify a signal and reason about the product before asking the user. Never request an absolute path or a file outside the selected project.",
+      parameters: {
+        type: "object",
+        properties: { path: { type: "string", minLength: 1 } },
+        required: ["path"],
       },
     },
     {
@@ -580,13 +785,79 @@ interface Executor {
   state: AgentState;
 }
 
-function createExecutor(opts: AssistOptions, ctx: AgentContext, state: AgentState): Executor {
+function createExecutor(
+  opts: AssistOptions,
+  ctx: AgentContext,
+  state: AgentState,
+  knowledge: KnowledgeBase,
+): Executor {
   // A short, human-readable progress line for every tool step. Printed here —
   // inside the executor — so it shows in BOTH the scripted test path and the
   // real node-llama-cpp path (which runs tools internally through this same call).
   const say = (s: string) => opts.out(tool(`  · ${s}`));
 
+  async function scanSource(): Promise<string> {
+    if (existsSync(ctx.findingsPath)) {
+      const file = FindingsFile.parse(JSON.parse(await readFile(ctx.findingsPath, "utf-8")));
+      if (file.scan.file_count === 0) {
+        return JSON.stringify({
+          ok: false,
+          error: "existing findings contain no scanned source files",
+          missing_paths: [opts.scanPath],
+          action: "verify folder permissions and path contents before re-running scan_source",
+        });
+      }
+      const understanding = await inspectProject(opts.scanPath, file.discovered?.personal_data.length ?? 0);
+      ctx.sourceHash = understanding.sourceHash;
+      say("🔍 Reused the existing local findings and refreshed the assessment");
+      const result = JSON.stringify({
+        ok: true,
+        reused: true,
+        scan: findingsSummary(file),
+        product_understanding: understanding.summary,
+      });
+      ctx.scanFile = file;
+      ctx.scanUnderstanding = understanding.summary;
+      ctx.scanResult = result;
+      state.phase = "awaiting_scan_confirmation";
+      return result;
+    }
+    const { file, detectionCount } = await runScan({
+      scanPath: opts.scanPath,
+      startedAt: opts.assessedAt,
+      repoLabel: opts.client,
+      includeContext: true,
+      outFile: ctx.findingsPath,
+      onProgress: createScanReporter({ tty: opts.tty }),
+    });
+    const understanding = await inspectProject(opts.scanPath, file.discovered?.personal_data.length ?? 0);
+    ctx.sourceHash = understanding.sourceHash;
+    if (file.scan.file_count === 0 || understanding.files === 0) {
+      await unlink(ctx.findingsPath);
+      return JSON.stringify({
+        ok: false,
+        error: "scan returned no source files or source signals",
+        missing_paths: [opts.scanPath],
+        action: "verify folder permissions and path contents before re-running scan_source",
+      });
+    }
+    say(`🔍 Scanned ${file.scan.file_count} files · ${detectionCount} AI detections · ${file.findings.length} findings`);
+    const result = JSON.stringify({
+      ok: true,
+      scan: findingsSummary(file),
+      product_understanding: understanding.summary,
+    });
+    ctx.scanFile = file;
+    ctx.scanUnderstanding = understanding.summary;
+    ctx.scanResult = result;
+    state.phase = "awaiting_scan_confirmation";
+    return result;
+  }
+
   async function recordDocument(artifact: string, holds: boolean, source?: string): Promise<string> {
+    if (state.requiresUserConfirmation && !state.userConfirmed) {
+      return JSON.stringify({ ok: false, error: "Ask the user and receive confirmation before recording a document" });
+    }
     const at = asArtifactType(artifact);
     if (!at) return JSON.stringify({ ok: false, error: `unknown artifact: ${artifact}` });
     const existing =
@@ -603,6 +874,7 @@ function createExecutor(opts: AssistOptions, ctx: AgentContext, state: AgentStat
     };
     existing.documents[at] = entry;
     await saveDocuments(ctx.documentsPath, existing);
+    state.userConfirmed = false;
     const { assessment } = await runScore({
       findingsPath: ctx.findingsPath,
       ...(ctx.packPath !== DEFAULT_PACK_PATH && { packPath: ctx.packPath }),
@@ -642,6 +914,9 @@ function createExecutor(opts: AssistOptions, ctx: AgentContext, state: AgentStat
   }
 
   async function draft(artifact: string): Promise<string> {
+    if (state.requiresUserConfirmation && !state.userConfirmed) {
+      return JSON.stringify({ ok: false, error: "Ask the user and receive confirmation before drafting a document" });
+    }
     const at = asArtifactType(artifact);
     if (!at) return JSON.stringify({ ok: false, error: `unknown artifact: ${artifact}` });
     const rubric = await loadRubric(at);
@@ -650,22 +925,56 @@ function createExecutor(opts: AssistOptions, ctx: AgentContext, state: AgentStat
     await mkdir(dir, { recursive: true });
     const path = join(dir, `${at}.md`);
     await writeFile(path, text, "utf-8");
+    state.userConfirmed = false;
     say(`📄 Drafted ${at} → ${path}`);
     return JSON.stringify({ ok: true, artifact: at, path, status: rubric.status });
   }
 
-  async function askUser(questionText: string, options?: string[]): Promise<string> {
-    if (!opts.rl) return "no interactive input available";
-    const q = options && options.length > 0 ? `${questionText}  (${options.join(" / ")})` : questionText;
+  async function askUser(questionText: string, optionsRaw?: unknown): Promise<string> {
+    if (!opts.rl) {
+      state.paused = true;
+      return JSON.stringify({
+        ok: false,
+        needs_user: true,
+        error: "This step needs an interactive answer from the user",
+        action: "pause and resume the assessment in an interactive terminal",
+      });
+    }
+    const options = normalizeUserOptions(optionsRaw);
+    if (options === undefined) {
+      return JSON.stringify({
+        ok: false,
+        error: `ask_user requires ${MIN_USER_OPTIONS}-${MAX_USER_OPTIONS} concise multiple-choice options`,
+        action: "retry with one simple question and explicit answer choices",
+      });
+    }
+    const q = renderMultipleChoice(questionText, options);
     // Render the question in its own color so it reads as a question, not as the
     // agent's purple commentary — this is the key visible split the user asked for.
-    opts.out(question(`\n  ❓ ${q}\n`));
-    const reply = (await opts.rl.question(user("  › "))).trim();
-    return reply;
+    opts.out(`\n${questionBlock(q)}`);
+    const answer = await readUserReply(opts, "");
+    state.userConfirmed = answer.trim().length > 0;
+    return answer;
   }
 
   const call = async (call: ToolCall): Promise<string> => {
+    if (call.name === "scan_source" && state.phase !== "awaiting_scan") {
+      state.paused = true;
+      throw new Error("scan_source already completed; agent paused to prevent a duplicate scan loop");
+    }
+    if (state.phase === "awaiting_scan" && call.name !== "scan_source") {
+      return JSON.stringify({ ok: false, error: "scan_source is mandatory before any other action" });
+    }
+    if (
+      state.phase === "awaiting_baseline_confirmation" &&
+      call.name !== "inspect_project" &&
+      call.name !== "search_knowledge"
+    ) {
+      return JSON.stringify({ ok: false, error: "Present the structured product baseline and wait for user confirmation before proceeding" });
+    }
     switch (call.name) {
+      case "scan_source":
+        return scanSource();
       case "list_artifacts": {
         const pack = ctx.pack;
         const questions = artifactQuestions([
@@ -713,7 +1022,62 @@ function createExecutor(opts: AssistOptions, ctx: AgentContext, state: AgentStat
       case "draft_document":
         return draft(String(call.arguments.artifact));
       case "ask_user":
-        return askUser(String(call.arguments.question), call.arguments.options as string[] | undefined);
+        return askUser(String(call.arguments.question), call.arguments.options);
+      case "search_knowledge": {
+        const query = String(call.arguments.query ?? "").slice(0, 500);
+        say(`🔎 Knowledge search: ${query || "(empty)"}`);
+        return knowledge.search(query, {
+          ...(call.arguments.framework !== undefined && { framework: String(call.arguments.framework) }),
+          ...(call.arguments.pillar !== undefined && { pillar: String(call.arguments.pillar) }),
+          ...(call.arguments.limit !== undefined && { limit: Number(call.arguments.limit) }),
+        });
+      }
+      case "inspect_project":
+        say("🧭 Reviewed the local product-understanding snapshot");
+        {
+          const findings = FindingsFile.parse(JSON.parse(await readFile(ctx.findingsPath, "utf-8")));
+          return (await inspectProject(opts.scanPath, findings.discovered?.personal_data.length ?? 0)).summary;
+        }
+      case "list_project_files": {
+        const inventory = await inspectProject(opts.scanPath);
+        const contains = typeof call.arguments.contains === "string"
+          ? call.arguments.contains.trim().toLowerCase()
+          : "";
+        const matching = contains.length > 0
+          ? inventory.paths.filter((path) => path.toLowerCase().includes(contains))
+          : inventory.paths;
+        const offset = typeof call.arguments.offset === "number" && call.arguments.offset >= 0
+          ? Math.floor(call.arguments.offset)
+          : 0;
+        const requestedLimit = typeof call.arguments.limit === "number" ? Math.floor(call.arguments.limit) : 80;
+        const limit = Math.max(1, Math.min(80, requestedLimit));
+        const files = matching.slice(offset, offset + limit);
+        say(`Listed ${files.length} of ${matching.length} matching project files`);
+        return JSON.stringify({
+          files,
+          total: matching.length,
+          offset,
+          next_offset: offset + files.length < matching.length ? offset + files.length : null,
+          filter: contains || null,
+        });
+      }
+      case "inspect_project_file": {
+        const path = String(call.arguments.path ?? "");
+        if (!path || path.includes("\0")) return JSON.stringify({ ok: false, error: "a repository-relative file path is required" });
+        try {
+          say(`Reviewed project file: ${path}`);
+          return await inspectProjectFile(opts.scanPath, path);
+        } catch (error) {
+          const inventory = await inspectProject(opts.scanPath);
+          return JSON.stringify({
+            ok: false,
+            error: error instanceof Error ? error.message : String(error),
+            valid_paths: inventory.paths.slice(0, 80),
+            valid_paths_truncated: inventory.paths.length > 80,
+            action: "do not retry this path; choose a file from valid_paths or continue with the evidence already available",
+          });
+        }
+      }
       case "finish":
         say("🏁 Finishing session");
         state.finished = true;
@@ -725,6 +1089,73 @@ function createExecutor(opts: AssistOptions, ctx: AgentContext, state: AgentStat
   };
 
   return { call, state };
+}
+
+function normalizeUserOptions(raw: unknown): string[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const options = raw
+    .filter((option): option is string => typeof option === "string")
+    .map((option) => option.trim())
+    .filter((option) => option.length > 0);
+  const unique = [...new Set(options)];
+  return unique.length >= MIN_USER_OPTIONS && unique.length <= MAX_USER_OPTIONS ? unique : undefined;
+}
+
+function renderMultipleChoice(questionText: string, options: string[]): string {
+  return [
+    questionText.trim(),
+    "",
+    ...options.map((option, index) => `[${index + 1}] ${option}`),
+    "",
+    "Choose one number, or type the answer exactly.",
+  ].join("\n");
+}
+
+async function readUserReply(opts: AssistOptions, promptText: string): Promise<string> {
+  if (!opts.rl) return "No interactive input is available. Continue with evidence already present.";
+  if (promptText) opts.out(`\n${questionBlock(promptText)}`);
+  const reply = (await opts.rl.question(question("  ANSWER > "))).trim();
+  if (reply) opts.out(user(`  › ${reply}`));
+  return reply;
+}
+
+interface UserChoice {
+  value: string;
+  label: string;
+}
+
+async function readChoice(opts: AssistOptions, promptText: string, choices: UserChoice[]): Promise<string> {
+  const rendered = renderMultipleChoice(promptText, choices.map((choice) => choice.label));
+  opts.out(`\n${questionBlock(rendered)}`);
+  const reply = (await readUserReply(opts, "")).trim();
+  const index = Number.parseInt(reply, 10);
+  if (Number.isInteger(index) && index >= 1 && index <= choices.length) return choices[index - 1]!.value;
+  const matched = choices.find((choice) => choice.label.toLowerCase() === reply.toLowerCase());
+  return matched?.value ?? reply.toLowerCase();
+}
+
+async function completeReportOrPause(
+  opts: AssistOptions,
+  ctx: AgentContext,
+  documentsPath: string,
+  resumePath: string,
+  messages: ChatMessage[],
+  state: AgentState,
+): Promise<void> {
+  const answer = opts.rl
+    ? await readChoice(opts, "What would you like to do with this assessment?", [
+        { value: "yes", label: "Generate the final report" },
+        { value: "no", label: "Pause before generating the report" },
+      ])
+    : "yes";
+  if (!["y", "yes", "confirm"].includes(answer)) {
+    state.paused = true;
+    await persistState(resumePath, messages, state, ctx);
+    opts.out("Paused before HTML report generation. Re-run with --resume when you are ready.");
+    return;
+  }
+  await finalize(opts, ctx, documentsPath);
+  await clearState(resumePath);
 }
 
 function renderDraft(rubric: Awaited<ReturnType<typeof loadRubric>>): string {

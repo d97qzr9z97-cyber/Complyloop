@@ -41,7 +41,7 @@ export async function createLocalModelClient(opts: LocalModelClientOptions): Pro
   // The runtime is not shipped with the CLI; ./runtime.ts finds it or throws a
   // RuntimeMissingError naming `complyloop model install`.
   const nodeLlamaCpp = await loadLlamaRuntime();
-  const llama = await nodeLlamaCpp.getLlama();
+  const llama = await nodeLlamaCpp.getLlama({ logLevel: "error" });
   const model = await llama.loadModel({ modelPath: opts.modelPath });
   const grammar = await llama.createGrammarForJsonSchema(REPLY_SCHEMA);
 

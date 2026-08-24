@@ -141,15 +141,15 @@ describe("runDocs", () => {
     ).rejects.toThrow(/single document/);
   });
 
-  test("the summary states the rubric is draft and that a human outranks it", async () => {
+  test("the summary states the checklist is under review and that a human can change it", async () => {
     const result = await runDocs({
       paths: [STRONG],
       documentsPath: join(await tmp(), "documents.json"),
       client: "acme",
       analyzedAt: AT,
     });
-    expect(result.summary).toContain("rubric DRAFT");
-    expect(result.summary).toContain("a human review outranks this");
+    expect(result.summary).toContain("checklist under review");
+    expect(result.summary).toContain("a human review can change this result");
     // §8.1 language discipline.
     expect(result.summary.toLowerCase()).not.toContain("compliant");
   });

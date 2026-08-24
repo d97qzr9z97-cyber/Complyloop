@@ -197,6 +197,23 @@ describe("runWizard — the no-args guided flow", () => {
     await runWizard({ ...base(dir), rl: scriptedRl(["y", "y", "y", "", "n"]) });
     expect(printed().toLowerCase()).not.toContain("compliant");
   });
+
+  test("AI mode is an explicit first-class wizard choice", async () => {
+    const dir = await tmpDir();
+    let received: { localModel: string | undefined; autonomous: boolean } | undefined;
+    await runWizard({
+      ...base(dir),
+      mode: "ai",
+      assist: async (options) => {
+        received = { localModel: options.localModel, autonomous: options.autonomous };
+        options.out("AI session started");
+      },
+      rl: scriptedRl([]),
+    });
+
+    expect(received).toEqual({ localModel: "qwen3-4b-instruct-q4_k_m", autonomous: true });
+    expect(printed()).toContain("AI session started");
+  });
 });
 
 describe("KNOWN_FRAMEWORKS registry", () => {

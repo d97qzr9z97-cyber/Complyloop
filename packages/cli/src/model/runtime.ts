@@ -48,12 +48,17 @@ export interface Llama {
   createGrammarForJsonSchema(schema: unknown): Promise<unknown>;
 }
 
+export interface LlamaOptions {
+  logLevel?: "disabled" | "fatal" | "error" | "warn" | "info" | "log" | "debug";
+}
+
 export interface LlamaRuntime {
-  getLlama: () => Promise<Llama>;
+  getLlama: (options?: LlamaOptions) => Promise<Llama>;
   resolveModelFile: (uri: string, cacheDir: string) => Promise<string>;
   LlamaChatSession: new (opts: { contextSequence: unknown }) => {
     prompt: (prompt: string, opts?: Record<string, unknown>) => Promise<string>;
   };
+  QwenChatWrapper?: new (opts?: { thoughts?: "auto" | "discourage" }) => unknown;
 }
 
 /** Where `complyloop model install` puts the runtime. Sibling of the model

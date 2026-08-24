@@ -40,15 +40,20 @@ from anywhere), run once after install:
 pnpm --filter @complyloop/cli link --global
 ```
 
-**Just run `complyloop`.** With no arguments it explains the two modes and asks only
-yes/no:
+**Just run `complyloop`.** With no arguments it confirms the project folder, lets you
+choose a guided or quick assessment, and then starts the selected flow:
 
-- **Dry run** — scans your code and hands you a readiness report. Fast, fully
-  automatic.
-- **AI agent** — a private model runs on your machine and guides you step by step,
-  confirms which documents you hold, and drafts the ones you're missing. If the model
-  isn't on your machine yet, it downloads automatically (one-time, fully offline
-  afterwards). You never name or choose a model — that's baked in.
+- **Guided assessment** — the local agent scans your code, explains the product signals
+  it found, pauses for confirmation, shows the readiness score, and asks about relevant
+  evidence documents one at a time. It asks before recording a document, drafting an
+  evidence artifact, or generating the final report.
+- **Quick assessment** — runs the deterministic scan and score path without the guided
+  conversation.
+
+The guided assessment uses the baked-in local model. If it is not on your machine yet,
+ComplyLoop downloads it once (2.50 GB) and runs it locally afterwards. You never need to
+choose a model. The agent's model verdicts are capped at `partial`; only a human can
+certify a document as fully evidenced.
 
 The lower-level commands, once installed as a binary:
 
@@ -59,22 +64,22 @@ complyloop docs <file...>   # read compliance documents against their rubric
 complyloop report           # full HTML/PDF report (EN + AR)
 ```
 
-`assist` is the conversational agent. Without a model it's a dry run (scan → score →
-report); with a local model it clarifies findings, confirms the documents you hold, and
-drafts the ones you're missing:
+`assist` is the lower-level conversational agent. It runs autonomously between explicit
+user questions, while keeping the same safety checkpoints as the guided onboarding:
 
 ```bash
-complyloop assist . --local-model <alias>              # conversational pass (add --autonomous)
-complyloop assist . --resume                          # continue a paused session from its checkpoint
-complyloop assist . --local-model <alias> --watch      # re-run the agent whenever the repo changes
-complyloop assist . --large                            # extra spacing for narrow terminals
+complyloop assist . --local-model <alias>       # guided local-model assessment
+complyloop assist . --resume                    # continue a paused session
+complyloop assist . --watch                     # re-run when the repo changes
+complyloop assist . --large                     # extra spacing for narrow terminals
 ```
 
 A session checkpoints to `.complyloop/assist-state.json` every turn, so `--resume` picks
-up where a turn-cap or Ctrl-C left off, and `--watch` loops continuously without re-scanning
-from scratch. Resume refuses to continue if `documents.json` changed since the checkpoint.
-Watch debounces bursts of file changes and always runs autonomously. Neither mutates evidence
-in the background beyond what the agent itself records.
+up after a user pause, turn cap, or interruption. Resume refuses to continue if the source
+findings or `documents.json` changed since the checkpoint. `--watch` debounces bursts of
+file changes and runs the agent autonomously without re-scanning unchanged evidence.
+Neither mode mutates evidence in the background beyond what the agent itself records after
+the required user confirmation.
 
 A scan alone evidences only ~13% of the SDAIA framework — most controls are satisfied
 by documents, not code. The tool withholds the headline score below 50% coverage and

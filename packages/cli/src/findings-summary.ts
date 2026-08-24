@@ -62,14 +62,14 @@ function contextPhrase(counts: FindingsSummaryCounts): string {
 /** Render a multi-line summary suitable for terminal output. */
 export function renderFindingsSummary(counts: FindingsSummaryCounts): string {
   const lines: string[] = [
-    "What this file contains",
-    `  Scan of ${counts.repo_label} — ${counts.file_count} file(s), ${counts.systems} AI system(s)`,
-    `  ${counts.findings} control-mapped finding(s)${severityPhrase(counts)}`,
-    `  ${counts.personal_data_signals} personal-data signal(s)`,
-    `  ${counts.document_candidates} document candidate(s)`,
+    "What we found",
+    `  Project reviewed: ${counts.repo_label} — ${counts.file_count} file(s), ${counts.systems} AI-enabled area(s)`,
+    `  ${counts.findings} potential issue(s) linked to assessment requirements${severityPhrase(counts)}`,
+    `  ${counts.personal_data_signals} possible personal-information signal(s)`,
+    `  ${counts.document_candidates} possible governance document(s) found`,
     `  ${contextPhrase(counts)}`,
     "",
-    "What this file does NOT contain",
+    "What stays private",
     "  Source code beyond the optional context lines above.",
     "  Full files, credentials, or business logic.",
     "  Any upload, telemetry, or analytics payload.",

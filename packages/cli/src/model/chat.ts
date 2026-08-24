@@ -11,7 +11,7 @@
  * and the scripted fake used in tests. */
 
 import type { ModelClient } from "@complyloop/docanalysis";
-import { loadLlamaRuntime } from "./runtime.js";
+import { loadLlamaRuntime, type LlamaRuntime } from "./runtime.js";
 
 export type ChatRole = "system" | "user" | "assistant" | "tool";
 
@@ -54,6 +54,8 @@ export interface ChatResult {
 
 export interface ChatClient {
   chat(opts: { messages: ChatMessage[]; tools: Tool[] }): Promise<ChatResult>;
+  /** Test/adapter seam for clients that model the production first-turn scan. */
+  modelLed?: boolean;
   /** Optional seam for injected clients (tests, alternate backends). The agent
    *  wiring calls this with the real tool executor and shared state, mirroring
    *  how `createLocalChatClient` receives `callTool` + `state`. A client that
@@ -65,7 +67,11 @@ export interface ChatClient {
 
 export interface AgentState {
   finished: boolean;
+  paused?: boolean;
+  requiresUserConfirmation?: boolean;
+  userConfirmed?: boolean;
   lastSummary?: string;
+  phase?: "awaiting_scan" | "awaiting_scan_confirmation" | "awaiting_baseline_confirmation" | "active" | "awaiting_report_confirmation";
 }
 
 export interface LocalChatClientOptions {
@@ -77,6 +83,9 @@ export interface LocalChatClientOptions {
   temperature?: number;
   seed?: number;
   contextSize?: number;
+  /** Bound local generation so a tool-selection turn cannot spend minutes in
+   * hidden reasoning before invoking the first required tool. */
+  maxTokens?: number;
 }
 
 /** Build a node-llama-cpp-backed chat client. Tool calls happen inside the
@@ -89,17 +98,21 @@ export function createLocalChatClient(opts: LocalChatClientOptions): ChatClient 
   // only the delta rather than replaying the whole conversation.
   let sent = 0;
 
-  function toNlcTools(tools: Tool[]) {
-    return tools.map((t) => ({
-      type: "function" as const,
-      function: {
-        name: t.name,
-        description: t.description,
-        parameters: t.parameters as unknown,
-      },
-      handler: async (args: Record<string, unknown>) =>
-        opts.callTool({ id: "", name: t.name, arguments: args }),
-    }));
+  function toNlcFunctions(tools: Tool[]): Record<string, unknown> {
+    // node-llama-cpp 3.x expects a name-keyed `functions` map. The OpenAI
+    // `tools: [{ type, function: ... }]` envelope is not consumed by
+    // LlamaChatSession and causes small models to print/repeat tool names.
+    return Object.fromEntries(
+      tools.map((t) => [
+        t.name,
+        {
+          description: t.description,
+          params: t.parameters,
+          handler: async (args: Record<string, unknown>) =>
+            opts.callTool({ id: "", name: t.name, arguments: args }),
+        },
+      ]),
+    );
   }
 
   let systemFolded = false;
@@ -108,19 +121,30 @@ export function createLocalChatClient(opts: LocalChatClientOptions): ChatClient 
     async chat({ messages, tools }) {
       const nodeLlamaCpp = await loadLlamaRuntime();
       if (session === undefined) {
-        const llama = await nodeLlamaCpp.getLlama();
+        // Keep native llama.cpp diagnostics out of the business-facing
+        // conversation. Errors still surface through the normal failure path;
+        // warnings such as tokenizer metadata do not help the user decide.
+        const llama = await nodeLlamaCpp.getLlama({ logLevel: "error" });
         const model = await llama.loadModel({ modelPath: opts.modelPath });
         const context = await model.createContext({ contextSize: opts.contextSize ?? 16384 });
         // Structural type, not the real package — see ./runtime.ts.
         const LlamaChatSession = (nodeLlamaCpp as unknown as {
-          LlamaChatSession: new (o: { contextSequence: unknown }) => {
+          LlamaChatSession: new (o: { contextSequence: unknown; chatWrapper?: unknown }) => {
             prompt: (text: string, o?: Record<string, unknown>) => Promise<string>;
           };
         }).LlamaChatSession;
-        session = new LlamaChatSession({ contextSequence: context.getSequence() });
+        const QwenChatWrapper = (nodeLlamaCpp as { QwenChatWrapper?: LlamaRuntime["QwenChatWrapper"] }).QwenChatWrapper;
+        const chatWrapper = QwenChatWrapper ? new QwenChatWrapper({ thoughts: "discourage" }) : undefined;
+        session = new LlamaChatSession({
+          contextSequence: context.getSequence(),
+          ...(chatWrapper !== undefined && { chatWrapper }),
+        });
       }
 
-      const nlcTools = toNlcTools(tools);
+      const availableTools = opts.state.phase === "awaiting_scan"
+        ? tools.filter((tool) => tool.name === "scan_source")
+        : tools;
+      const nlcFunctions = toNlcFunctions(availableTools);
       const sys = messages.find((x) => x.role === "system");
       let lastText = "";
       for (let i = sent; i < messages.length; i++) {
@@ -135,7 +159,18 @@ export function createLocalChatClient(opts: LocalChatClientOptions): ChatClient 
         const isLast = i === messages.length - 1;
         lastText = await session.prompt(
           text,
-          isLast ? { tools: nlcTools, temperature: opts.temperature ?? 0, seed: opts.seed ?? 1 } : {},
+            isLast
+              ? {
+                  functions: nlcFunctions,
+                  maxParallelFunctionCalls: 1,
+                  maxTokens: opts.state.phase === "awaiting_scan" ? 64 : opts.maxTokens ?? 768,
+                  temperature: opts.temperature ?? 0,
+                  seed: opts.seed ?? 1,
+                  // Qwen3 defaults to an extended thinking segment. Tool
+                  // selection is orchestration, not a reasoning task.
+                  budgets: { thoughtTokens: 0, commentTokens: 0 },
+                }
+              : {},
         );
       }
       sent = messages.length;

@@ -169,13 +169,13 @@ export function renderDocsSummary(
     lines.push(
       `${a.source}`,
       `  → ${a.artifact_type}: ${a.state} · ${VERDICT_LABEL[a.state] ?? a.state}`,
-      `    ${met}/${a.judge.criteria.length} criteria evidenced · rubric ${a.artifact_type}@${a.rubric_version}` +
-        (a.rubric_status !== "reviewed" ? " (rubric DRAFT — not yet signed off by a compliance reviewer)" : ""),
+      `    ${met}/${a.judge.criteria.length} review items supported · review checklist ${a.artifact_type}@${a.rubric_version}` +
+        (a.rubric_status !== "reviewed" ? " (checklist under review — not yet signed off by a compliance reviewer)" : ""),
     );
     if (a.judge.missing_required.length > 0)
       lines.push(`    missing required: ${a.judge.missing_required.join(", ")}`);
     // The analyzer's own limits, stated where the verdict is read.
-    lines.push(`    judged by ${a.judge.analyzer} — a human review outranks this and can change it`);
+    lines.push(`    reviewed by ${a.judge.analyzer} — a human review can change this result`);
   }
   for (const s of skipped) lines.push(`skipped ${s.path}`, `  ${s.reason}`);
   if (analyses.length === 0 && skipped.length === 0) lines.push("no documents analyzed.");

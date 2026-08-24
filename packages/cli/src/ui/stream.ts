@@ -42,7 +42,7 @@ export async function streamAI(
   text: string,
   opts: { tty: boolean; out: (s: string) => void; large?: boolean },
 ): Promise<void> {
-  const trimmed = text.trim();
+  const trimmed = cleanAssistantText(text).trim();
   if (!trimmed) return;
   if (!opts.tty) {
     opts.out(ai(trimmed));
@@ -59,4 +59,16 @@ export async function streamAI(
     }
   }
   process.stdout.write("\n");
+}
+
+/** Remove model protocol fragments that are useful to the runtime but not to
+ * the person using the assessment. Small local models sometimes echo the tool
+ * envelope (`<tool_call>`, JSON arguments) before node-llama-cpp consumes it. */
+export function cleanAssistantText(text: string): string {
+  return text
+    .replace(/<tool_call>[\s\S]*?<\/tool_call>/gi, "")
+    .replace(/^\s*\{\s*["']name["']\s*:\s*[\s\S]*?\}\s*$/gim, "")
+    .replace(/^\s*<\/?tool_call>\s*$/gim, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 }

@@ -1,7 +1,8 @@
-import { mkdtemp, readFile, writeFile, cp, mkdir } from "node:fs/promises";
+import { mkdtemp, readFile, writeFile, cp, mkdir, rm } from "node:fs/promises";
 import { existsSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type * as readline from "node:readline/promises";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test, vi } from "vitest";
 import { runAssist } from "../src/assist.js";
@@ -19,6 +20,16 @@ class ScriptedChatClient implements ChatClient {
   async chat(): Promise<ChatResult> {
     const r = this.script[this.i++] ?? { message: "done" };
     return r;
+  }
+}
+
+class ContinuationClient implements ChatClient {
+  readonly prompts: string[][] = [];
+  private i = 0;
+  async chat({ messages }: { messages: import("../src/model/chat.js").ChatMessage[] }): Promise<ChatResult> {
+    this.prompts.push(messages.map((m) => `${m.role}:${m.content}`));
+    if (this.i++ === 0) return { message: "I scanned the project and will continue." };
+    return { finish: { summary: "Finished after continuing autonomously." } };
   }
 }
 
@@ -52,6 +63,32 @@ class LocalLoopChatClient implements ChatClient {
   }
 }
 
+class ModelLedChatClient implements ChatClient {
+  readonly modelLed = true;
+  private callTool: (call: ToolCall) => Promise<string> = () => Promise.resolve("");
+  private first = true;
+
+  constructor(private readonly finishAfterScan = true) {}
+
+  bindExecutor(call: (call: ToolCall) => Promise<string>): void {
+    this.callTool = call;
+  }
+
+  async chat({ messages }: { messages: import("../src/model/chat.js").ChatMessage[] }): Promise<ChatResult> {
+    if (this.first) {
+      this.first = false;
+      expect(messages.at(-1)?.content).toContain("Call scan_source now");
+      await this.callTool({ id: "scan", name: "scan_source", arguments: {} });
+      return { message: "I scanned the source locally and will continue." };
+    }
+    if (this.finishAfterScan) {
+      await this.callTool({ id: "finish", name: "finish", arguments: { summary: "Scan complete." } });
+      return { message: "done" };
+    }
+    return { message: "Waiting for the next step." };
+  }
+}
+
 async function copyFixture(): Promise<string> {
   const dir = await mkdtemp(join(tmpdir(), "complyloop-assist-"));
   await cp(FIXTURE, dir, { recursive: true });
@@ -78,6 +115,78 @@ describe("runAssist — dry run (no model)", () => {
 });
 
 describe("runAssist — conversational agent", () => {
+  test("production AI flow lets the model initiate the source scan", async () => {
+    const dir = await copyFixture();
+    const client = new ModelLedChatClient();
+    await runAssist({
+      scanPath: dir,
+      assessedAt: "2026-07-29T00:00:00.000Z",
+      client: "acme",
+      localModel: "scripted",
+      autonomous: true,
+      tty: false,
+      out: () => {},
+      chatClient: client,
+    });
+
+    expect(existsSync(join(dir, ".complyloop", "findings.json"))).toBe(true);
+    expect(existsSync(join(dir, ".complyloop", "findings-report.html"))).toBe(true);
+  });
+
+  test("requires user confirmation after the model presents the baseline", async () => {
+    const dir = await copyFixture();
+    const out: string[] = [];
+    const rl = {
+      question: async () => "yes",
+      close: () => {},
+    } as unknown as readline.Interface;
+    await runAssist({
+      scanPath: dir,
+      assessedAt: "2026-07-29T00:00:00.000Z",
+      client: "acme",
+      localModel: "scripted",
+      autonomous: true,
+      tty: false,
+      rl,
+      out: (s) => out.push(s),
+      chatClient: new ModelLedChatClient(),
+    });
+
+    expect(out.join("\n")).toContain("Is this summary of your product accurate?");
+    expect(out.join("\n")).toContain("[1] Yes — continue to the readiness review");
+  });
+
+  test("refuses to resume when source files changed after the scan", async () => {
+    const dir = await copyFixture();
+    await rm(join(dir, ".complyloop"), { recursive: true, force: true });
+    await runAssist({
+      scanPath: dir,
+      assessedAt: "2026-07-29T00:00:00.000Z",
+      client: "acme",
+      localModel: "scripted",
+      autonomous: true,
+      tty: false,
+      out: () => {},
+      chatClient: new ModelLedChatClient(false),
+    });
+    expect(existsSync(join(dir, ".complyloop", "assist-state.json"))).toBe(true);
+    await writeFile(join(dir, "source-changed.ts"), "export const changed = true;\n");
+
+    await expect(
+      runAssist({
+        scanPath: dir,
+        assessedAt: "2026-07-29T00:00:00.000Z",
+        client: "acme",
+        localModel: "scripted",
+        autonomous: true,
+        resume: true,
+        tty: false,
+        out: () => {},
+        chatClient: new ModelLedChatClient(),
+      }),
+    ).rejects.toThrow(/source files changed/);
+  });
+
   test("records a held document as declared/partial (never satisfied) and re-scores", async () => {
     const dir = await copyFixture();
     const documentsPath = join(dir, ".complyloop", "documents.json");
@@ -105,6 +214,90 @@ describe("runAssist — conversational agent", () => {
     // A declaration can never reach satisfied (§0.3.6).
     expect(entry!.state).not.toBe("satisfied");
     expect(out.join("\n")).toMatch(/report:/);
+  });
+
+  test("asks user questions as explicit multiple choice", async () => {
+    const dir = await copyFixture();
+    const out: string[] = [];
+    const answers: string[] = [];
+    const rl = {
+      question: async (prompt: string) => {
+        answers.push(prompt);
+        return "2";
+      },
+      close: () => {},
+    } as unknown as readline.Interface;
+
+    await runAssist({
+      scanPath: dir,
+      assessedAt: "2026-07-29T00:00:00.000Z",
+      client: "acme",
+      localModel: "scripted",
+      autonomous: true,
+      tty: false,
+      rl,
+      out: (s) => out.push(s),
+      chatClient: new ScriptedChatClient([
+        toolCall("ask_user", {
+          question: "How is the AI output reviewed before it reaches a customer?",
+          options: ["A person reviews every output", "A person reviews only exceptions", "I'm not sure"],
+        }),
+        { finish: { summary: "Captured the review approach." } },
+      ]),
+    });
+
+    expect(out.join("\n")).toContain("[1] A person reviews every output");
+    expect(out.join("\n")).toContain("[2] A person reviews only exceptions");
+    expect(out.join("\n")).toContain("[3] I'm not sure");
+    expect(out.join("\n")).toContain("Choose one number, or type the answer exactly.");
+    expect(answers).toContain("  ANSWER > ");
+  });
+
+  test("rejects a free-form ask_user call instead of prompting the user", async () => {
+    const dir = await copyFixture();
+    const out: string[] = [];
+    const prompts: string[] = [];
+    const rl = {
+      question: async (prompt: string) => {
+        prompts.push(prompt);
+        return "anything";
+      },
+      close: () => {},
+    } as unknown as readline.Interface;
+
+    await runAssist({
+      scanPath: dir,
+      assessedAt: "2026-07-29T00:00:00.000Z",
+      client: "acme",
+      localModel: "scripted",
+      autonomous: true,
+      tty: false,
+      rl,
+      out: (s) => out.push(s),
+      chatClient: new ScriptedChatClient([
+        toolCall("ask_user", { question: "Describe your architecture." }),
+        { finish: { summary: "No question was asked." } },
+      ]),
+    });
+
+    expect(prompts.some((prompt) => prompt.includes("Describe your architecture."))).toBe(false);
+    expect(out.join("\n")).not.toContain("Describe your architecture.");
+  });
+
+  test("continues after ordinary assistant text without forcing an extra user reply", async () => {
+    const dir = await copyFixture();
+    const client = new ContinuationClient();
+    await runAssist({
+      scanPath: dir,
+      assessedAt: "2026-07-29T00:00:00.000Z",
+      client: "acme",
+      localModel: "scripted",
+      autonomous: false,
+      tty: false,
+      out: () => {},
+      chatClient: client,
+    });
+    expect(client.prompts[1]?.some((m) => /continue autonomously/i.test(m))).toBe(true);
   });
 
   test("drafts a missing document to the drafts directory", async () => {

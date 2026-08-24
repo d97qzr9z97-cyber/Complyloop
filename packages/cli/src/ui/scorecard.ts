@@ -245,20 +245,20 @@ function renderStartHint(
       c.open_reason === "confirmed_gap" &&
       (byId.get(c.id)?.satisfied_by.detectors.length ?? 0) > 0,
   ).length;
-  const head = bold("Where to start");
+  const head = bold("What to do first");
   const rows = [
-    `  ${color.cyan("1.")} Answer the evidence questions — ${bold(String(unassessed))} controls are unassessed, not failed`,
+    `  ${color.cyan("1.")} Tell us which documents you already hold — ${bold(String(unassessed))} requirements are not reviewed yet`,
     // Phrased as the standing rule, not a claim about today's number: with a
     // raw score under 49 the cap is not what is holding anything down.
-    `  ${color.cyan("2.")} Close ${bold(String(gates))} open gate${gates === 1 ? "" : "s"} — the score cannot exceed ${GATE_CAP} until they close`,
-    `  ${color.cyan("3.")} Fix ${bold(String(confirmedCode))} confirmed code finding${confirmedCode === 1 ? "" : "s"} from the scan`,
+    `  ${color.cyan("2.")} Address ${bold(String(gates))} critical requirement${gates === 1 ? "" : "s"} — the readiness indicator cannot exceed ${GATE_CAP} until they are addressed`,
+    `  ${color.cyan("3.")} Resolve ${bold(String(confirmedCode))} confirmed project issue${confirmedCode === 1 ? "" : "s"} from the review`,
   ];
   const out = `${head}\n${rows.join("\n")}`;
   return colored ? out : stripAnsi(out);
 }
 
 function renderPillars(a: AssessmentResult, pack: FrameworkPack, colored: boolean): string {
-  const head = bold("Pillars");
+  const head = bold("Assessment areas");
   const rows = a.pillars.map((p) => {
     const width = 24;
     const filled = Math.round((p.score / 100) * width);

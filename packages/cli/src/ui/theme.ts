@@ -38,6 +38,16 @@ export const highlight = c.cyan;
  *  visually separate from the agent's purple statements and the gray tool steps. */
 export const question = c.yellow;
 
+/** Questions stay obvious when color is disabled by using a labelled block. */
+export function questionBlock(text: string): string {
+  const body = text.trim().split("\n").map((line) => `  │ ${line}`).join("\n");
+  return [
+    question("  ┌─ QUESTION ─────────────────────────────────────────────"),
+    question(body),
+    question("  └───────────────────────────────────────────────────────"),
+  ].join("\n");
+}
+
 /** True when ANSI escapes will actually reach the terminal. picocolors
  *  respects NO_COLOR / CI / non-TTY; we expose the same predicate so the
  *  progress bar and brand header can gate themselves independently. */
