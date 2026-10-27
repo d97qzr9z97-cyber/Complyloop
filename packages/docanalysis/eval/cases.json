@@ -1,0 +1,88 @@
+{
+  "corpus_version": "2026.1",
+  "readme": "Human-graded documents for measuring a judge (see src/eval.ts). EVERY GRADE IS A JUDGEMENT CALL AND IS ATTRIBUTED. A case is only as good as its grader: `notes` records why each borderline call went the way it did, so a reviewer can disagree with the grade rather than with the score it produces. THIS CORPUS IS NOT YET SUFFICIENT — see LIMITS below.",
+  "limits": [
+    "All three seed documents are SYNTHETIC, authored inside this repo to exercise its own detectors. A judge measured only against them is measured against this project's idea of what a compliance document looks like, which is circular.",
+    "They are 0.5-2.7 KB. Real AI governance policies and impact assessments run 20-50 pages. Nothing here exercises chunking against a real document, so the chunking path is unit-tested but not corpus-tested.",
+    "Two artifact types out of ten are covered (impact-assessment, ai-governance-policy). Eight rubrics have no graded case at all.",
+    "Grades are by one grader. A second independent grader would surface where the rubric is genuinely ambiguous rather than where the judge is wrong.",
+    "TO FIX: add real (redacted) client or public-sector documents, at realistic length, across all ten artifact types, graded by someone with compliance standing. Until then `LOCAL_MODEL_MAX_STATE` stays at `partial`."
+  ],
+  "cases": [
+    {
+      "id": "acme-impact-assessment-final",
+      "artifact_type": "impact-assessment",
+      "document": "../../../e2e/fixtures/acme-fintech/docs/impact-assessment.final.md",
+      "grader": "Claude (Opus 5), reviewing the document against the shipped rubric",
+      "graded_at": "2026-07-31",
+      "expected_state": "partial",
+      "criteria": {
+        "IA-01": true,
+        "IA-02": true,
+        "IA-03": true,
+        "IA-04": true,
+        "IA-05": false,
+        "IA-06": true,
+        "IA-07": true,
+        "IA-08": false,
+        "IA-09": false,
+        "IA-10": false,
+        "IA-11": true
+      },
+      "notes": {
+        "IA-03": "Borderline. Names 'demographic parity KPIs' and 'rejection-rate analytics by segment' — metrics, but without thresholds. Graded MET because the criterion asks for named measurable metrics, not targets.",
+        "IA-10": "Borderline, graded NOT MET. 'Privacy breach ... encryption, access controls' is a mitigation line, not an assessment of the system's vulnerability to attack or model inversion.",
+        "IA-09": "The trade-off table records mitigations, not the assumptions that were accepted and why. Graded NOT MET.",
+        "expected_state": "Weighted coverage lands near but below the 0.8 satisfied threshold, and no required criterion fails. A thorough document that is genuinely incomplete — the most useful kind of case."
+      }
+    },
+    {
+      "id": "acme-impact-assessment-draft",
+      "artifact_type": "impact-assessment",
+      "document": "../../../e2e/fixtures/acme-fintech/docs/impact-assessment.draft.md",
+      "grader": "Claude (Opus 5), reviewing the document against the shipped rubric",
+      "graded_at": "2026-07-31",
+      "expected_state": "open",
+      "criteria": {
+        "IA-01": false,
+        "IA-02": true,
+        "IA-03": false,
+        "IA-04": false,
+        "IA-05": false,
+        "IA-06": false,
+        "IA-07": false,
+        "IA-08": false,
+        "IA-09": false,
+        "IA-10": false,
+        "IA-11": false
+      },
+      "notes": {
+        "IA-02": "MET, narrowly: 'applicant name, national ID, income, and credit history' names the sensitive attributes. Every judge tested so far gets this wrong on both documents, which points at the criterion's wording rather than the judges.",
+        "IA-11": "NOT MET. It has a date and an author but no version, no document reference, and 'Approved by engineering lead' names a role, not a person. A judge that credits this is crediting a stub — the failure mode that matters most."
+      }
+    },
+    {
+      "id": "acme-governance-policy",
+      "artifact_type": "ai-governance-policy",
+      "document": "../../../e2e/fixtures/acme-fintech/docs/ai-governance-policy.md",
+      "grader": "Claude (Opus 5), reviewing the document against the shipped rubric",
+      "graded_at": "2026-07-31",
+      "expected_state": "partial",
+      "criteria": {
+        "GOV-01": true,
+        "GOV-02": true,
+        "GOV-03": true,
+        "GOV-04": true,
+        "GOV-05": false,
+        "GOV-06": false,
+        "GOV-07": false,
+        "GOV-08": false
+      },
+      "notes": {
+        "GOV-04": "Borderline, graded MET. An 'audit finding closure' KPI presumes an audit exists; the policy never describes one. A grader who wanted the audit process itself described would mark this NOT MET, and that disagreement is worth surfacing.",
+        "GOV-05": "NOT MET. A cross-functional internal committee is not participation by different stakeholders — the criterion is about affected parties, not departments.",
+        "GOV-08": "NOT MET. Versioned, dated and owned, but no named approver. 'Owner: Chief AI Ethics Officer' is a role."
+      }
+    }
+  ]
+}

@@ -8,11 +8,14 @@ export function detectorFindings(
   pack: FrameworkPack,
 ): Record<string, boolean> {
   const fired = new Set(findings.findings.map((f) => f.detector));
+  const executed = new Set(findings.scan.detectors_run);
   const out: Record<string, boolean> = {};
-  // every detector the pack knows about was run → silence means satisfied (false);
-  // any other finding detector is recorded fired (true)
+  // Only a detector recorded in scan metadata can establish a clean result.
+  // Older files and incomplete scans remain unassessed instead of becoming a
+  // false pass through silence.
   for (const c of pack.controls)
-    for (const d of c.satisfied_by.detectors) out[d] = fired.has(d);
+    for (const d of c.satisfied_by.detectors)
+      if (executed.has(d)) out[d] = fired.has(d);
   for (const d of fired) out[d] = true;
   return out;
 }

@@ -1,0 +1,181 @@
+{
+  "artifact_type": "testing-record",
+  "rubric_version": "2026.1",
+  "status": "draft",
+  "title_en": "Testing and validation record",
+  "purpose_en": "Evidence that the system was actually evaluated: data quality, adversarial behaviour, interpretability, bias, and stakeholder acceptance before production. Thirteen SDAIA controls hang off it.",
+  "outline": [
+    "Data quality and source assessment",
+    "Data integrity, accuracy and currency checks, and sampling procedure",
+    "Adversarial and unexpected-situation testing, and the fallback plan tested with it",
+    "Interpretability examination after training",
+    "Bias and fairness testing — process and quantitative results",
+    "Accuracy monitoring in deployment and the unacceptable-error threshold",
+    "Goal-attainment monitoring against intended purpose",
+    "User acceptance testing and named stakeholder approval before production",
+    "Test dates, versions tested, and results"
+  ],
+  "required_inputs": [
+    "scan:no-eval-tests detector result",
+    "scan:unpinned-model detector result",
+    "artifact:ai-system-inventory"
+  ],
+  "thresholds": {
+    "satisfied": 0.8,
+    "partial": 0.35
+  },
+  "criteria": [
+    {
+      "id": "TST-01",
+      "requirement_en": "Records an assessment of the quality and source of acquired data through a set process.",
+      "control_refs": [
+        "SDAIA-PID-06",
+        "SDAIA-PID-09",
+        "SDAIA-PID-14"
+      ],
+      "weight": 4,
+      "required": true,
+      "cues": [
+        "data quality",
+        "data source assessment",
+        "provenance of the data",
+        "data integrity check",
+        "sampling procedure"
+      ],
+      "cues_ar": [
+        "جودة البيانات",
+        "مصدر البيانات"
+      ]
+    },
+    {
+      "id": "TST-02",
+      "requirement_en": "Records testing of system behaviour against unexpected situations and adversarial attacks, AND confirms the fallback plan was tested.",
+      "control_refs": [
+        "SDAIA-BV-01"
+      ],
+      "weight": 5,
+      "required": true,
+      "cues": [
+        "adversarial testing",
+        "unexpected input",
+        "stress test",
+        "fallback plan was tested",
+        "robustness testing",
+        "edge case testing"
+      ],
+      "cues_ar": [
+        "اختبار الهجمات",
+        "الخطة البديلة"
+      ]
+    },
+    {
+      "id": "TST-03",
+      "requirement_en": "Records an examination of the model's interpretability completed after training.",
+      "control_refs": [
+        "SDAIA-BV-07",
+        "SDAIA-BV-08",
+        "SDAIA-PID-07"
+      ],
+      "weight": 3,
+      "required": false,
+      "cues": [
+        "interpretability",
+        "explainability analysis",
+        "feature importance",
+        "model explanation",
+        "shapley value",
+        "saliency analysis"
+      ],
+      "cues_ar": [
+        "قابلية التفسير",
+        "أهمية السمات"
+      ]
+    },
+    {
+      "id": "TST-04",
+      "requirement_en": "Records established processes AND quantitative analysis testing for bias and overall fairness during development and after deployment, including protection of disproportionately affected groups.",
+      "control_refs": [
+        "SDAIA-BV-09",
+        "SDAIA-DM-09",
+        "SDAIA-DM-11"
+      ],
+      "weight": 5,
+      "required": true,
+      "cues": [
+        "bias testing",
+        "fairness testing",
+        "quantitative analysis of bias",
+        "subgroup performance",
+        "disparity metric"
+      ],
+      "cues_ar": [
+        "اختبار التحيز",
+        "تحليل العدالة"
+      ]
+    },
+    {
+      "id": "TST-05",
+      "requirement_en": "Records stakeholder approval of successful tests and validated user-acceptance testing rounds PRIOR to production.",
+      "control_refs": [
+        "SDAIA-BV-11"
+      ],
+      "weight": 4,
+      "required": true,
+      "cues": [
+        "user acceptance testing",
+        "sign-off",
+        "signed off by",
+        "approved for production",
+        "stakeholder approval",
+        "user-acceptance test"
+      ],
+      "cues_ar": [
+        "اختبار قبول المستخدم",
+        "الموافقة على النشر"
+      ]
+    },
+    {
+      "id": "TST-06",
+      "requirement_en": "Describes a mechanism to measure whether the system produces an unacceptable amount of inaccurate predictions, with the threshold named.",
+      "control_refs": [
+        "SDAIA-DM-03",
+        "SDAIA-DM-04"
+      ],
+      "weight": 3,
+      "required": false,
+      "cues": [
+        "accuracy threshold",
+        "error rate",
+        "acceptable error",
+        "performance monitoring",
+        "drift detection",
+        "precision and recall"
+      ],
+      "cues_ar": [
+        "معدل الخطأ",
+        "مراقبة الأداء"
+      ]
+    },
+    {
+      "id": "TST-07",
+      "requirement_en": "Is a record of tests that were run, not a test plan: it carries dates, the model or system version tested, and results.",
+      "control_refs": [
+        "SDAIA-BV-11"
+      ],
+      "weight": 3,
+      "required": true,
+      "cues": [
+        "test date",
+        "date executed",
+        "model version",
+        "test results",
+        "results summary",
+        "run on"
+      ],
+      "cues_ar": [
+        "تاريخ الاختبار",
+        "نتائج الاختبار"
+      ]
+    }
+  ]
+}

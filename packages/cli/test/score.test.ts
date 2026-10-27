@@ -41,14 +41,27 @@ describe("runScore — the §5 1.6 teaser on the SDAIA checklist pack", () => {
     expect(state("SDAIA-PID-03")).toBe("open"); // pii-in-prompt fired
     expect(state("SDAIA-BV-01")).toBe("open"); // no-eval-tests fired
 
-    // teaser: headline + zone + top 3 only (the paywall boundary)
-    expect(teaser).toContain(`Score ${assessment.score}/100 — RED · not tender-ready`);
-    expect(teaser).toContain("Capped by open gates: SDAIA-PD-03, SDAIA-PD-14");
+    // The teaser withholds the number, because scan-only coverage is 12.6% and
+    // §0 decided a score below SCOREABLE_MIN_COVERAGE is not published.
+    //
+    // This assertion previously read `Score 0/100 — RED · not tender-ready` and
+    // it was WRONG: it pinned the non-TTY path emitting exactly the number the
+    // gauge panel already withheld, so a piped or CI run told a first-time user
+    // their codebase scored zero when nobody had asked them anything yet. The
+    // engine was right all along — `assessment.coverage.scoreable` is false
+    // here — only this renderer ignored it.
+    expect(assessment.coverage!.scoreable).toBe(false);
+    expect(teaser).not.toContain("Score 0/100");
+    expect(teaser).not.toContain("not tender-ready");
+    expect(teaser).toMatch(/Not yet scoreable — \d+% of controls assessed/);
+    // A cap only binds a number that exists; claiming one beside a withheld
+    // score reads as "you scored 0 because of these gates".
+    expect(teaser).not.toContain("Capped by open gates");
     expect(teaser).toContain("methodology DRAFT");
     expect(teaser).toContain(`Top 3 of ${assessment.gap_plan.length} gaps:`);
     expect(teaser.split("\n").filter((l) => /^\s+\d\./.test(l))).toHaveLength(3);
     // gates rank first in the teaser
-    expect(teaser).toMatch(/1\.\s+\+\d+ pts — SDAIA-PD-(03|14)/);
+    expect(teaser).toMatch(/1\.\s+\+\d+(\.\d+)? pts — SDAIA-PD-(03|14)/);
   });
 
   test("a clean repo's scan flips scan controls satisfied and lifts the teaser", async () => {
@@ -97,27 +110,78 @@ describe("runScore — the §5 1.6 teaser on the SDAIA checklist pack", () => {
     expect(clean.assessment.gap_plan.length).toBeLessThan(dirty.assessment.gap_plan.length);
   });
 
-  test("intake answers flow through --intake and move intake-sourced controls", async () => {
+  test("declared documents flow through --documents and move their whole control cluster", async () => {
+    // Artifact-first (PLAN §0.5): one document answer moves every control that
+    // names it. SDAIA's 58 per-control questions are gone; this is the channel
+    // that replaced them.
     const dir = await mkdtemp(join(tmpdir(), "complyloop-"));
-    const intakePath = join(dir, "answers.json");
+    const documentsPath = join(dir, "documents.json");
     await writeFile(
-      intakePath,
+      documentsPath,
       JSON.stringify({
-        intake: "sdaia-intake",
-        intake_version: "2025.1",
         client: "acme-fintech",
-        answered_at: ASSESSED_AT,
-        answers: { "Q-PD-01": "yes", "Q-PD-05": "yes" },
+        assessed_at: ASSESSED_AT,
+        documents: { "human-oversight-procedure": "satisfied", "training-record": "satisfied" },
       }),
     );
     const { assessment } = await runScore({
       findingsPath: await fixtureFindingsPath(),
-      intakePath,
+      documentsPath,
       assessedAt: ASSESSED_AT,
     });
     const state = (id: string) => assessment.controls.find((c) => c.id === id)!.state;
-    expect(state("SDAIA-PD-01")).toBe("satisfied");
-    expect(state("SDAIA-PD-05")).toBe("satisfied");
+    expect(state("SDAIA-PD-01")).toBe("satisfied"); // human-oversight-procedure
+    expect(state("SDAIA-PD-07")).toBe("satisfied"); // training-record
+    expect(state("SDAIA-DM-05")).toBe("satisfied"); // training-record, other end of the cluster
+  });
+
+  test("a self-declared document is partial, never satisfied", async () => {
+    // The free tier cannot read the document, so it must not claim to have.
+    // Only a human or Phase 2 doc analysis writes `satisfied` (§6 2.1).
+    const dir = await mkdtemp(join(tmpdir(), "complyloop-"));
+    const documentsPath = join(dir, "documents.json");
+    await writeFile(
+      documentsPath,
+      JSON.stringify({
+        client: "acme-fintech",
+        assessed_at: ASSESSED_AT,
+        documents: { "human-oversight-procedure": "partial" },
+      }),
+    );
+    const { assessment } = await runScore({
+      findingsPath: await fixtureFindingsPath(),
+      documentsPath,
+      assessedAt: ASSESSED_AT,
+    });
+    expect(assessment.controls.find((c) => c.id === "SDAIA-PD-01")!.state).toBe("partial");
+  });
+
+  test("an artifact nobody was asked about reads 'unassessed', one answered 'no' reads 'confirmed_gap'", async () => {
+    // The distinction that keeps the report honest: "you have not told us yet"
+    // is not "we checked and it falls short". Both earn zero; only the client
+    // action differs.
+    const dir = await mkdtemp(join(tmpdir(), "complyloop-"));
+    const documentsPath = join(dir, "documents.json");
+    await writeFile(
+      documentsPath,
+      JSON.stringify({
+        client: "acme-fintech",
+        assessed_at: ASSESSED_AT,
+        // answered "we do not have one" — a real, confirmed gap
+        documents: { "human-oversight-procedure": "open" },
+      }),
+    );
+    const { assessment } = await runScore({
+      findingsPath: await fixtureFindingsPath(),
+      documentsPath,
+      assessedAt: ASSESSED_AT,
+    });
+    const control = (id: string) => assessment.controls.find((c) => c.id === id)!;
+    expect(control("SDAIA-PD-01").state).toBe("open");
+    expect(control("SDAIA-PD-01").open_reason).toBe("confirmed_gap");
+    // training-record was never answered — unanswered, not failed
+    expect(control("SDAIA-PD-07").state).toBe("open");
+    expect(control("SDAIA-PD-07").open_reason).toBe("unassessed");
   });
 });
 
@@ -144,8 +208,12 @@ describe("runReport — complyloop report emits HTML next to the findings file",
     expect(pdfPath).toBeNull();
 
     const html = await readFile(htmlPath!, "utf-8");
-    expect(html).toContain(`<span class="score-number">${assessment.score}`);
-    expect(html).toContain("not tender-ready");
+    // A scan-only run assesses only the scan-touched controls — below the
+    // coverage threshold, so the report withholds the number and says why
+    // rather than printing a verdict it has not earned.
+    expect(html).toContain("Not yet scoreable");
+    expect(html).toContain("controls assessed");
+    expect(html).not.toContain('<span class="score-number">');
     expect(html).toContain("METHODOLOGY DRAFT"); // pack is draft
     expect(html).toContain("PD.3"); // SDAIA gate named by question code
     expect(html).toContain("PD.14");

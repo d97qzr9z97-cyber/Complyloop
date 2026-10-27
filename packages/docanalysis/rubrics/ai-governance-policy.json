@@ -1,0 +1,99 @@
+{
+  "artifact_type": "ai-governance-policy",
+  "rubric_version": "2026.1",
+  "status": "draft",
+  "title_en": "AI governance policy",
+  "purpose_en": "The approved document an assessor reads first: who is accountable for AI in this organization, how oversight actually operates, and what happens when a system misbehaves. It is the artifact SDAIA PD.3 gates on.",
+  "outline": [
+    "Scope — which AI systems and which parts of the organization the policy binds",
+    "Governance structure — committee, reporting line, and its alignment with the National AI Ethics Policy",
+    "Accountable roles — named owner per AI system, and the data protection officer where PDPL requires one",
+    "Human oversight process and its KPIs",
+    "KPI thresholds, escalation triggers, and fallback plans",
+    "Audit — internal or external assurance over AI ethics",
+    "Stakeholder participation in development and use",
+    "Alignment with the organization's vision, mission and code of conduct",
+    "Review cycle, approval, and version history"
+  ],
+  "required_inputs": [
+    "scan:detected AI systems and their entry points",
+    "intake:named accountable owner",
+    "intake:whether a DPO is appointed",
+    "artifact:ai-system-inventory"
+  ],
+  "thresholds": { "satisfied": 0.8, "partial": 0.35 },
+  "criteria": [
+    {
+      "id": "GOV-01",
+      "requirement_en": "Defines a human oversight process AND assigns responsibility for it to named parties, with KPIs against which oversight is measured.",
+      "control_refs": ["SDAIA-PD-03"],
+      "weight": 5,
+      "required": true,
+      "cues": ["human oversight", "oversight process", "oversight responsibility", "responsible for oversight", "oversight kpi"],
+      "cues_ar": ["الإشراف البشري", "مسؤولية الإشراف"]
+    },
+    {
+      "id": "GOV-02",
+      "requirement_en": "States KPI thresholds and the governance procedure or autonomous action that fires when a threshold is breached, including the fallback plan.",
+      "control_refs": ["SDAIA-PD-06"],
+      "weight": 4,
+      "required": true,
+      "cues": ["threshold", "fallback plan", "escalation procedure", "trigger an alternative", "contingency plan"],
+      "cues_ar": ["خطة بديلة", "الحد الأدنى", "التصعيد"]
+    },
+    {
+      "id": "GOV-03",
+      "requirement_en": "Describes an AI ethics governance structure and states its alignment with the National AI Ethics Policy's proposed governance mechanism.",
+      "control_refs": ["SDAIA-PD-08"],
+      "weight": 4,
+      "required": false,
+      "cues": ["governance structure", "ai ethics committee", "national ai ethics policy", "governance mechanism", "steering committee"],
+      "cues_ar": ["هيكل الحوكمة", "لجنة أخلاقيات"]
+    },
+    {
+      "id": "GOV-04",
+      "requirement_en": "Provides for internal or external audit of the AI ethics governance structure.",
+      "control_refs": ["SDAIA-PD-09"],
+      "weight": 3,
+      "required": false,
+      "cues": ["internal audit", "external audit", "independent assurance", "audit mechanism", "audit programme", "audit program"],
+      "cues_ar": ["التدقيق الداخلي", "المراجعة الخارجية"]
+    },
+    {
+      "id": "GOV-05",
+      "requirement_en": "Describes a mechanism for participation of different stakeholders in the AI system's development and use.",
+      "control_refs": ["SDAIA-PD-13"],
+      "weight": 2,
+      "required": false,
+      "cues": ["stakeholder participation", "stakeholder engagement", "stakeholder consultation", "affected parties are consulted"],
+      "cues_ar": ["مشاركة أصحاب المصلحة"]
+    },
+    {
+      "id": "GOV-06",
+      "requirement_en": "Records an assessment that the AI system's business model aligns with the organization's vision, mission and code of conduct.",
+      "control_refs": ["SDAIA-PD-23"],
+      "weight": 2,
+      "required": false,
+      "cues": ["code of conduct", "vision and mission", "business model alignment", "aligned with our mission"],
+      "cues_ar": ["ميثاق السلوك", "الرؤية والرسالة"]
+    },
+    {
+      "id": "GOV-07",
+      "requirement_en": "Appoints a personal data protection officer where the Regulations require one, sets their responsibilities, and commits to cooperating with the Competent Authority.",
+      "control_refs": ["PDPL-ART-30"],
+      "weight": 4,
+      "required": false,
+      "cues": ["data protection officer", "personal data protection officer", "competent authority", "dpo responsibilities"],
+      "cues_ar": ["مسؤول حماية البيانات", "الجهة المختصة"]
+    },
+    {
+      "id": "GOV-08",
+      "requirement_en": "Is an approved, versioned policy: it names an approver, an approval date, and a review cycle. An undated draft is not a governance policy.",
+      "control_refs": ["SDAIA-PD-08"],
+      "weight": 3,
+      "required": true,
+      "cues": ["approved by", "approval date", "effective date", "review cycle", "next review", "version history", "document owner"],
+      "cues_ar": ["تاريخ الاعتماد", "معتمد من", "دورة المراجعة"]
+    }
+  ]
+}

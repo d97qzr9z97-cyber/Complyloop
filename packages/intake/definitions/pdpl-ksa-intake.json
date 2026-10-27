@@ -1,0 +1,169 @@
+{
+  "intake": "pdpl-ksa-intake",
+  "version": "2023.1",
+  "framework": "pdpl-ksa",
+  "title_en": "PDPL-KSA self-assessment — controller obligations the scanner cannot evidence",
+  "sections": [
+    {
+      "id": "S-ART",
+      "title_en": "Personal Data Protection Law — controller obligations",
+      "questions": [
+        {
+          "id": "Q-ART-23",
+          "type": "select",
+          "text_en": "If Health Data is processed: access to Health Data (including medical files) is restricted to the minimum number of employees/workers necessary to provide the Health Service, and processing procedures are similarly minimized.",
+          "help_en": "PDPL · Article 23",
+          "control_refs": [
+            "PDPL-ART-23"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "na",
+              "label_en": "Not applicable — we do not process Health Data",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-ART-24",
+          "type": "select",
+          "text_en": "If Credit Data is processed: explicit consent is verified for its collection, purpose change, disclosure, or publishing (per the PDPL and the Credit Information Law), and the Data Subject is notified whenever a disclosure request for their Credit Data is received.",
+          "help_en": "PDPL · Article 24",
+          "control_refs": [
+            "PDPL-ART-24"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "na",
+              "label_en": "Not applicable — we do not process Credit Data",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-ART-25",
+          "type": "select",
+          "text_en": "Advertising/awareness materials are not sent via personal communication channels (post, email) without the recipient's prior consent and a clear opt-out mechanism, except Public Entity awareness materials.",
+          "help_en": "PDPL · Article 25",
+          "control_refs": [
+            "PDPL-ART-25"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "na",
+              "label_en": "Not applicable — we do not send advertising or awareness materials",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-ART-26",
+          "type": "select",
+          "text_en": "Personal Data (excluding Sensitive Data) is processed for marketing purposes only when collected directly from the Data Subject with their consent.",
+          "help_en": "PDPL · Article 26",
+          "control_refs": [
+            "PDPL-ART-26"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "na",
+              "label_en": "Not applicable — we do not process personal data for marketing",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "id": "Q-ART-28",
+          "type": "select",
+          "text_en": "Official documents that identify Data Subjects are not copied, except where required by law or requested by a competent public authority under the Regulations.",
+          "help_en": "PDPL · Article 28",
+          "control_refs": [
+            "PDPL-ART-28"
+          ],
+          "options": [
+            {
+              "value": "yes",
+              "label_en": "Yes — in place and evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "na",
+              "label_en": "Not applicable — we do not copy official documents",
+              "state": "satisfied"
+            },
+            {
+              "value": "partial",
+              "label_en": "Partially — started, or in place but not evidenced",
+              "state": "partial"
+            },
+            {
+              "value": "no",
+              "label_en": "No",
+              "state": "open"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

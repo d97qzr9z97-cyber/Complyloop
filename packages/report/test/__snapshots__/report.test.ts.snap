@@ -91,6 +91,48 @@ table.overview td.binding { background: #f0f6fc; font-weight: 600; }
 .badge { font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 6px; border-radius: 3px; margin-inline-end: 4px; }
 .badge.gate { background: #5a1212; color: #fff; }
 .badge.binding { background: #2b6cb0; color: #fff; }
+.badge.reason-confirmed { background: #7a3010; color: #fff; }
+.badge.reason-unassessed { background: #eee; color: #555; }
+
+p.coverage { margin: 6px 0 0; font-size: 12.5px; color: #666; }
+p.self-declared { margin: 8px 0 0; font-size: 12.5px; color: #555; line-height: 1.5; }
+.self-declared-label { font-weight: 600; color: #333; }
+.tier-badge { display: inline-block; margin: 6px 0 0; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; background: #f3f3f3; color: #444; }
+.not-scoreable .score-pending { font-size: 30px; font-weight: 700; color: #555; letter-spacing: -0.5px; }
+.not-scoreable .pending-body { margin-top: 6px; font-size: 12.5px; color: #555; max-width: 68ch; }
+
+/* score trajectory: now → gates closed → evidence declared → full plan */
+.trajectory { margin-top: 22px; }
+.traj { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.traj-step { display: flex; flex-direction: column; gap: 6px; border-inline-start: 3px solid #e3e3e3; padding-inline-start: 10px; }
+.traj-step.now { border-inline-start-color: #e35454; }
+.traj-step.full { border-inline-start-color: #4ea65a; }
+.traj-score { font-size: 26px; font-weight: 700; line-height: 1; }
+.traj-track { height: 5px; background: #ececec; border-radius: 3px; overflow: hidden; }
+.traj-fill { display: block; height: 100%; background: #2b6cb0; }
+.traj-step.now .traj-fill { background: #e35454; }
+.traj-step.full .traj-fill { background: #4ea65a; }
+.traj-label { font-size: 11px; color: #777; text-transform: uppercase; letter-spacing: .04em; }
+
+/* where to start: the three moves */
+.start { margin-top: 24px; }
+.steps { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
+.step { display: flex; gap: 12px; align-items: flex-start; border: 1px solid #e3e3e3; border-radius: 8px; padding: 12px 14px; background: #fafafa; }
+.step.done { opacity: .62; }
+.step-n { flex: 0 0 28px; height: 28px; border-radius: 50%; background: #111; color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+.step.done .step-n { background: #4ea65a; }
+.step-body h3 { font-size: 14px; margin: 2px 0 4px; }
+.step-body p { margin: 0; color: #555; font-size: 12.5px; }
+
+/* how your score works */
+.how-scoring { border-inline-start: 4px solid #888; background: #f7f7f7; padding: 10px 14px; margin: 18px 0; }
+.how-scoring h2 { border: 0; margin-top: 0; padding-bottom: 2px; font-size: 15px; }
+.how-scoring p { margin: 0; color: #444; font-size: 12.5px; }
+
+/* action cell: deliverable / done-when / owner */
+table.gaps td.action .action-detail .ad { margin-top: 3px; font-size: 12px; color: #555; }
+table.gaps td.action .action-detail .ad-k { display: inline-block; min-width: 78px; color: #999; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; font-size: 10px; }
+table.gaps td.action .action-detail .ad-v { color: #444; }
 
 .empty { color: #555; font-style: italic; }
 
@@ -126,10 +168,10 @@ footer p { margin: 4px 0; }
     <h1>AI Readiness Report</h1>
     <dl class="kv">
     <dt>Client</dt><dd>acme-fintech</dd>
-    <dt>Framework pack</dt><dd>SDAIA AI Ethics Principles (fixture) (sdaia-ethics@2025.2)</dd>
+    <dt>Regulatory framework</dt><dd>SDAIA AI Ethics Principles (fixture) (sdaia-ethics@2025.2)</dd>
     <dt>Assessed</dt><dd>2026-07-19T12:00:00.000Z</dd>
     <dt>Methodology</dt><dd>DRAFT</dd>
-    <dt>Inputs</dt><dd>Findings file: <code>sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa</code></dd>
+    <dt>Assessment information</dt><dd>Findings file: <code>sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa</code></dd>
     </dl>
   </header>
   <section class="score">
@@ -137,6 +179,9 @@ footer p { margin: 4px 0; }
       <span class="score-number">19<span class="score-max">/ 100</span></span>
       <span class="zone-label zone-red">red · not tender-ready</span>
     </div>
+    
+    
+    
     <div class="zone-bar" role="img" aria-label="not tender-ready">
       <span class="zone-seg red" style="left:0;width:49%"></span>
       <span class="zone-seg yellow" style="left:49%;width:30%"></span>
@@ -146,16 +191,63 @@ footer p { margin: 4px 0; }
       <span class="zone-tick" style="left:79%">79</span>
     </div>
   </section>
+  <section class="trajectory">
+    <h2>Score trajectory</h2>
+    <ol class="traj">
+      <li class="traj-step now">
+        <span class="traj-score">19</span>
+        <span class="traj-track"><span class="traj-fill" style="width:19%"></span></span>
+        <span class="traj-label">Now</span>
+      </li>
+      <li class="traj-step mid">
+        <span class="traj-score">70</span>
+        <span class="traj-track"><span class="traj-fill" style="width:70%"></span></span>
+        <span class="traj-label">Gates closed</span>
+      </li>
+      <li class="traj-step mid">
+        <span class="traj-score">70</span>
+        <span class="traj-track"><span class="traj-fill" style="width:70%"></span></span>
+        <span class="traj-label">Evidence declared</span>
+      </li>
+      <li class="traj-step full">
+        <span class="traj-score">100</span>
+        <span class="traj-track"><span class="traj-fill" style="width:100%"></span></span>
+        <span class="traj-label">Full plan</span>
+      </li>
+    </ol>
+  </section>
   <section class="gate-banner">
-    <h2>Open gate controls cap the score</h2>
-    <p>The readiness score is capped at 49 until the following gate controls close:</p>
+    <h2>Critical requirements still limit readiness</h2>
+    <p>The readiness indicator cannot rise above 49 (it is currently capped at 49) until the following critical requirements are addressed:</p>
     <ul>
       <li><code>PD.3</code> — Title 1 (PD.3)</li>
       <li><code>PD.14</code> — Title 2 (PD.14)</li>
     </ul>
   </section>
+  <section class="start">
+    <h2>What to do first</h2>
+    <p class="intro">These are the most useful next steps, ordered so each one makes the next easier.</p>
+    <ol class="steps">
+      <li class="step done">
+        <span class="step-n">✓</span>
+        <div class="step-body"><h3>Tell us which documents you already hold</h3><p>Every applicable control now has evidence one way or the other.</p></div>
+      </li>
+      <li class="step">
+        <span class="step-n">2</span>
+        <div class="step-body"><h3>Address the 2 critical requirement(s)</h3><p>These requirements limit the readiness indicator until they are addressed. Resolving them allows the rest of your evidence to count fully.</p></div>
+      </li>
+      <li class="step">
+        <span class="step-n">3</span>
+        <div class="step-body"><h3>Resolve the 2 confirmed project issue(s)</h3><p>The project review identified these issues in specific project locations. They are confirmed issues, not simply missing information.</p></div>
+      </li>
+    </ol>
+  </section>
+  <aside class="how-scoring">
+    <h2>How this readiness indicator works</h2>
+    <p>The indicator reflects how much of the relevant requirement set is supported by reviewed evidence. Organization-reported documents are shown separately until they are reviewed. Missing information is not treated as failure, and automated observations are not treated as proof. This is an assessment aid, not a legal certification.</p>
+  </aside>
   <section class="pillars">
-    <h2>Pillar scores</h2>
+    <h2>Assessment areas</h2>
     <div class="pillar-grid">
       <article class="pillar" style="--pillar:10%">
         <header><h3>Accountability &amp; Responsibility</h3><span class="pillar-score">10</span></header>
@@ -181,7 +273,7 @@ footer p { margin: 4px 0; }
   </aside>
   <section class="block">
     <h2>Priority actions</h2>
-    <p class="intro">Top 5 ranked by headline points per effort day. Gates first — they unlock the cap.</p>
+    <p class="intro">These are the first 5 recommended actions. Each one explains what to do, who usually owns it, what to produce, and how to know it is complete.</p>
     <table class="gaps">
       <thead><tr>
         <th>#</th>
@@ -196,7 +288,7 @@ footer p { margin: 4px 0; }
               <tr>
           <td class="rank">1</td>
           <td class="points">+10</td>
-          <td class="action"><div class="action-title">Title 1 (PD.3)</div><div class="action-detail">Author the accountable-AI-owner section of the AI governance policy.</div><div class="badges"><span class="badge gate">gate</span> <span class="badge binding">binding</span></div></td>
+          <td class="action"><div class="action-title">Title 1 (PD.3)</div><div class="action-detail">Author the accountable-AI-owner section of the AI governance policy.</div><div class="badges"><span class="badge gate">gate</span> <span class="badge binding">binding</span> <span class="badge reason-confirmed">issue confirmed in project materials</span></div></td>
           <td>Accountability &amp; Responsibility</td>
           <td class="source"><code>PD.3</code></td>
           <td class="effort">3<span class="unit">d</span></td>
@@ -205,7 +297,7 @@ footer p { margin: 4px 0; }
               <tr>
           <td class="rank">2</td>
           <td class="points">+10</td>
-          <td class="action"><div class="action-title">Title 2 (PD.14)</div><div class="action-detail">Produce an impact assessment for the credit-scoring model.</div><div class="badges"><span class="badge gate">gate</span></div></td>
+          <td class="action"><div class="action-title">Title 2 (PD.14)</div><div class="action-detail">Produce an impact assessment for the credit-scoring model.</div><div class="badges"><span class="badge gate">gate</span> <span class="badge reason-confirmed">issue confirmed in project materials</span></div></td>
           <td>Accountability &amp; Responsibility</td>
           <td class="source"><code>PD.14</code></td>
           <td class="effort">4<span class="unit">d</span></td>
@@ -214,7 +306,7 @@ footer p { margin: 4px 0; }
               <tr>
           <td class="rank">3</td>
           <td class="points">+10</td>
-          <td class="action"><div class="action-title">Title 3 (PID.1)</div><div class="action-detail">Remediation 3 for control PID.1</div><div class="badges"><span class="badge binding">binding</span></div></td>
+          <td class="action"><div class="action-title">Title 3 (PID.1)</div><div class="action-detail">Remediation 3 for control PID.1</div><div class="badges"><span class="badge binding">binding</span> <span class="badge reason-confirmed">issue confirmed in project materials</span></div></td>
           <td>Privacy &amp; Security</td>
           <td class="source"><code>PID.1</code></td>
           <td class="effort">1.5<span class="unit">d</span></td>
@@ -223,7 +315,7 @@ footer p { margin: 4px 0; }
               <tr>
           <td class="rank">4</td>
           <td class="points">+10</td>
-          <td class="action"><div class="action-title">Title 4 (BV.1)</div><div class="action-detail">Remediation 4 for control BV.1</div></td>
+          <td class="action"><div class="action-title">Title 4 (BV.1)</div><div class="action-detail">Remediation 4 for control BV.1</div><div class="badges"><span class="badge reason-confirmed">issue confirmed in project materials</span></div></td>
           <td>Reliability &amp; Safety</td>
           <td class="source"><code>BV.1</code></td>
           <td class="effort">2<span class="unit">d</span></td>
@@ -232,7 +324,7 @@ footer p { margin: 4px 0; }
               <tr>
           <td class="rank">5</td>
           <td class="points">+10</td>
-          <td class="action"><div class="action-title">Title 5 (DM.1)</div><div class="action-detail">Remediation 5 for control DM.1</div><div class="badges"><span class="badge binding">binding</span></div></td>
+          <td class="action"><div class="action-title">Title 5 (DM.1)</div><div class="action-detail">Remediation 5 for control DM.1</div><div class="badges"><span class="badge binding">binding</span> <span class="badge reason-confirmed">issue confirmed in project materials</span></div></td>
           <td>Transparency</td>
           <td class="source"><code>DM.1</code></td>
           <td class="effort">1<span class="unit">d</span></td>
@@ -258,25 +350,25 @@ footer p { margin: 4px 0; }
               <tr>
           <td class="rank">1</td>
           <td class="points">+10</td>
-          <td class="action"><div class="action-title">Title 1 (PD.3)</div><div class="action-detail">Author the accountable-AI-owner section of the AI governance policy.</div><div class="badges"><span class="badge gate">gate</span> <span class="badge binding">binding</span></div></td>
+          <td class="action"><div class="action-title">Title 1 (PD.3)</div><div class="action-detail">Author the accountable-AI-owner section of the AI governance policy.</div><div class="badges"><span class="badge gate">gate</span> <span class="badge binding">binding</span> <span class="badge reason-confirmed">issue confirmed in project materials</span></div></td>
           <td>Accountability &amp; Responsibility</td>
           <td class="source"><code>PD.3</code></td>
           <td class="effort">3<span class="unit">d</span></td>
           <td class="rtype">Document</td>
         </tr>
               <tr>
-          <td class="rank">3</td>
+          <td class="rank">2</td>
           <td class="points">+10</td>
-          <td class="action"><div class="action-title">Title 3 (PID.1)</div><div class="action-detail">Remediation 3 for control PID.1</div><div class="badges"><span class="badge binding">binding</span></div></td>
+          <td class="action"><div class="action-title">Title 3 (PID.1)</div><div class="action-detail">Remediation 3 for control PID.1</div><div class="badges"><span class="badge binding">binding</span> <span class="badge reason-confirmed">issue confirmed in project materials</span></div></td>
           <td>Privacy &amp; Security</td>
           <td class="source"><code>PID.1</code></td>
           <td class="effort">1.5<span class="unit">d</span></td>
           <td class="rtype">Process</td>
         </tr>
               <tr>
-          <td class="rank">5</td>
+          <td class="rank">3</td>
           <td class="points">+10</td>
-          <td class="action"><div class="action-title">Title 5 (DM.1)</div><div class="action-detail">Remediation 5 for control DM.1</div><div class="badges"><span class="badge binding">binding</span></div></td>
+          <td class="action"><div class="action-title">Title 5 (DM.1)</div><div class="action-detail">Remediation 5 for control DM.1</div><div class="badges"><span class="badge binding">binding</span> <span class="badge reason-confirmed">issue confirmed in project materials</span></div></td>
           <td>Transparency</td>
           <td class="source"><code>DM.1</code></td>
           <td class="effort">1<span class="unit">d</span></td>
@@ -329,7 +421,7 @@ footer p { margin: 4px 0; }
     </table>
   </section>
   <footer>
-    <p>Top 5 of 5 actions shown · full plan reaches 69/100 in ~3 weeks</p>
+    <p>Top 5 of 5 actions shown · full plan reaches 100/100 in ~3 weeks</p>
     <p>pack status: methodology DRAFT · Client-confidential — handle per engagement letter</p>
   </footer>
 </main>

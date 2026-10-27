@@ -1,16 +1,23 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`renderScorecard — terminal mirror of the HTML report (§5 1.6) > golden snapshot (plain) 1`] = `
-"Readiness score  · sdaia-ethics@2025.2 — methodology DRAFT
-▲
-████████████████████████████████████████
-0                  49         79 100
-0/100 RED · not tender-ready
-⚠ Open gate controls cap the score at 49
+"╭────────────────────────────────────────────────╮
+│ Readiness                    not yet scoreable │
+│ 9 of 75 controls assessed (13% of weight)      │
+│ methodology DRAFT — not yet human-reviewed     │
+│ sdaia-ethics@2025.2                            │
+╰────────────────────────────────────────────────╯
+
+⚠ Open gate controls — the score cannot exceed 49 until these close
   PD.3   Did you define human oversight processes with the appropriate KPIs and assign responsibility to the relevant parties?
   PD.14  Did you conduct an impact analysis on how the AI system affects fundamental human rights and cultural values? Did...
 
-Pillars
+What to do first
+  1. Tell us which documents you already hold — 66 requirements are not reviewed yet
+  2. Address 2 critical requirements — the readiness indicator cannot exceed 49 until they are addressed
+  3. Resolve 9 confirmed project issues from the review
+
+Assessment areas
   ························   0/100  fairness
   ························   0/100  privacy security
   ························   0/100  humanity
@@ -20,17 +27,17 @@ Pillars
   ························   0/100  reliability safety
 
 Top 5 of 75 gaps
-+2pts   PD.3        ~3d document [GATE]
-        Did you define human oversight processes with …
-+2pts   PD.14       ~3d document [GATE 3P]
-        Did you conduct an impact analysis on how the …
-+1pts   BV.2        ~2d process  [3P]
-        Are there defined processes that outline proce…
-+1pts   BV.3        ~2d process  [3P]
-        Are there defined processes that outline proce…
-+1pts   BV.4        ~2d process  [3P]
-        Is there an established mechanism of communica…
++1.9pts PD.3        ~3d document [GATE unassessed]
+        Define human-oversight processes with named KPIs and assign respons… · owner: governance
++1.9pts PD.14       ~3d document [GATE 3P unassessed]
+        Conduct a human-rights and cultural-values impact assessment, listi… · owner: legal
++1.5pts BV.2        ~2d process  [3P unassessed]
+        Define and test the procedures for what happens when the AI system … · owner: engineering
++1.5pts BV.3        ~2d process  [3P unassessed]
+        Define and test the procedures describing when the AI system fails … · owner: engineering
++1.5pts BV.4        ~2d process  [3P unassessed]
+        Establish a mechanism that communicates the system's reliability to… · owner: engineering
 
-Full plan reaches 77/100 in ~38 weeks
+Full plan reaches 100/100 in ~38 weeks
 pack status: methodology DRAFT · Client-confidential — handle per engagement letter"
 `;

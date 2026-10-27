@@ -1,5 +1,7 @@
 import type { Detector, RawFinding } from "../types.js";
+import { isProductionPath } from "../classify.js";
 import { clipContext } from "../lib.js";
+import { GLOBAL_AI_GATEWAY } from "../gateway-hosts.js";
 
 /** Cloud regions/endpoints that place processing OUTSIDE the GCC.
  * Deliberately an allowlist-of-GCC + explicit non-GCC match: we only flag
@@ -15,13 +17,24 @@ const FOREIGN_REGION =
 /** Endpoint hosts carrying a foreign region, e.g. bedrock.us-east-1.amazonaws.com */
 const ENDPOINT_WITH_REGION = /https?:\/\/[^\s"'`]*\b(?:amazonaws|azure|googleapis)\b[^\s"'`]*/i;
 
+/** Managed, global AI gateways/SaaS whose host carries NO customer-selectable
+ * region: they process outside the GCC with no residency control. Deliberately
+ * excludes the region-configurable clouds (Bedrock, Azure OpenAI, Vertex) —
+ * those are covered by the region logic above, where an in-GCC region clears
+ * them. A GCC buyer routing inference through one of these has an unproven-
+ * residency gap that scanning for foreign *regions* alone completely misses
+ * (a real product ran every model through OpenRouter and scanned as in-region). */
 export const dataResidencySignal: Detector = {
   id: "data-residency-signal",
   run(ctx): RawFinding[] {
     const perFile = new Map<string, { line: number; regions: Set<string> }>();
+    let gccRegionSeen = false;
     for (const file of ctx.files) {
       file.content.split("\n").forEach((text, i) => {
-        if (GCC_REGIONS.test(text)) return; // explicitly in-region line
+        if (GCC_REGIONS.test(text)) {
+          gccRegionSeen = true;
+          return; // explicitly in-region line
+        }
         const region = text.match(FOREIGN_REGION)?.[0];
         const endpoint = text.match(ENDPOINT_WITH_REGION)?.[0];
         if (!region && !(endpoint && FOREIGN_REGION.test(endpoint))) return;
@@ -30,7 +43,8 @@ export const dataResidencySignal: Detector = {
         perFile.set(file.path, entry);
       });
     }
-    return [...perFile.entries()]
+
+    const regionFindings: RawFinding[] = [...perFile.entries()]
       .filter(([, e]) => e.regions.size > 0)
       .map(([path, e]) => ({
         detector: "data-residency-signal",
@@ -38,7 +52,49 @@ export const dataResidencySignal: Detector = {
         locations: [{ path, line: e.line }],
         count: e.regions.size,
         context: clipContext([...e.regions].join(", ")),
-        data: { regions: [...e.regions].sort() },
+        data: { basis: "foreign_region", regions: [...e.regions].sort() },
       }));
+
+    // A confirmed foreign region is the stronger signal — if we have one, the
+    // gateway check is redundant. Only look for a global gateway when there is
+    // no foreign region AND no in-GCC region has been asserted anywhere (an
+    // in-region assertion means residency has at least been considered).
+    if (regionFindings.length > 0 || gccRegionSeen) return regionFindings;
+
+    const gateway = firstGatewayHit(ctx);
+    if (!gateway) return regionFindings;
+    return [
+      {
+        detector: "data-residency-signal",
+        severity: "medium",
+        locations: [{ path: gateway.path, line: gateway.line }],
+        count: 1,
+        context: clipContext(gateway.host),
+        data: { basis: "foreign_gateway", host: gateway.host },
+      },
+    ];
   },
 };
+
+type GatewayHit = { path: string; line: number; host: string };
+
+/** First global-gateway host reference, preferring production files so the
+ * report anchors on the shipped system rather than a benchmark script. */
+function firstGatewayHit(ctx: {
+  files: { path: string; content: string }[];
+}): GatewayHit | undefined {
+  const scan = (files: { path: string; content: string }[]): GatewayHit | undefined => {
+    for (const file of files) {
+      const lines = file.content.split("\n");
+      for (let i = 0; i < lines.length; i++) {
+        const host = lines[i]!.match(GLOBAL_AI_GATEWAY)?.[0];
+        if (host) return { path: file.path, line: i + 1, host: host.toLowerCase() };
+      }
+    }
+    return undefined;
+  };
+  return (
+    scan(ctx.files.filter((f) => isProductionPath(f.path))) ??
+    scan(ctx.files.filter((f) => !isProductionPath(f.path)))
+  );
+}

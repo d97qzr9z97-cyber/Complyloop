@@ -28,13 +28,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PD-01"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "human-oversight-procedure"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -54,6 +54,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question PD.1: Did you design the appropriate level of human oversight for the AI system and use case?",
+      "action_en": "Design the level of human oversight appropriate to this system and use case, and document where a human can intervene.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached; retained as tender evidence, since this control binds third parties",
+      "owner_role": "governance",
       "status": "draft"
     },
     {
@@ -97,6 +101,10 @@
       "effort_days": 5.0,
       "remediation_type": "code",
       "remediation_en": "Evidence SDAIA checklist question PD.2: Does your AI system design prevent overconfidence in or overreliance on the AI system with necessary human intervention mechanisms?",
+      "action_en": "Add human-intervention mechanisms that prevent overconfidence in or overreliance on the AI system.",
+      "artifact_en": "a human-in-the-loop checkpoint in the model-call path (review queue or approval gate)",
+      "acceptance_en": "a reviewer or approval step is in scope of each production inference call and is exercised by a test",
+      "owner_role": "engineering",
       "status": "draft"
     },
     {
@@ -140,6 +148,10 @@
       "effort_days": 3.0,
       "remediation_type": "document",
       "remediation_en": "Evidence SDAIA checklist question PD.3: Did you define human oversight processes with the appropriate KPIs and assign responsibility to the relevant parties?",
+      "action_en": "Define human-oversight processes with named KPIs and assign responsibility for each to a specific role.",
+      "artifact_en": "an approved AI governance policy naming the accountable owner and the oversight KPIs",
+      "acceptance_en": "the policy is signed by the accountable executive, lists oversight KPIs, and is dated within the current review cycle",
+      "owner_role": "governance",
       "status": "draft"
     },
     {
@@ -183,6 +195,10 @@
       "effort_days": 5.0,
       "remediation_type": "code",
       "remediation_en": "Evidence SDAIA checklist question PD.4: Did you design an operation and governance strategy to abort or intervene in the system when the system doesn't work in an intended way?",
+      "action_en": "Build an abort/override path (kill switch or feature flag) that lets an operator stop the system when it misbehaves.",
+      "artifact_en": "a kill switch or feature flag guarding the model call",
+      "acceptance_en": "a documented disable path (feature flag or env kill switch) wraps each production model call and is verified by a test",
+      "owner_role": "engineering",
       "status": "draft"
     },
     {
@@ -200,13 +216,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PD-05"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -226,6 +242,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question PD.5: Did you consider the liability and Data Subject protection requirements and take them into account?",
+      "action_en": "Assess the liability and Data-Subject-protection obligations for this system and record how each is met.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached; retained as tender evidence, since this control binds third parties",
+      "owner_role": "governance",
       "status": "draft"
     },
     {
@@ -243,13 +263,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PD-06"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "ai-governance-policy"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -269,6 +289,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question PD.6: Did you define thresholds of the KPIs and did you put governance procedures or autonomous actions in place to trigger alternative/fallback plans?",
+      "action_en": "Set KPI thresholds and define the governance triggers or automated fallbacks that fire when they are breached.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached",
+      "owner_role": "governance",
       "status": "draft"
     },
     {
@@ -312,6 +336,10 @@
       "effort_days": 3.0,
       "remediation_type": "document",
       "remediation_en": "Evidence SDAIA checklist question PD.7: Did you provide training and education to help develop accountability practices?",
+      "action_en": "Provide accountability training to the teams building and operating the system, and keep attendance records.",
+      "artifact_en": "a training and education record covering accountability practices",
+      "acceptance_en": "attendance and syllabus are recorded and dated within the last 12 months",
+      "owner_role": "people",
       "status": "draft"
     },
     {
@@ -355,6 +383,10 @@
       "effort_days": 3.0,
       "remediation_type": "document",
       "remediation_en": "Evidence SDAIA checklist question PD.8: Did you ensure that the AI Ethics Governance structure is compliant with the proposed governance mechanism in the National AI Ethics Policy?",
+      "action_en": "Align the AI governance structure with the National AI Ethics Policy's governance mechanism.",
+      "artifact_en": "an AI governance policy mapped to the National AI Ethics Policy",
+      "acceptance_en": "the policy cites the National AI Ethics Policy governance mechanism and is approved",
+      "owner_role": "governance",
       "status": "draft"
     },
     {
@@ -372,13 +404,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PD-09"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "ai-governance-policy"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -398,6 +430,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question PD.9: Did you ensure that the AI Ethics Governance structure includes internal or external audit mechanisms?",
+      "action_en": "Add internal or external audit mechanisms to the AI governance structure.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached",
+      "owner_role": "governance",
       "status": "draft"
     },
     {
@@ -415,13 +451,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PD-10"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "impact-assessment"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -441,6 +477,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question PD.10: Did you establish a strategy or a set of procedures to avoid creating or reinforcing unfair bias in the AI system, covering both input data as well as for the algorithm design?",
+      "action_en": "Establish procedures that prevent unfair bias in both the input data and the algorithm design.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached; retained as tender evidence, since this control binds third parties",
+      "owner_role": "data_science",
       "status": "draft"
     },
     {
@@ -458,13 +498,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PD-11"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "impact-assessment"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -484,6 +524,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question PD.11: Did you identify sensitive personal data attributes relating to persons or groups that are systematically or historically disadvantaged? If so, the permissible limit that makes the assessment fair or unfair must be determined.",
+      "action_en": "Identify sensitive attributes for historically disadvantaged groups and set the fairness threshold for each.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached",
+      "owner_role": "data_science",
       "status": "draft"
     },
     {
@@ -501,13 +545,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PD-12"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "impact-assessment"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -527,6 +571,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question PD.12: Did you define fairness assessment KPIs?",
+      "action_en": "Define fairness-assessment KPIs for the system.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached",
+      "owner_role": "data_science",
       "status": "draft"
     },
     {
@@ -544,13 +592,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PD-13"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "ai-governance-policy"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -570,6 +618,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question PD.13: Did you consider a mechanism to include the participation of different stakeholders in the AI system's development and use?",
+      "action_en": "Set up a mechanism for diverse stakeholders to participate in the system's development and use.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached",
+      "owner_role": "data_science",
       "status": "draft"
     },
     {
@@ -597,7 +649,9 @@
       },
       "applicability": {
         "risk_tiers": [
-          "high"
+          "high",
+          "limited",
+          "minimal"
         ],
         "system_kinds": [
           "ml_model",
@@ -611,6 +665,10 @@
       "effort_days": 3.0,
       "remediation_type": "document",
       "remediation_en": "Evidence SDAIA checklist question PD.14: Did you conduct an impact analysis on how the AI system affects fundamental human rights and cultural values? Did you list any potential negative effects on fundamental human rights and cultural values and the solutions or recovery mechanisms?",
+      "action_en": "Conduct a human-rights and cultural-values impact assessment, listing negative effects and their mitigations.",
+      "artifact_en": "a completed human-rights and cultural-values impact assessment",
+      "acceptance_en": "the assessment lists negative effects and their mitigations and is signed off — not a placeholder or draft",
+      "owner_role": "legal",
       "status": "draft"
     },
     {
@@ -628,13 +686,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PD-15"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "impact-assessment"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -654,6 +712,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question PD.15: Did you put measures in place to ensure that the AI system does not lead to people being deceived or unjustifiably impaired in their freedom of choice?",
+      "action_en": "Put measures in place so the system does not deceive users or unjustifiably impair their freedom of choice.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached; retained as tender evidence, since this control binds third parties",
+      "owner_role": "governance",
       "status": "draft"
     },
     {
@@ -671,13 +733,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PD-16"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -697,6 +759,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question PD.16: Did you align your AI system with relevant standards or policies (for example, ISO, IEEE, Data Privacy Law) or widely adopted protocols for daily data management and governance?",
+      "action_en": "Align the system with the relevant standards and policies (ISO, IEEE, PDPL) for data management and governance.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached; retained as tender evidence, since this control binds third parties",
+      "owner_role": "privacy",
       "status": "draft"
     },
     {
@@ -714,13 +780,15 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "scan",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [
           "data-residency-signal"
         ],
         "intake_questions": [],
-        "artifact_types": []
+        "artifact_types": [
+          "data-protection-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -740,6 +808,10 @@
       "effort_days": 5.0,
       "remediation_type": "code",
       "remediation_en": "Evidence SDAIA checklist question PD.17: Did you follow established protocols, processes, and procedures to manage and ensure proper data governance? Did you ensure that National Data Management and Personal Data Protection Standards are followed?",
+      "action_en": "Keep inference within KSA data-residency requirements and follow the National Data Management and PDP standards.",
+      "artifact_en": "an in-region (GCC) inference configuration, or a recorded residency exception",
+      "acceptance_en": "no inference routes to a non-GCC region or global gateway without a recorded residency approval; confirmed on re-scan",
+      "owner_role": "engineering",
       "status": "draft"
     },
     {
@@ -783,6 +855,10 @@
       "effort_days": 5.0,
       "remediation_type": "code",
       "remediation_en": "Evidence SDAIA checklist question PD.18: Did you ensure that data access control meets security, privacy, and compliance requirements? Did you design a log mechanism for audit and debug purposes?",
+      "action_en": "Enforce access control on data and add an audit/debug log around every model call.",
+      "artifact_en": "an audit log around every model call plus access controls on the data",
+      "acceptance_en": "each production model call emits a structured audit log and the detector no longer fires on re-scan",
+      "owner_role": "engineering",
       "status": "draft"
     },
     {
@@ -810,7 +886,9 @@
       },
       "applicability": {
         "risk_tiers": [
-          "high"
+          "high",
+          "limited",
+          "minimal"
         ],
         "system_kinds": [
           "ml_model",
@@ -824,6 +902,10 @@
       "effort_days": 3.0,
       "remediation_type": "document",
       "remediation_en": "Evidence SDAIA checklist question PD.19: Did you design a risk management strategy for your AI system? Did you include risk tiers, KPIs, risk assessment, and mitigation procedures?",
+      "action_en": "Produce a risk-management strategy with risk tiers, KPIs, assessment method, and mitigation procedures.",
+      "artifact_en": "a risk-management strategy document",
+      "acceptance_en": "it defines risk tiers, KPIs, an assessment method, and mitigations, and is approved",
+      "owner_role": "legal",
       "status": "draft"
     },
     {
@@ -851,7 +933,9 @@
       },
       "applicability": {
         "risk_tiers": [
-          "high"
+          "high",
+          "limited",
+          "minimal"
         ],
         "system_kinds": [
           "ml_model",
@@ -865,6 +949,10 @@
       "effort_days": 3.0,
       "remediation_type": "document",
       "remediation_en": "Evidence SDAIA checklist question PD.20: Did you assess whether there is a likelihood that the AI system may cause damage or harm to users or third parties? Did you assess the potential damage, impacted audience, and severity?",
+      "action_en": "Assess the likelihood and severity of harm to users or third parties and record the impacted audiences.",
+      "artifact_en": "a harm and impact assessment for users and third parties",
+      "acceptance_en": "it records likelihood, severity, and impacted audiences, and has been reviewed",
+      "owner_role": "legal",
       "status": "draft"
     },
     {
@@ -882,17 +970,19 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PD-21"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "impact-assessment"
+        ]
       },
       "applicability": {
         "risk_tiers": [
-          "high"
+          "high",
+          "limited",
+          "minimal"
         ],
         "system_kinds": [
           "ml_model",
@@ -906,6 +996,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question PD.21: Did you assess whether there is a likelihood that the AI system may unintentionally give wrong results or inaccurate predictions, fail or feed societal biases?",
+      "action_en": "Assess the likelihood the system gives wrong or inaccurate results, fails, or amplifies societal bias.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached; retained as tender evidence, since this control binds third parties",
+      "owner_role": "engineering",
       "status": "draft"
     },
     {
@@ -923,13 +1017,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PD-22"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "impact-assessment"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -949,6 +1043,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question PD.22: Did you consider the potential impact or safety risk to the environment, living creatures, or society in addition to the Data Subjects?",
+      "action_en": "Assess the safety and environmental impact on the environment, living creatures, and society beyond Data Subjects.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached; retained as tender evidence, since this control binds third parties",
+      "owner_role": "governance",
       "status": "draft"
     },
     {
@@ -966,13 +1064,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PD-23"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "ai-governance-policy"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -992,6 +1090,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question PD.23: Did you assess whether the system's business model is aligned with the organization's vision and mission as well as the code of conduct?",
+      "action_en": "Confirm the system's business model aligns with the organization's vision, mission, and code of conduct.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached; retained as tender evidence, since this control binds third parties",
+      "owner_role": "product",
       "status": "draft"
     },
     {
@@ -1009,13 +1111,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PD-24"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "ai-system-inventory"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -1035,6 +1137,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question PD.24: Did you design an interpretable AI system where the data, algorithms, outcomes, and decisions are transparent and explainable to the related parties?",
+      "action_en": "Design the system to be interpretable so its data, algorithms, outcomes, and decisions are explainable to stakeholders.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached; retained as tender evidence, since this control binds third parties",
+      "owner_role": "product",
       "status": "draft"
     },
     {
@@ -1052,13 +1158,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PD-25"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "disclosure-notice"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -1078,6 +1184,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question PD.25: Did you design User Experience with human psychology in mind to avoid the risk of confusion, confirmation bias, or cognitive fatigue?",
+      "action_en": "Design the UX around human psychology to avoid confusion, confirmation bias, and cognitive fatigue.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached; retained as tender evidence, since this control binds third parties",
+      "owner_role": "product",
       "status": "draft"
     },
     {
@@ -1095,13 +1205,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PD-26"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "impact-assessment"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -1121,6 +1231,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question PD.26: Was there any trade off assumption?",
+      "action_en": "Document any trade-off assumptions made in the design.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached; retained as tender evidence, since this control binds third parties",
+      "owner_role": "data_science",
       "status": "draft"
     },
     {
@@ -1148,7 +1262,9 @@
       },
       "applicability": {
         "risk_tiers": [
-          "high"
+          "high",
+          "limited",
+          "minimal"
         ],
         "system_kinds": [
           "ml_model",
@@ -1162,6 +1278,10 @@
       "effort_days": 3.0,
       "remediation_type": "document",
       "remediation_en": "Evidence SDAIA checklist question PD.27: Have you established a measurement or assessment mechanism for privacy impact?",
+      "action_en": "Establish a privacy-impact measurement or assessment mechanism (DPIA).",
+      "artifact_en": "a data privacy-impact assessment (DPIA)",
+      "acceptance_en": "a DPIA exists, covers this system, and is dated within the current review cycle",
+      "owner_role": "privacy",
       "status": "draft"
     },
     {
@@ -1179,13 +1299,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PD-28"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -1205,6 +1325,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question PD.28: Has the data management approach been reviewed based on human-centric values and according to data regulations within the KSA?",
+      "action_en": "Review the data-management approach against human-centric values and KSA data regulations.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached; retained as tender evidence, since this control binds third parties",
+      "owner_role": "governance",
       "status": "draft"
     },
     {
@@ -1222,13 +1346,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PID-01"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -1248,6 +1372,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question PID.1: Is there an established mechanism that flags issues related to data privacy or protection in the process of data collection and processing?",
+      "action_en": "Establish a mechanism that flags data-privacy and protection issues during collection and processing.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached; retained as tender evidence, since this control binds third parties",
+      "owner_role": "privacy",
       "status": "draft"
     },
     {
@@ -1265,13 +1393,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PID-02"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -1291,6 +1419,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question PID.2: Has the data been reviewed in terms of scope and categorization?",
+      "action_en": "Review the data for scope and correct categorization.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached",
+      "owner_role": "privacy",
       "status": "draft"
     },
     {
@@ -1308,13 +1440,15 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "scan",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [
           "pii-in-prompt"
         ],
         "intake_questions": [],
-        "artifact_types": []
+        "artifact_types": [
+          "data-protection-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -1334,6 +1468,10 @@
       "effort_days": 5.0,
       "remediation_type": "code",
       "remediation_en": "Evidence SDAIA checklist question PID.3: Has the data been reviewed to check if personal data is evident within the dataset? Is there an established mechanism that allows the AI model to train without or with minimal use of personal or sensitive data?",
+      "action_en": "Review the dataset for personal data and enable training with minimal or no personal/sensitive data.",
+      "artifact_en": "a prompt-construction path that excludes personal and sensitive identifiers",
+      "acceptance_en": "no national-ID or date-of-birth-shaped identifiers reach prompts; confirmed on re-scan and covered by a test",
+      "owner_role": "engineering",
       "status": "draft"
     },
     {
@@ -1351,13 +1489,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PID-04"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -1377,6 +1515,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question PID.4: Is there an established mechanism that controls the usage of personal data (such as valid consent and the possibility to revoke, when applicable)?",
+      "action_en": "Establish controls over personal-data usage, including valid consent and the ability to revoke it where applicable.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached; retained as tender evidence, since this control binds third parties",
+      "owner_role": "privacy",
       "status": "draft"
     },
     {
@@ -1394,13 +1536,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PID-05"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -1420,6 +1562,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question PID.5: Are there processes to ensure that AI systems are secure and keep information safe, confidential, and private, as well as the integrity of the processed information even under hostile or adversarial conditions?",
+      "action_en": "Establish processes that keep the system secure and information confidential, even under adversarial conditions.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached; retained as tender evidence, since this control binds third parties",
+      "owner_role": "privacy",
       "status": "draft"
     },
     {
@@ -1437,13 +1583,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PID-06"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "testing-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -1463,6 +1609,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question PID.6: Has the quality and source of the acquired data been assessed through set processes?",
+      "action_en": "Assess the quality and source of acquired data through a defined process.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached",
+      "owner_role": "privacy",
       "status": "draft"
     },
     {
@@ -1480,13 +1630,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PID-07"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "testing-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -1506,6 +1656,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question PID.7: Has there been an assessment on whether an analysis can be performed post training and testing the data?",
+      "action_en": "Assess whether post-training analysis of the data can be performed.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached",
+      "owner_role": "product",
       "status": "draft"
     },
     {
@@ -1523,13 +1677,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PID-08"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "impact-assessment"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -1549,6 +1703,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question PID.8: Has diversity and inclusion of the dataset at hand been considered or reviewed?",
+      "action_en": "Review the dataset for diversity and inclusion.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached",
+      "owner_role": "data_science",
       "status": "draft"
     },
     {
@@ -1566,13 +1724,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PID-09"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "testing-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -1592,6 +1750,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question PID.9: Is there an established mechanism that measures whether the integrity, quality, and accuracy of data collection and its sources have been evaluated and data is up to date?",
+      "action_en": "Establish a mechanism that verifies data integrity, quality, accuracy, and freshness across sources.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached",
+      "owner_role": "governance",
       "status": "draft"
     },
     {
@@ -1609,13 +1771,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PID-10"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "impact-assessment"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -1635,6 +1797,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question PID.10: Has an analysis process been developed for the proxies of the sensitive features?",
+      "action_en": "Develop an analysis process for the proxies of sensitive features.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached; retained as tender evidence, since this control binds third parties",
+      "owner_role": "data_science",
       "status": "draft"
     },
     {
@@ -1652,13 +1818,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PID-11"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -1678,6 +1844,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question PID.11: Has the team evaluated the classification, processing, and access to data to ensure that it has been properly acquired?",
+      "action_en": "Evaluate data classification, processing, and access to confirm the data was properly acquired.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached; retained as tender evidence, since this control binds third parties",
+      "owner_role": "governance",
       "status": "draft"
     },
     {
@@ -1695,13 +1865,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PID-12"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "impact-assessment"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -1721,6 +1891,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question PID.12: Have the data and AI models been validated to include respect for human rights, values, and cultural preferences in the Kingdom of Saudi Arabia?",
+      "action_en": "Validate that the data and models respect human rights, values, and KSA cultural preferences.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached; retained as tender evidence, since this control binds third parties",
+      "owner_role": "governance",
       "status": "draft"
     },
     {
@@ -1764,6 +1938,10 @@
       "effort_days": 3.0,
       "remediation_type": "document",
       "remediation_en": "Evidence SDAIA checklist question PID.13: Did you classify the data using SDAIA recommendations? If you use other standards, please mention them.",
+      "action_en": "Classify the data using SDAIA recommendations (or a named equivalent standard).",
+      "artifact_en": "an AI system inventory entry carrying the data classification",
+      "acceptance_en": "the dataset is classified per SDAIA recommendations (or a named standard) in the inventory",
+      "owner_role": "governance",
       "status": "draft"
     },
     {
@@ -1781,13 +1959,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-PID-14"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "testing-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -1807,6 +1985,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question PID.14: Are there appropriate procedures to measure the quality, accuracy, relevance, and credibility of a data sample when dealing with data sets for an AI model?",
+      "action_en": "Establish procedures to measure data quality, accuracy, relevance, and credibility for model datasets.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached; retained as tender evidence, since this control binds third parties",
+      "owner_role": "engineering",
       "status": "draft"
     },
     {
@@ -1824,13 +2006,15 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "scan",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [
           "no-eval-tests"
         ],
         "intake_questions": [],
-        "artifact_types": []
+        "artifact_types": [
+          "testing-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -1850,6 +2034,10 @@
       "effort_days": 5.0,
       "remediation_type": "code",
       "remediation_en": "Evidence SDAIA checklist question BV.1: Has the behavior of the system been tested against unexpected situations and environments? Is there a defined fallback plan if the AI model encounters adversarial attacks or other unexpected situations? Have the fallback plans been tested and confirmed?",
+      "action_en": "Add evaluation tests for behavior under unexpected and adversarial conditions, with a tested fallback plan.",
+      "artifact_en": "an evals/ suite exercising model behavior and adversarial cases",
+      "acceptance_en": "at least one eval test covers model output and a fallback path, and is present on re-scan",
+      "owner_role": "engineering",
       "status": "draft"
     },
     {
@@ -1867,13 +2055,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-BV-02"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "incident-register"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -1893,6 +2081,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question BV.2: Are there defined processes that outline procedures to describe actions to be taken when an AI system fails in different contexts? Have the processes been tested?",
+      "action_en": "Define and test the procedures for what happens when the AI system fails in different contexts.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached; retained as tender evidence, since this control binds third parties",
+      "owner_role": "engineering",
       "status": "draft"
     },
     {
@@ -1910,13 +2102,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-BV-03"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "incident-register"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -1936,6 +2128,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question BV.3: Are there defined processes that outline procedures to describe when an AI system fails in different contexts? Have the processes been tested?",
+      "action_en": "Define and test the procedures describing when the AI system fails in different contexts.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached; retained as tender evidence, since this control binds third parties",
+      "owner_role": "engineering",
       "status": "draft"
     },
     {
@@ -1953,13 +2149,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-BV-04"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "disclosure-notice"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -1979,6 +2175,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question BV.4: Is there an established mechanism of communication to assure the end-users of the system's reliability?",
+      "action_en": "Establish a mechanism that communicates the system's reliability to end-users.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached; retained as tender evidence, since this control binds third parties",
+      "owner_role": "engineering",
       "status": "draft"
     },
     {
@@ -1996,13 +2196,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-BV-05"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "ai-system-inventory"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -2022,6 +2222,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question BV.5: Are there clear and understandable definitions explaining why the outcomes of the AI system took a certain decision?",
+      "action_en": "Provide clear definitions explaining why the system reached a given decision.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached",
+      "owner_role": "product",
       "status": "draft"
     },
     {
@@ -2039,13 +2243,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-BV-06"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "ai-system-inventory"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -2065,6 +2269,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question BV.6: Has the model been built in a simple and interpretable manner?",
+      "action_en": "Build the model in a simple, interpretable manner.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached",
+      "owner_role": "product",
       "status": "draft"
     },
     {
@@ -2082,13 +2290,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-BV-07"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "testing-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -2108,6 +2316,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question BV.7: Has an examination of the AI model's interpretability been successfully completed after the model's training?",
+      "action_en": "Complete an interpretability examination of the model after training.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached",
+      "owner_role": "product",
       "status": "draft"
     },
     {
@@ -2125,13 +2337,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-BV-08"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "testing-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -2151,6 +2363,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question BV.8: Has there been a research exercise done relating to the use of available technical tools to be able to improve the understanding of the data, model, and its performance?",
+      "action_en": "Run a research exercise using available tools to improve understanding of the data, model, and performance.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached",
+      "owner_role": "data_science",
       "status": "draft"
     },
     {
@@ -2194,6 +2410,10 @@
       "effort_days": 3.0,
       "remediation_type": "document",
       "remediation_en": "Evidence SDAIA checklist question BV.9: Are there established processes and quantitative analysis to test and monitor for potential biases and the overall fairness of the system during the development of the system? Are there mechanisms in place to protect any individuals or groups who might be disproportionately affected by negative implications?",
+      "action_en": "Establish quantitative processes to test and monitor bias and fairness during development, protecting affected groups.",
+      "artifact_en": "a bias and fairness testing record from development",
+      "acceptance_en": "quantitative bias tests are recorded with results and with mitigations for affected groups",
+      "owner_role": "engineering",
       "status": "draft"
     },
     {
@@ -2211,13 +2431,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-BV-10"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "impact-assessment"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -2237,6 +2457,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question BV.10: Are there any established mechanisms that assess whether the AI system encourages humans to develop attachment and empathy towards the system? Are there mechanisms that ensure that the AI systems' social interaction is simulated and that it has no capacity for 'feelings'?",
+      "action_en": "Add mechanisms that check whether the system induces human attachment, and make its lack of feelings clear.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached",
+      "owner_role": "governance",
       "status": "draft"
     },
     {
@@ -2254,13 +2478,15 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "scan",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [
           "unpinned-model"
         ],
         "intake_questions": [],
-        "artifact_types": []
+        "artifact_types": [
+          "testing-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -2280,6 +2506,10 @@
       "effort_days": 5.0,
       "remediation_type": "code",
       "remediation_en": "Evidence SDAIA checklist question BV.11: Have the stakeholders approved the successful tests and validated rounds of user acceptance testing prior to the production of AI models?",
+      "action_en": "Pin model versions and get stakeholder sign-off on tests and user-acceptance rounds before promoting to production.",
+      "artifact_en": "pinned model versions plus a dated stakeholder UAT sign-off record",
+      "acceptance_en": "every model id is version-pinned and a dated sign-off record precedes production; confirmed on re-scan",
+      "owner_role": "engineering",
       "status": "draft"
     },
     {
@@ -2297,13 +2527,15 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "scan",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [
           "pii-in-prompt"
         ],
         "intake_questions": [],
-        "artifact_types": []
+        "artifact_types": [
+          "impact-assessment"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -2323,6 +2555,10 @@
       "effort_days": 5.0,
       "remediation_type": "code",
       "remediation_en": "Evidence SDAIA checklist question BV.12: Did you use any sensitive data/attributes in the model? If so, justify the use of sensitive personal data attributes or their proxies?",
+      "action_en": "Justify or remove any sensitive attributes (or their proxies) used by the model, and keep them out of prompts.",
+      "artifact_en": "a written justification for any sensitive attribute used, or its removal",
+      "acceptance_en": "sensitive attributes and their proxies are removed from prompts or justified in writing; confirmed on re-scan",
+      "owner_role": "engineering",
       "status": "draft"
     },
     {
@@ -2340,13 +2576,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-BV-13"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "impact-assessment"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -2366,6 +2602,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question BV.13: Are there AI approaches and algorithms that allow and facilitate decision-making alignment with human rights and KSA's cultural values?",
+      "action_en": "Adopt AI approaches that align decision-making with human rights and KSA cultural values.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached; retained as tender evidence, since this control binds third parties",
+      "owner_role": "governance",
       "status": "draft"
     },
     {
@@ -2409,6 +2649,10 @@
       "effort_days": 5.0,
       "remediation_type": "code",
       "remediation_en": "Evidence SDAIA checklist question DM.1: In case of a chatbot or other communication systems, are the end-users aware that they are interacting with a non-human correspondent?",
+      "action_en": "Disclose to end-users that they are interacting with an AI, not a human, on every user-facing surface.",
+      "artifact_en": "an AI-use disclosure on each user-facing surface (EN + AR)",
+      "acceptance_en": "a disclosure string appears on every user-facing surface (not only inside prompts); confirmed on re-scan",
+      "owner_role": "engineering",
       "status": "draft"
     },
     {
@@ -2426,13 +2670,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-DM-02"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "impact-assessment"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -2452,6 +2696,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question DM.2: Has the team assessed the AI system's vulnerabilities to potential attacks, revelation of sensitive data, or breaking the confidentiality?",
+      "action_en": "Assess the system's vulnerabilities to attacks, sensitive-data leakage, and confidentiality breaches.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached; retained as tender evidence, since this control binds third parties",
+      "owner_role": "privacy",
       "status": "draft"
     },
     {
@@ -2469,13 +2717,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-DM-03"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "testing-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -2495,6 +2743,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question DM.3: Are there mechanisms to measure if the system is producing an unacceptable amount of inaccurate predictions?",
+      "action_en": "Add monitoring that detects when the system produces an unacceptable rate of inaccurate predictions.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached",
+      "owner_role": "governance",
       "status": "draft"
     },
     {
@@ -2512,13 +2764,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-DM-04"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "testing-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -2538,6 +2790,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question DM.4: Is there a set strategy in place to monitor and measure if the AI system is meeting the goals, purposes, and intended applications?",
+      "action_en": "Set a strategy to monitor whether the system meets its goals, purposes, and intended applications.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached",
+      "owner_role": "engineering",
       "status": "draft"
     },
     {
@@ -2555,13 +2811,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-DM-05"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "training-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -2581,6 +2837,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question DM.5: Are the persons who are accessing the data qualified with the necessary competences to understand the details of data protection requirements?",
+      "action_en": "Confirm everyone accessing the data has the competence to meet data-protection requirements.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached",
+      "owner_role": "privacy",
       "status": "draft"
     },
     {
@@ -2598,13 +2858,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-DM-06"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "impact-assessment"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -2624,6 +2884,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question DM.6: Are there mechanisms in place to assess the level of influence the AI system may have on end-users' decision-making?",
+      "action_en": "Add mechanisms to assess how much the system influences end-users' decision-making.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached",
+      "owner_role": "product",
       "status": "draft"
     },
     {
@@ -2641,13 +2905,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-DM-07"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "disclosure-notice"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -2667,6 +2931,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question DM.7: Is there a process set in place, which is clear and explainable, to inform end-users of the reasons, criteria, and benefits behind the outcomes and results of the AI system? Are there clear steps of communication on how and to whom issues can be raised?",
+      "action_en": "Provide a clear, explainable process telling end-users the reasons behind outcomes and how to raise issues.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached",
+      "owner_role": "product",
       "status": "draft"
     },
     {
@@ -2684,13 +2952,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-DM-08"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "incident-register"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -2710,6 +2978,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question DM.8: Is there a process set in place to collect and consider the end-users' feedback and adopt it into the system?",
+      "action_en": "Set up a process to collect end-user feedback and adopt it into the system.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached; retained as tender evidence, since this control binds third parties",
+      "owner_role": "product",
       "status": "draft"
     },
     {
@@ -2753,6 +3025,10 @@
       "effort_days": 3.0,
       "remediation_type": "document",
       "remediation_en": "Evidence SDAIA checklist question DM.9: Are there established processes and quantitative analysis to monitor biases and the overall fairness of the system during the deployment of the system?",
+      "action_en": "Establish quantitative monitoring of bias and fairness during deployment.",
+      "artifact_en": "a deployment-phase fairness monitoring record",
+      "acceptance_en": "quantitative bias and fairness monitoring runs in production with recorded results",
+      "owner_role": "engineering",
       "status": "draft"
     },
     {
@@ -2770,13 +3046,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-DM-10"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "impact-assessment"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -2796,6 +3072,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question DM.10: In the case of variability, did you establish a measurement or assessment mechanism of the potential impact of such variability on fundamental rights?",
+      "action_en": "Establish a mechanism to measure the impact of output variability on fundamental rights.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached",
+      "owner_role": "data_science",
       "status": "draft"
     },
     {
@@ -2813,13 +3093,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-DM-11"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "testing-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -2839,6 +3119,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question DM.11: Are there established mechanisms to ensure fairness in your AI systems?",
+      "action_en": "Establish mechanisms that ensure fairness in the deployed system.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached",
+      "owner_role": "data_science",
       "status": "draft"
     },
     {
@@ -2856,13 +3140,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-DM-12"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "disclosure-notice"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -2882,6 +3166,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question DM.12: Is the information about the AI system accessible to end-users of assistive technologies?",
+      "action_en": "Make information about the AI system accessible to users of assistive technologies.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached",
+      "owner_role": "data_science",
       "status": "draft"
     },
     {
@@ -2899,13 +3187,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-DM-13"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "impact-assessment"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -2925,6 +3213,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question DM.13: Are there established mechanisms to measure the social and environmental impact of the AI system's deployment and use?",
+      "action_en": "Establish mechanisms to measure the social and environmental impact of deployment and use.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached; retained as tender evidence, since this control binds third parties",
+      "owner_role": "governance",
       "status": "draft"
     },
     {
@@ -2942,13 +3234,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-DM-14"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "impact-assessment"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -2968,6 +3260,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question DM.14: Are there established mechanisms to ensure the application of fundamental human rights?",
+      "action_en": "Establish mechanisms that ensure fundamental human rights are upheld in operation.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached; retained as tender evidence, since this control binds third parties",
+      "owner_role": "governance",
       "status": "draft"
     },
     {
@@ -3011,6 +3307,10 @@
       "effort_days": 3.0,
       "remediation_type": "document",
       "remediation_en": "Evidence SDAIA checklist question DM.15: Are there established processes for third parties or workers to report potential vulnerabilities, risks, or biases in the AI system?",
+      "action_en": "Establish a channel for third parties or workers to report vulnerabilities, risks, or biases.",
+      "artifact_en": "an incident register with a third-party reporting channel",
+      "acceptance_en": "a reporting channel exists and the register captures reported vulnerabilities and risks",
+      "owner_role": "operations",
       "status": "draft"
     },
     {
@@ -3054,6 +3354,10 @@
       "effort_days": 3.0,
       "remediation_type": "document",
       "remediation_en": "Evidence SDAIA checklist question DM.16: Are there established mechanisms to demonstrate your compliance with the principles set out in this document?",
+      "action_en": "Establish mechanisms that demonstrate compliance with these AI ethics principles.",
+      "artifact_en": "a compliance-evidence record mapping controls to these principles",
+      "acceptance_en": "an up-to-date control mapping demonstrates compliance with these principles",
+      "owner_role": "governance",
       "status": "draft"
     },
     {
@@ -3097,6 +3401,10 @@
       "effort_days": 3.0,
       "remediation_type": "document",
       "remediation_en": "Evidence SDAIA checklist question DM.17: Are there established mechanisms that allow for redress in case of the occurrence of any harm or adverse impact?",
+      "action_en": "Establish mechanisms that provide redress when harm or adverse impact occurs.",
+      "artifact_en": "a redress register and process",
+      "acceptance_en": "a documented redress process exists and logged cases show it operating",
+      "owner_role": "operations",
       "status": "draft"
     },
     {
@@ -3114,13 +3422,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-DM-18"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "disclosure-notice"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -3140,6 +3448,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question DM.18: Are there established mechanisms that provide information to end-users/third parties about opportunities for redress?",
+      "action_en": "Establish mechanisms that inform end-users and third parties about redress opportunities.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached; retained as tender evidence, since this control binds third parties",
+      "owner_role": "governance",
       "status": "draft"
     },
     {
@@ -3157,13 +3469,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-DM-19"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -3183,6 +3495,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question DM.19: Are there continuous monitoring techniques to ensure that the AI system maintains privacy and security?",
+      "action_en": "Add continuous monitoring that keeps privacy and security intact in production.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached; retained as tender evidence, since this control binds third parties",
+      "owner_role": "privacy",
       "status": "draft"
     },
     {
@@ -3200,13 +3516,13 @@
         "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf",
         "retrieved": "2026-07-19"
       },
-      "evidence_source": "intake",
+      "evidence_source": "document",
       "satisfied_by": {
         "detectors": [],
-        "intake_questions": [
-          "Q-DM-20"
-        ],
-        "artifact_types": []
+        "intake_questions": [],
+        "artifact_types": [
+          "impact-assessment"
+        ]
       },
       "applicability": {
         "risk_tiers": [
@@ -3226,6 +3542,10 @@
       "effort_days": 2.0,
       "remediation_type": "process",
       "remediation_en": "Evidence SDAIA checklist question DM.20: Are there periodic assessments of the deployed artificial intelligence systems to ensure the implementation of fundamental human rights and cultural values of the Kingdom?",
+      "action_en": "Run periodic assessments of deployed systems to confirm human rights and KSA cultural values are upheld.",
+      "artifact_en": "a documented process or record evidencing the control",
+      "acceptance_en": "the process is documented, an owner is named, and recent evidence (logs, minutes, or records) is attached; retained as tender evidence, since this control binds third parties",
+      "owner_role": "governance",
       "status": "draft"
     }
   ]

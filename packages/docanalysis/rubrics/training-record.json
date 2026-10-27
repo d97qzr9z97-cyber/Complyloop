@@ -1,0 +1,57 @@
+{
+  "artifact_type": "training-record",
+  "rubric_version": "2026.1",
+  "status": "draft",
+  "title_en": "Training and competence record",
+  "purpose_en": "Attendance evidence that the people accountable for AI and the people who touch personal data were actually trained. A curriculum with no attendance is a plan, not a record.",
+  "outline": [
+    "Training provided to develop accountability practices, with content and date",
+    "Who attended, and their role",
+    "Data-protection competence of everyone with access to personal data",
+    "Refresher cadence",
+    "How competence is verified (assessment, certification)"
+  ],
+  "required_inputs": [
+    "intake:roles with access to personal data",
+    "artifact:ai-governance-policy"
+  ],
+  "thresholds": { "satisfied": 0.8, "partial": 0.35 },
+  "criteria": [
+    {
+      "id": "TRN-01",
+      "requirement_en": "Records training and education provided to help develop accountability practices, naming the content covered.",
+      "control_refs": ["SDAIA-PD-07"],
+      "weight": 5,
+      "required": true,
+      "cues": ["training session", "awareness training", "course content", "curriculum", "training was delivered", "ai ethics training"],
+      "cues_ar": ["دورة تدريبية", "التوعية", "محتوى التدريب"]
+    },
+    {
+      "id": "TRN-02",
+      "requirement_en": "Evidences that persons accessing the data are qualified with the competences to understand data-protection requirements.",
+      "control_refs": ["SDAIA-DM-05"],
+      "weight": 5,
+      "required": true,
+      "cues": ["data protection training", "competence", "qualified to access", "certification", "assessed as competent", "privacy training"],
+      "cues_ar": ["تدريب حماية البيانات", "الكفاءة"]
+    },
+    {
+      "id": "TRN-03",
+      "requirement_en": "Is an attendance record, not a curriculum: it names attendees or roles and the dates they completed training.",
+      "control_refs": ["SDAIA-PD-07", "SDAIA-DM-05"],
+      "weight": 4,
+      "required": true,
+      "cues": ["attendee", "attended on", "completion date", "completed by", "date of training", "participant list"],
+      "cues_ar": ["الحضور", "تاريخ الإكمال", "قائمة المشاركين"]
+    },
+    {
+      "id": "TRN-04",
+      "requirement_en": "States a refresher cadence, so competence is maintained rather than one-off.",
+      "control_refs": ["SDAIA-DM-05"],
+      "weight": 2,
+      "required": false,
+      "cues": ["annually", "refresher", "every 12 months", "recurring training", "renewal"],
+      "cues_ar": ["سنويا", "تدريب تنشيطي"]
+    }
+  ]
+}

@@ -1,0 +1,254 @@
+{
+  "artifact_type": "data-protection-record",
+  "rubric_version": "2026.1",
+  "status": "draft",
+  "title_en": "Data-protection record",
+  "purpose_en": "The PDPL spine: 25 controls across both packs. It is the internal record — lawful basis, consent, minimization, retention, security, cross-border transfer, and the Article 31 record of processing activities. Distinct from the disclosure-notice, which is what the data subject is shown.",
+  "outline": [
+    "Lawful basis for each processing activity, and the Article 6 exception relied on where consent is absent",
+    "Consent: how obtained, how withdrawn, and that it is not a condition of unrelated service",
+    "Collection: direct from the data subject, purpose-bound, minimized",
+    "Data accuracy, completeness, timeliness and relevance checks",
+    "Disclosure grounds, and notification of amendments to onward recipients",
+    "Retention and destruction schedule",
+    "Organizational, administrative and technical security measures, including in transfer",
+    "Access restriction grounds",
+    "Cross-border transfer: permitted purpose, safeguards, and the Kingdom's conditions",
+    "Article 31 record of processing activities",
+    "Confidentiality obligations that survive the relationship"
+  ],
+  "required_inputs": [
+    "scan:personal-data flows and detected storage regions",
+    "scan:data-residency-signal findings",
+    "intake:categories of personal data processed",
+    "artifact:ai-system-inventory"
+  ],
+  "thresholds": {
+    "satisfied": 0.8,
+    "partial": 0.35
+  },
+  "criteria": [
+    {
+      "id": "DPR-01",
+      "requirement_en": "States the lawful basis for processing and, where consent is relied on, how it is obtained and withdrawn; where consent is not relied on, which Article 6 exception applies.",
+      "control_refs": [
+        "PDPL-ART-05",
+        "PDPL-ART-07",
+        "SDAIA-PID-01"
+      ],
+      "weight": 5,
+      "required": true,
+      "cues": [
+        "lawful basis",
+        "legal basis for processing",
+        "consent is obtained",
+        "withdraw consent",
+        "legitimate interest"
+      ],
+      "cues_ar": [
+        "الأساس النظامي",
+        "الموافقة",
+        "سحب الموافقة"
+      ]
+    },
+    {
+      "id": "DPR-02",
+      "requirement_en": "Binds collection to the stated purpose and minimizes content to what that purpose needs, collecting directly from the data subject except under the Article 10 exceptions.",
+      "control_refs": [
+        "PDPL-ART-10",
+        "PDPL-ART-11",
+        "SDAIA-PID-02"
+      ],
+      "weight": 4,
+      "required": true,
+      "cues": [
+        "purpose limitation",
+        "data minimisation",
+        "data minimization",
+        "collected directly from",
+        "only the data necessary",
+        "purpose of collection"
+      ],
+      "cues_ar": [
+        "تحديد الغرض",
+        "تقليل البيانات",
+        "الغرض من الجمع"
+      ]
+    },
+    {
+      "id": "DPR-03",
+      "requirement_en": "Describes steps taken to verify accuracy, completeness, timeliness and relevance of personal data before processing.",
+      "control_refs": [
+        "PDPL-ART-14",
+        "SDAIA-PID-03"
+      ],
+      "weight": 3,
+      "required": false,
+      "cues": [
+        "accuracy of personal data",
+        "data quality checks",
+        "kept up to date",
+        "completeness and accuracy",
+        "verify accuracy"
+      ],
+      "cues_ar": [
+        "دقة البيانات",
+        "تحديث البيانات"
+      ]
+    },
+    {
+      "id": "DPR-04",
+      "requirement_en": "Sets a retention and destruction schedule: data is destroyed without undue delay once no longer necessary, subject to the legal-basis exceptions.",
+      "control_refs": [
+        "PDPL-ART-18",
+        "SDAIA-PID-04",
+        "SDAIA-DM-19"
+      ],
+      "weight": 4,
+      "required": true,
+      "cues": [
+        "retention period",
+        "retention schedule",
+        "destruction of personal data",
+        "deleted when no longer",
+        "data disposal"
+      ],
+      "cues_ar": [
+        "مدة الاحتفاظ",
+        "إتلاف البيانات"
+      ]
+    },
+    {
+      "id": "DPR-05",
+      "requirement_en": "Names the organizational, administrative and technical measures protecting personal data, including during transfer.",
+      "control_refs": [
+        "PDPL-ART-19",
+        "PDPL-ART-41",
+        "SDAIA-PD-16",
+        "SDAIA-PID-05"
+      ],
+      "weight": 5,
+      "required": true,
+      "cues": [
+        "technical and organisational measures",
+        "technical and organizational measures",
+        "encryption",
+        "access control",
+        "security measures",
+        "confidentiality obligation"
+      ],
+      "cues_ar": [
+        "التدابير التقنية والتنظيمية",
+        "التشفير",
+        "ضوابط الوصول"
+      ]
+    },
+    {
+      "id": "DPR-06",
+      "requirement_en": "States the conditions under which personal data is transferred or disclosed outside the Kingdom, and the permitted purpose relied on. This is the ART-29 gate.",
+      "control_refs": [
+        "PDPL-ART-29",
+        "SDAIA-PD-17"
+      ],
+      "weight": 5,
+      "required": true,
+      "cues": [
+        "outside the kingdom",
+        "cross-border transfer",
+        "international transfer",
+        "data residency",
+        "transfer outside saudi",
+        "extraterritorial transfer"
+      ],
+      "cues_ar": [
+        "خارج المملكة",
+        "نقل البيانات"
+      ]
+    },
+    {
+      "id": "DPR-07",
+      "requirement_en": "Maintains an Article 31 record of processing activities with, at minimum, controller contact details, processing purpose, categories of data subjects and data, and recipients.",
+      "control_refs": [
+        "PDPL-ART-31"
+      ],
+      "weight": 4,
+      "required": true,
+      "cues": [
+        "record of processing activities",
+        "processing register",
+        "categories of data subjects",
+        "categories of personal data",
+        "record of processing"
+      ],
+      "cues_ar": [
+        "سجل أنشطة المعالجة",
+        "فئات البيانات"
+      ]
+    },
+    {
+      "id": "DPR-08",
+      "requirement_en": "States the grounds on which access to personal data is restricted, and the grounds on which it may be disclosed.",
+      "control_refs": [
+        "PDPL-ART-09",
+        "PDPL-ART-15",
+        "PDPL-ART-17"
+      ],
+      "weight": 3,
+      "required": false,
+      "cues": [
+        "grounds for disclosure",
+        "restrict access",
+        "disclosure of personal data",
+        "notified of the amendment",
+        "onward recipients"
+      ],
+      "cues_ar": [
+        "الإفصاح عن البيانات",
+        "تقييد الوصول"
+      ]
+    },
+    {
+      "id": "DPR-09",
+      "requirement_en": "Covers personal data used for AI training and inference specifically, not only conventional business processing.",
+      "control_refs": [
+        "SDAIA-PD-27",
+        "SDAIA-PD-28",
+        "SDAIA-PID-11"
+      ],
+      "weight": 3,
+      "required": false,
+      "cues": [
+        "training data",
+        "model training",
+        "inference data",
+        "used to train",
+        "ai system processing personal data"
+      ],
+      "cues_ar": [
+        "بيانات التدريب",
+        "تدريب النموذج"
+      ]
+    },
+    {
+      "id": "DPR-10",
+      "requirement_en": "Is a maintained record, not a template: it names an owner and a last-updated or review date.",
+      "control_refs": [
+        "PDPL-ART-31",
+        "SDAIA-PD-05"
+      ],
+      "weight": 2,
+      "required": true,
+      "cues": [
+        "last updated",
+        "document owner",
+        "review date",
+        "maintained by",
+        "version"
+      ],
+      "cues_ar": [
+        "آخر تحديث",
+        "مالك المستند"
+      ]
+    }
+  ]
+}

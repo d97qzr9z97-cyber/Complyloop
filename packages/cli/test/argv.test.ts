@@ -58,7 +58,8 @@ describe("argv: complyloop report", () => {
     const htmlPath = join(dir, "findings-report.html");
     expect(existsSync(htmlPath)).toBe(true);
     const html = await readFile(htmlPath, "utf-8");
-    expect(html).toContain("not tender-ready");
+    // scan-only evidence is under-covered → no zone verdict, coverage instead
+    expect(html).toContain("Not yet scoreable");
     expect(html).toContain("METHODOLOGY DRAFT");
     expect(html.toLowerCase()).not.toContain("compliant");
     expect(stdout).toContain("html:");

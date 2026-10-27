@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { Control, FrameworkPack } from "../src/control.js";
 
-const validControl = () => ({
+const validControl = (): Control => ({
   id: "SDAIA-ACC-03",
   framework: "sdaia-ethics",
   pack_version: "2025.1",

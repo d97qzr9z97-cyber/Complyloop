@@ -18,6 +18,7 @@ export interface ReportCommandOptions {
   packPath?: string;
   intakePath?: string;
   intakeDefPath?: string;
+  documentsPath?: string;
   riskTier?: RiskTier;
   client?: string;
   locale?: Locale;
@@ -55,6 +56,7 @@ export async function runReport(opts: ReportCommandOptions): Promise<ReportComma
     packPath,
     ...(opts.intakePath !== undefined && { intakePath: opts.intakePath }),
     ...(opts.intakeDefPath !== undefined && { intakeDefPath: opts.intakeDefPath }),
+    ...(opts.documentsPath !== undefined && { documentsPath: opts.documentsPath }),
     ...(opts.riskTier !== undefined && { riskTier: opts.riskTier }),
     ...(opts.client !== undefined && { client: opts.client }),
     assessedAt: opts.assessedAt,

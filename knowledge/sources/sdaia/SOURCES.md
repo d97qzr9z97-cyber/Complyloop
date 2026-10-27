@@ -9,7 +9,7 @@ control citation must reference one of these archived documents, not a live URL.
 | `ai-adoption-framework-2024.pdf` | Artificial Intelligence Adoption Framework (maturity levels; score calibration + report language). | https://sdaia.gov.sa/en/SDAIA/about/Files/AIAdoptionFramework.pdf |
 | `genai-guidelines-government-2024.pdf` | Generative AI Guidelines for Government. | https://sdaia.gov.sa/en/SDAIA/about/Files/GenAIGuidelinesForGovernmentENCompressed.pdf |
 | `genai-guidelines-public-2024.pdf` | Generative AI Guidelines for Public. | https://sdaia.gov.sa/en/SDAIA/about/Files/GenerativeAIPublicEN.pdf |
-| `pdpl-english-2023.pdf` | Personal Data Protection Law, official English text (Royal Decree M/19 as amended by M/148, in force 14 Sep 2023). Spine of the pdpl-ksa pack. | https://sdaia.gov.sa/en/SDAIA/about/Documents/Personal%20Data%20English%20V2-23April2023-%20Reviewed-.pdf |
+| `pdpl-english-2023.pdf` | Personal Data Protection Law, official English text (Royal Decree M/19 as amended by M/148, in force 14 Sep 2023). Spine of the pdpl-ksa pack (**built** — `packages/frameworks/pdpl-ksa`, 26 controls across Articles 4-41). | https://sdaia.gov.sa/en/SDAIA/about/Documents/Personal%20Data%20English%20V2-23April2023-%20Reviewed-.pdf |
 | `pdpl-controllers-guide-en.pdf` | SDAIA Guide to the Saudi PDPL for controllers/processors (interpretive aid, not citable as a control source on its own). | https://dgp.sdaia.gov.sa/wps/wcm/connect/f579bc32-fda8-47bd-bc6f-66b8cb77985c/ENG-Guide+to+the+saudi+PDP+law+for+controllersprocessors.pdf?MOD=AJPERES |
 
 ## Still missing

@@ -1,0 +1,22 @@
+{
+  "client": "acme-fintech",
+  "assessed_at": "2026-07-21T00:00:00.000Z",
+  "documents": {
+    "ai-governance-policy": {
+      "state": "satisfied",
+      "provenance": "human",
+      "source": "docs/ai-governance-policy.md",
+      "reviewer": "fixture-reviewer",
+      "reviewed_at": "2026-07-21T00:00:00.000Z",
+      "note": "Read and accepted in full."
+    },
+    "impact-assessment": {
+      "state": "partial",
+      "provenance": "human",
+      "source": "docs/impact-assessment.draft.md",
+      "reviewer": "fixture-reviewer",
+      "reviewed_at": "2026-07-21T00:00:00.000Z",
+      "note": "A REVIEWED shortfall, not a client claim: the draft names no residual-risk owner and no mitigation for the bias it identifies. It keeps the PD-14 gate capped however clean the code is, and — unlike a declaration — it must not be promoted into self_declared_score."
+    }
+  }
+}

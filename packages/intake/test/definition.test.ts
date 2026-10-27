@@ -12,20 +12,23 @@ import {
 } from "../src/index.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const defPath = join(here, "..", "definitions", "sdaia-intake.json");
-const packPath = join(here, "../../frameworks/sdaia/controls/sdaia-ethics.json");
+// SDAIA has no definition any more: it is entirely artifact-evidenced since
+// artifact-first (PLAN §0.5). PDPL is the only pack that still asks questions —
+// the five activity-gated articles no document can answer.
+const defPath = join(here, "..", "definitions", "pdpl-ksa-intake.json");
+const packPath = join(here, "../../frameworks/pdpl-ksa/controls/pdpl-ksa.json");
 
 const def = IntakeDefinition.parse(JSON.parse(readFileSync(defPath, "utf-8")));
 const pack = FrameworkPack.parse(JSON.parse(readFileSync(packPath, "utf-8")));
 
-describe("sdaia-intake definition", () => {
+describe("shipped intake definition", () => {
   test("validates against the IntakeDefinition schema", () => {
-    expect(def.intake).toBe("sdaia-intake");
-    expect(def.framework).toBe("sdaia-ethics");
-    expect(def.sections.length).toBeGreaterThanOrEqual(3);
+    expect(def.intake).toBe("pdpl-ksa-intake");
+    expect(def.framework).toBe("pdpl-ksa");
+    expect(def.sections.length).toBeGreaterThanOrEqual(1);
   });
 
-  test("cross-checks clean against the SDAIA stub pack", () => {
+  test("cross-checks clean against its pack", () => {
     expect(crossCheckWithPack(def, pack)).toEqual([]);
   });
 
@@ -37,7 +40,7 @@ describe("sdaia-intake definition", () => {
 
   test("schema rejects duplicate question ids", () => {
     const dup = JSON.parse(readFileSync(defPath, "utf-8"));
-    dup.sections[1].questions.push(dup.sections[0].questions[0]);
+    dup.sections[0].questions.push(dup.sections[0].questions[0]);
     expect(IntakeDefinition.safeParse(dup).success).toBe(false);
   });
 
@@ -48,9 +51,10 @@ describe("sdaia-intake definition", () => {
   });
 
   test("crossCheck flags a pack reference missing from the definition", () => {
-    // drop every section but the first; controls in later phases now dangle
-    const shrunk = { ...def, sections: [def.sections[0]!] };
-    const dropped = def.sections[1]!.questions[0]!.id;
+    // drop one question; the control that referenced it now dangles
+    const [first, ...rest] = def.sections[0]!.questions;
+    const shrunk = { ...def, sections: [{ ...def.sections[0]!, questions: rest }] };
+    const dropped = first!.id;
     const problems = crossCheckWithPack(shrunk, pack);
     expect(problems.some((p) => p.includes(`"${dropped}"`))).toBe(true);
   });

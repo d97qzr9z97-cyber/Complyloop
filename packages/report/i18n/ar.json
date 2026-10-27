@@ -3,9 +3,9 @@
   "lang": "ar",
   "title": "تقرير جاهزية الذكاء الاصطناعي",
   "client_label": "العميل",
-  "pack_label": "حزمة الإطار",
+  "pack_label": "الإطار التنظيمي",
   "assessed_at_label": "تاريخ التقييم",
-  "inputs_label": "المدخلات",
+  "inputs_label": "معلومات التقييم",
   "findings_file_label": "ملف النتائج",
   "intake_id_label": "إجابات الاستبيان",
   "documents_label": "المستندات",
@@ -22,11 +22,11 @@
   "zone_label_red": "أحمر",
   "zone_label_yellow": "أصفر",
   "zone_label_green": "أخضر",
-  "gate_banner_title": "ضوابط البوابة المفتوحة تحدّ من الدرجة",
-  "gate_banner_body": "يتم تحديد درجة الجاهزية بـ 49 حتى إغلاق ضوابط البوابة التالية:",
-  "pillars_heading": "درجات المحاور",
-  "priority_actions_heading": "الإجراءات ذات الأولوية",
-  "priority_actions_intro": "أعلى {shown} مرتبة حسب النقاط لكل يوم جهد. البوابات أولاً — هي التي تفتح الحد.",
+  "gate_banner_title": "متطلبات حرجة لا تزال تحدّ من الجاهزية",
+  "gate_banner_body": "لا يمكن أن يرتفع مؤشر الجاهزية فوق 49 حتى تتم معالجة المتطلبات الحرجة التالية:",
+  "pillars_heading": "مجالات التقييم",
+  "priority_actions_heading": "خطة الإجراءات",
+  "priority_actions_intro": "هذه أول {shown} إجراءات موصى بها. يوضح كل إجراء ما يجب فعله، والجهة التي تملكه عادةً، وما يجب إنتاجه، وكيفية معرفة اكتماله.",
   "binding_priority_heading": "أولوية الإلزام للأطراف الثالثة",
   "binding_priority_intro": "{open} من فجواتك المفتوحة تُلزم الأطراف الثالثة — المجموعة التي يجب على المورد إغلاقها قبل التقدم لمناقصات حكومية.",
   "gap_overview_heading": "نظرة عامة على خطة سد الفجوات حسب مرحلة دورة الحياة",
@@ -47,7 +47,7 @@
   "col_type": "النوع",
   "days_unit": "يوم",
   "binding_badge": "إلزام",
-  "gate_badge": "بوابة",
+  "gate_badge": "متطلب حرج",
   "footer_top_of": "أعلى {shown} من {total} إجراء معروض",
   "footer_full_plan": "الخطة الكاملة تصل إلى {projected}/100 في ~{weeks} أسبوع",
   "footer_methodology": "حالة الحزمة: منهجية {status}",
@@ -66,6 +66,8 @@
     "process": "إجراء"
   },
   "remediation_type_other": "{type}",
+  "reason_confirmed": "مشكلة مؤكدة في مواد المشروع",
+  "reason_unassessed": "لم تتم مراجعته بعد",
   "pillars": {
     "fairness": "العدالة",
     "privacy_security": "الخصوصية والأمان",
@@ -75,5 +77,8 @@
     "accountability": "المساءلة والمسؤولية",
     "reliability_safety": "الموثوقية والسلامة"
   },
-  "pillar_other": "{pillar}"
+  "pillar_other": "{pillar}",
+  "tier_self_declared": "المستندات: مُعلَنة ذاتياً",
+  "tier_model_verified": "المستندات: مُدقَّقة بالنموذج",
+  "tier_human_attested": "المستندات: مُصادَق عليها بشرياً"
 }
