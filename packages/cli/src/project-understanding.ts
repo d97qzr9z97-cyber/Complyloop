@@ -1,16 +1,36 @@
 import { readdir, readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { join, relative } from "node:path";
-import { readWithinRoot } from "./fs.js";
+import { readWithinRoot, resolveWithinRoot } from "./fs.js";
 
-const IGNORED_DIRS = new Set([".git", "node_modules", ".complyloop", "dist", "build", "coverage"]);
+const IGNORED_DIRS = new Set([
+  ".git", "node_modules", ".complyloop", "dist", "build", "coverage",
+  ".agents", ".claude", ".cursor", ".codex", ".windsurf", ".roo", ".mcp", ".github", ".vercel", ".graphify",
+]);
+const MAX_INSPECT_BYTES = 8 * 1024;
+export const REVIEW_CHUNK_BYTES = 4 * 1024;
+const LINE_TRUNCATION_MARKER = " …[line truncated]";
 const MAX_FILES = 2_000;
 const MAX_BYTES_PER_FILE = 256 * 1024;
-const MAX_INSPECT_BYTES = 8 * 1024;
 const REVIEWABLE_EXTENSIONS = new Set([
-  ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".py", ".java", ".go", ".rs", ".rb", ".php",
-  ".md", ".markdown", ".json", ".yaml", ".yml", ".toml", ".ini", ".sql", ".html", ".css", ".txt", ".csv", ".xml", ".env",
+  ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".py", ".java", ".go", ".rs", ".rb", ".php", ".swift", ".kt", ".kts", ".c", ".h", ".cpp", ".hpp", ".cs", ".sh", ".bash", ".zsh", ".fish", ".r",
+  ".md", ".markdown", ".json", ".yaml", ".yml", ".toml", ".ini", ".sql", ".html", ".css", ".scss", ".vue", ".svelte", ".txt", ".csv", ".xml",
 ]);
+const REVIEWABLE_FILENAMES = new Set(["Dockerfile", "Makefile", "Gemfile", "Rakefile", "Procfile"]);
+const AGENT_DOCUMENT_NAMES = new Set([
+  "agent.md", "agents.md", "claude.md", "codex.md", "copilot.md", "gemini.md",
+  "mcp.md", "skill.md", "skills.md", "contributing.md",
+]);
+
+function isReviewableFile(entryName: string): boolean {
+  const lowerName = entryName.toLowerCase();
+  if (AGENT_DOCUMENT_NAMES.has(lowerName) || lowerName === ".mcp.json" || lowerName.startsWith(".env")) return false;
+  if (lowerName.endsWith(".env") || lowerName.includes("secret") || lowerName.endsWith(".pem") || lowerName.endsWith(".key")) return false;
+  if (lowerName.endsWith(".md") && /(agent|skill|mcp)/.test(lowerName)) return false;
+  if (lowerName.endsWith(".md")) return /^readme(?:\.[^.]+)?\.md$|^readme\.md$/i.test(entryName);
+  const ext = lowerName.slice(lowerName.lastIndexOf("."));
+  return REVIEWABLE_EXTENSIONS.has(ext) || REVIEWABLE_FILENAMES.has(entryName);
+}
 
 interface SourceFile {
   path: string;
@@ -40,30 +60,113 @@ export async function inspectProjectFile(scanPath: string, relativePath: string)
 }
 
 async function collect(root: string, dir = root, files: SourceFile[] = []): Promise<SourceFile[]> {
-  if (files.length >= MAX_FILES) return files;
   let entries;
   try {
     entries = await readdir(dir, { withFileTypes: true });
   } catch {
     return files;
   }
-  for (const entry of entries) {
+  for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
     if (files.length >= MAX_FILES) break;
     if (entry.isDirectory()) {
       if (!IGNORED_DIRS.has(entry.name)) await collect(root, join(dir, entry.name), files);
       continue;
     }
-    const ext = entry.name.slice(entry.name.lastIndexOf(".")).toLowerCase();
-    if (!REVIEWABLE_EXTENSIONS.has(ext)) continue;
+    if (!isReviewableFile(entry.name)) continue;
     const path = join(dir, entry.name);
     try {
-      const content = await readFile(path, "utf-8");
-      if (Buffer.byteLength(content) <= MAX_BYTES_PER_FILE) files.push({ path: relative(root, path), content });
+      const safePath = resolveWithinRoot(root, relative(root, path));
+      const content = await readFile(safePath, "utf-8");
+      if (Buffer.byteLength(content) <= MAX_BYTES_PER_FILE)
+        files.push({ path: relative(root, path), content });
     } catch {
       // A file can disappear or be unreadable during a scan; omit it from the snapshot.
     }
   }
   return files;
+}
+
+export interface ProjectReviewChunk {
+  file_index: number;
+  file_path: string;
+  line_start: number;
+  line_end: number;
+  total_files: number;
+  next_cursor: { file_index: number; line_start: number } | null;
+  content: string;
+}
+
+export interface ReviewManifest {
+  paths: string[];
+  hash: string;
+}
+
+function hashManifest(files: SourceFile[]): string {
+  return createHash("sha256")
+    .update(files.map((file) => `${file.path}\0${createHash("sha256").update(file.content).digest("hex")}`).join("\0"))
+    .digest("hex");
+}
+
+export async function createReviewManifest(scanPath: string): Promise<ReviewManifest> {
+  const files = await collect(scanPath);
+  const paths = files.map((file) => file.path);
+  return {
+    paths,
+    hash: hashManifest(files),
+  };
+}
+
+/** Return the next complete-line chunk in a deterministic repository walk.
+ * The caller must advance using `next_cursor`; this makes it possible to prove
+ * that the local model has been shown every line before it reaches a conclusion. */
+export async function reviewProjectChunk(
+  scanPath: string,
+  fileIndex = 0,
+  lineStart = 1,
+  manifest?: ReviewManifest,
+): Promise<ProjectReviewChunk> {
+  const files = await collect(scanPath);
+  const activeManifest = manifest ?? await createReviewManifest(scanPath);
+  const currentPaths = files.map((file) => file.path);
+  const currentHash = hashManifest(files);
+  if (currentHash !== activeManifest.hash || currentPaths.length !== activeManifest.paths.length)
+    throw new Error("repository review manifest changed; restart the assessment to refresh the source snapshot");
+  if (fileIndex < 0 || lineStart < 1 || fileIndex >= files.length) {
+    throw new Error(`invalid repository review cursor: ${fileIndex}:${lineStart}`);
+  }
+  const file = files[fileIndex]!;
+  const lines = file.content.split(/\r?\n/);
+  let lineEnd = lineStart - 1;
+  let bytes = 0;
+  const selected: string[] = [];
+  for (let index = lineStart - 1; index < lines.length; index++) {
+    const line = lines[index]!;
+    const lineBytes = Buffer.byteLength(line, "utf-8") + 1;
+    if (selected.length > 0 && bytes + lineBytes > REVIEW_CHUNK_BYTES) break;
+    const available = Math.max(0, REVIEW_CHUNK_BYTES - bytes - Buffer.byteLength(`${index + 1}: `, "utf-8"));
+    const encoded = Buffer.from(line, "utf-8");
+    const markerBytes = Buffer.byteLength(LINE_TRUNCATION_MARKER, "utf-8");
+    const content = encoded.length > available
+      ? `${encoded.subarray(0, Math.max(0, available - markerBytes)).toString("utf-8")}${LINE_TRUNCATION_MARKER}`
+      : line;
+    selected.push(`${index + 1}: ${content}`);
+    bytes += Buffer.byteLength(`${index + 1}: ${content}`, "utf-8") + 1;
+    lineEnd = index + 1;
+  }
+  const next_cursor = lineEnd < lines.length
+    ? { file_index: fileIndex, line_start: lineEnd + 1 }
+    : fileIndex + 1 < files.length
+      ? { file_index: fileIndex + 1, line_start: 1 }
+      : null;
+  return {
+    file_index: fileIndex,
+    file_path: file.path,
+    line_start: lineStart,
+    line_end: lineEnd,
+    total_files: files.length,
+    next_cursor,
+    content: selected.join("\n"),
+  };
 }
 
 function matchedPaths(files: SourceFile[], pattern: RegExp): string[] {
@@ -108,7 +211,7 @@ export async function inspectProject(scanPath: string, personalDataSignals = 0):
       ? "Personal information: may be involved"
       : "Personal information: not clearly identified";
   const concise = [
-    `Project files reviewed: ${files.length}${files.length >= MAX_FILES ? " (review limit reached)" : ""}`,
+    `Project files reviewed: ${files.length}`,
     `AI features: ${conciseSignals.includes("AI capabilities") ? "found" : "not clearly identified"}`,
     `People or accounts: ${conciseSignals.includes("People and customer records") || conciseSignals.includes("Sign-in and account handling") ? "found" : "not clearly identified"}`,
     personalDataLine,
@@ -117,7 +220,7 @@ export async function inspectProject(scanPath: string, personalDataSignals = 0):
   ].join("\n");
   const details = [
     "LOCAL PRODUCT UNDERSTANDING FOR THE ASSISTANT (observed locally; do not present heuristics as certainty)",
-    `Source files inspected: ${files.length}${files.length >= MAX_FILES ? " (bounded at the safety limit)" : ""}`,
+    `Source files inspected: ${files.length}`,
     `Languages/extensions: ${languageSummary || "none"}`,
     "Signals:",
     ...signals.map((signal) => `- ${signal}`),

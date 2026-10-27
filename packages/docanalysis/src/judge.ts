@@ -195,7 +195,7 @@ export interface ModelJudgeOptions {
   client: ModelClient;
   /** recorded in every judgement log — name the actual model, not "llm" */
   analyzer: string;
-  /** highest state this judge may award; defaults to `satisfied` */
+  /** highest state this judge may award; defaults to conservative `partial` */
   maxState?: ControlState;
   /** characters of document text per model call. A document longer than this is
    *  chunked; see `./chunk.ts` for why silently truncating is not an option. */
@@ -273,7 +273,9 @@ export function modelJudge(opts: ModelJudgeOptions): Judge {
   return {
     analyzer: opts.analyzer,
     promptVersion: MODEL_PROMPT_VERSION,
-    maxState: opts.maxState ?? "satisfied",
+    // Full credit is a privileged capability. Callers must opt in explicitly
+    // after independently approving the model and its evaluation evidence.
+    maxState: opts.maxState ?? "partial",
 
     async judge({ rubric, document }: JudgeInput): Promise<JudgeResult> {
       // A document longer than one context window is judged chunk by chunk. A
@@ -294,16 +296,24 @@ export function modelJudge(opts: ModelJudgeOptions): Judge {
           // silence must not benefit the score (§0.3.5).
           const r = reply.find((x) => x.id === c.id);
           if (r?.met !== true) continue;
+          const candidateQuote = r.quote?.trim() ?? "";
+          // A positive verdict without a verifiable quote is not auditable and
+          // must not be allowed to reach `satisfied`.
+          if (!candidateQuote || !document.text.includes(candidateQuote)) continue;
           met = true;
-          // Only quote text that is genuinely in the document — verified against
-          // the WHOLE document, not the chunk, so an overlap boundary cannot
-          // invalidate a real quote. A model that paraphrases or fabricates
-          // loses its quote, not its verdict, and the reviewer sees an
-          // unevidenced claim for what it is.
-          quote = r.quote && document.text.includes(r.quote.trim()) ? r.quote.trim() : "";
+          // The quote was verified against the WHOLE document, not just the
+          // chunk, so an overlap boundary cannot invalidate a real quote.
+          quote = candidateQuote.slice(0, 300);
           break;
         }
-        criteria.push({ criterion: c.id, met, weight: c.weight, quote, control_refs: c.control_refs });
+        criteria.push({
+          criterion: c.id,
+          met,
+          weight: c.weight,
+          quote,
+          ...(quote && { location: `line ${document.text.slice(0, document.text.indexOf(quote)).split("\n").length}` }),
+          control_refs: c.control_refs,
+        });
       }
 
       const total = rubric.criteria.reduce((s, c) => s + c.weight, 0);
@@ -319,7 +329,7 @@ export function modelJudge(opts: ModelJudgeOptions): Judge {
         missing_required,
         state: capState(
           stateFromCoverage(coverage, missing_required, rubric),
-          opts.maxState ?? "satisfied",
+           opts.maxState ?? "partial",
         ),
         analyzer: opts.analyzer,
         prompt_version: MODEL_PROMPT_VERSION,

@@ -20,6 +20,7 @@ interface KnowledgeEntry {
   title: string;
   text: string;
   source: string;
+  framework?: string;
 }
 
 const REVIEW_FILES = [
@@ -28,6 +29,12 @@ const REVIEW_FILES = [
 ] as const;
 const MAX_SEARCH_QUERY_CHARS = 500;
 const MAX_SEARCH_RESULT_CHARS = 4800;
+
+function frameworkMatches(requested: string, loaded: string): boolean {
+  const wanted = requested.toLowerCase();
+  const actual = loaded.toLowerCase();
+  return actual === wanted || actual.startsWith(`${wanted}-`);
+}
 
 async function loadReviewFiles(): Promise<KnowledgeEntry[]> {
   const root = fileURLToPath(new URL("../../../knowledge/review/", import.meta.url));
@@ -49,7 +56,8 @@ async function loadReviewFiles(): Promise<KnowledgeEntry[]> {
 function controlEntries(pack: FrameworkPack): KnowledgeEntry[] {
   return pack.controls.map((control) => ({
     title: `${control.id} — ${control.title_en}`,
-    source: `${control.citation.doc}, ${control.citation.section}`,
+    source: `${control.citation.doc}, ${control.citation.section} (${control.citation.url}; retrieved ${control.citation.retrieved})`,
+    framework: control.framework,
     text: [
       control.requirement_en,
       `Pillar: ${control.pillar}`,
@@ -69,6 +77,7 @@ export async function createKnowledgeBase(pack: FrameworkPack): Promise<Knowledg
   const rubricEntries: KnowledgeEntry[] = Object.values(rubrics).map((rubric) => ({
     title: `${rubric.artifact_type} rubric`,
     source: `packages/docanalysis/rubrics/${rubric.artifact_type}.json`,
+    framework: pack.framework,
     text: [
       rubric.purpose_en,
       ...rubric.criteria.map(
@@ -94,9 +103,12 @@ export async function createKnowledgeBase(pack: FrameworkPack): Promise<Knowledg
       const terms = normalizedQuery.split(/\s+/).filter((term) => term.length > 2);
       if (terms.length === 0) return "No search terms supplied. Ask for a control, article, artifact, or topic.";
       const requestedLimit = Math.max(1, Math.min(options.limit ?? 8, 8));
+      if (options.framework && !frameworkMatches(options.framework, pack.framework))
+        return `Framework "${options.framework}" is not loaded in this assessment. Load that framework pack or request human/source review.`;
       const ranked = entries
         .filter((entry) => {
-          if (options.framework && !entry.source.toLowerCase().includes(options.framework.toLowerCase())) return false;
+          if (options.framework && (!entry.framework || !frameworkMatches(options.framework, entry.framework)))
+            return false;
           if (options.pillar && !entry.text.toLowerCase().includes(options.pillar.toLowerCase())) return false;
           return true;
         })
@@ -111,12 +123,22 @@ export async function createKnowledgeBase(pack: FrameworkPack): Promise<Knowledg
         .sort((a, b) => b.score - a.score || a.entry.title.localeCompare(b.entry.title))
         .slice(0, requestedLimit);
       if (ranked.length === 0) return "No matching local source was found. Say that the answer needs human/source review.";
-      const result = ranked
-        .map(({ entry }) => `## ${entry.title}\nSource: ${entry.source}\n${entry.text}`)
-        .join("\n\n")
-      return result.length > MAX_SEARCH_RESULT_CHARS
-        ? `${result.slice(0, MAX_SEARCH_RESULT_CHARS)}\n\n[More matches exist; refine the question for a narrower result.]`
-        : result;
+      const result: string[] = [];
+      let length = 0;
+      for (const { entry } of ranked) {
+        const block = `## ${entry.title}\nSource: ${entry.source}\n${entry.text}`;
+        const separator = result.length > 0 ? "\n\n" : "";
+        if (length + separator.length + block.length > MAX_SEARCH_RESULT_CHARS) break;
+        result.push(block);
+        length += separator.length + block.length;
+      }
+      const more = "[More matches exist; refine the question for a narrower result.]";
+      if (ranked.length > result.length) {
+        while (result.length > 0 && result.join("\n\n").length + more.length + 2 > MAX_SEARCH_RESULT_CHARS)
+          result.pop();
+        return `${result.join("\n\n")}\n\n${more}`.slice(0, MAX_SEARCH_RESULT_CHARS);
+      }
+      return result.join("\n\n");
     },
   };
 }

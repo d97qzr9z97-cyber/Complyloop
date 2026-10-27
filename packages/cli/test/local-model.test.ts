@@ -122,10 +122,12 @@ describe("createLocalChatClient", () => {
       () => ({ prompt }) as unknown as never,
     );
     const callTool = vi.fn().mockResolvedValue("scanned");
+    const onToolEvent = vi.fn();
     const client = createLocalChatClient({
       modelPath: "/fake/model.gguf",
       state: { finished: false, phase: "awaiting_scan" },
       callTool,
+      onToolEvent,
     });
 
     await client.chat({
@@ -156,6 +158,10 @@ describe("createLocalChatClient", () => {
     expect(scan!.handler).toBeTypeOf("function");
     await scan!.handler({});
     expect(callTool).toHaveBeenCalledWith({ id: "", name: "scan_source", arguments: {} });
+    expect(onToolEvent).toHaveBeenCalledWith(
+      { id: "", name: "scan_source", arguments: {} },
+      "scanned",
+    );
   });
 });
 
@@ -188,15 +194,17 @@ describe("runDocs with --local-model", () => {
     vi.mocked(LlamaChatSession).mockImplementation(
       () =>
         ({
-          prompt: vi.fn().mockResolvedValue(
-            JSON.stringify({
+          prompt: vi.fn().mockImplementation(async (prompt: string) => {
+            const document = prompt.split("<<<DOCUMENT_START>>>\n")[1]?.split("\n<<<DOCUMENT_END>>>")[0] ?? "";
+            const quote = document.split("\n").find((line) => line.trim().length > 0)?.trim() ?? "";
+            return JSON.stringify({
               criteria: Array.from({ length: 11 }, (_, i) => ({
                 id: `IA-${String(i + 1).padStart(2, "0")}`,
                 met: true,
-                quote: "document addresses this criterion",
+                quote,
               })),
-            }),
-          ),
+            });
+          }),
         }) as unknown as never,
     );
 

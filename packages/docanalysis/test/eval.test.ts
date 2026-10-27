@@ -53,7 +53,7 @@ describe("the graded corpus is well-formed", () => {
 });
 
 describe("runEval — measuring a judge against human grades", () => {
-  test("a judge that agrees with every grade scores 100% with no false positives", async () => {
+  test("a judge without quotes cannot create positive verdicts", async () => {
     const cases = await loadCases();
     // Which case is being judged has to come from the prompt too — the same
     // criterion id is graded differently on the draft and the final document,
@@ -72,10 +72,11 @@ describe("runEval — measuring a judge against human grades", () => {
       load,
     });
     expect(r.false_positives).toBe(0);
-    expect(r.accuracy).toBe(1);
+    expect(r.quote_yield).toBe(1);
+    expect(r.met_verdicts).toBe(0);
   });
 
-  test("a judge that credits everything is caught by false positives, not by accuracy", async () => {
+  test("a quote-less yes-man is rejected instead of creating false positives", async () => {
     // The point of tracking false positives separately: a yes-man scores a
     // respectable accuracy on a corpus with many true criteria while being
     // exactly the judge that inflates a client's score.
@@ -84,11 +85,11 @@ describe("runEval — measuring a judge against human grades", () => {
         criteria: [{ id: criterionOf(prompt), met: true, quote: "" }],
       });
     const r = await evaluate(modelJudge({ client: yesMan, analyzer: "yes-man" }));
-    expect(r.false_positives).toBeGreaterThan(5);
-    expect(r.false_negatives).toBe(0);
+    expect(r.false_positives).toBe(0);
+    expect(r.false_negatives).toBeGreaterThan(5);
   });
 
-  test("quote yield falls when a judge cannot point at the document", async () => {
+  test("an unquotable positive verdict is discarded", async () => {
     const unquotable: ModelClient = async (prompt) =>
       JSON.stringify({
         criteria: [
@@ -96,8 +97,8 @@ describe("runEval — measuring a judge against human grades", () => {
         ],
       });
     const r = await evaluate(modelJudge({ client: unquotable, analyzer: "paraphraser" }));
-    expect(r.met_verdicts).toBeGreaterThan(0);
-    expect(r.quote_yield).toBe(0);
+    expect(r.met_verdicts).toBe(0);
+    expect(r.quote_yield).toBe(1);
   });
 
   test("per-criterion failure rates rank the rubric's weak spots first", async () => {

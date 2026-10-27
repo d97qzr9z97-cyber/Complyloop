@@ -129,7 +129,7 @@ async function cmdScan(argv: string[]): Promise<void> {
   if (ux.tty) printBrandHeader({ tty: ux.tty });
 
   await mkdir(dirname(outFile), { recursive: true });
-  const { file, detectionCount } = await runScan({
+  const { file, detectionCount, warnings } = await runScan({
     scanPath,
     startedAt: new Date().toISOString(),
     repoLabel: values.label ?? basename(scanPath),
@@ -151,6 +151,7 @@ async function cmdScan(argv: string[]): Promise<void> {
   );
   const relOut = relativeOrSelf(outFile);
   console.log(`findings file: ${relOut}${file.scan.context_included ? "" : " (context stripped)"}`);
+  for (const warning of warnings) console.log(`warning: ${warning}`);
   console.log("");
   console.log(findingsSummary(file));
   console.log("");

@@ -28,13 +28,9 @@ export function documentsPathFor(findingsPath: string): string {
 
 export async function loadDocumentsIfPresent(path: string): Promise<DocumentsFile | undefined> {
   if (!existsSync(path)) return undefined;
-  try {
-    return DocumentsFile.parse(JSON.parse(await readFile(path, "utf-8")));
-  } catch {
-    // A corrupt or hand-edited file must not abort the run — treat it as
-    // absent and let the client re-answer rather than crash mid-flow.
-    return undefined;
-  }
+  // A malformed evidence file is a data-integrity failure, not an empty state.
+  // Let the caller surface it instead of silently overwriting audit history.
+  return DocumentsFile.parse(JSON.parse(await readFile(path, "utf-8")));
 }
 
 export async function saveDocuments(path: string, documents: DocumentsFile): Promise<void> {

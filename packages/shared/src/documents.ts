@@ -110,6 +110,8 @@ export const DocumentEntry = z
 
     if (e.provenance === "human" && e.reviewer === undefined)
       fail("a human verdict must name its reviewer (§8.2)", ["reviewer"]);
+    if (e.provenance === "human" && e.reviewed_at === undefined)
+      fail("a human verdict must record when it was reviewed (§8.2)", ["reviewed_at"]);
   });
 export type DocumentEntry = z.infer<typeof DocumentEntry>;
 

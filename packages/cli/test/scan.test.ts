@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 import { FindingsFile, MAX_CONTEXT_CHARS } from "@complyloop/shared";
 import { runScan, type ScanCommandOptions, type ScanProgress } from "../src/index.js";
+import { systimaEngine } from "../src/engine.js";
 import { FIXTURE_DIR, fakeDetection, fakeEngine, fakeScanResult } from "./helpers.js";
 
 const STARTED_AT = "2026-07-19T12:00:00.000Z";
@@ -224,5 +225,17 @@ describe("runScan — scan path validation (fail fast, §3 boundaries)", () => {
         }),
       ),
     ).rejects.toThrow(/symlink|outside scan root/i);
+  });
+
+  test("walks a project with protected-style directories without exposing them", async () => {
+    const root = await mkdtemp(join(tmpdir(), "complyloop-protected-root-"));
+    await mkdir(join(root, ".Trash"));
+    await writeFile(join(root, ".Trash", "private.ts"), "const privateValue = true;\n");
+    await writeFile(join(root, "app.ts"), "export const app = true;\n");
+
+    const walked = await systimaEngine.walk(root);
+
+    expect(walked).not.toContain(".Trash/private.ts");
+    expect(walked).toContain("app.ts");
   });
 });

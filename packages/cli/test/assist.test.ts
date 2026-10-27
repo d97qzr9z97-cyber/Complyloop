@@ -67,6 +67,7 @@ class ModelLedChatClient implements ChatClient {
   readonly modelLed = true;
   private callTool: (call: ToolCall) => Promise<string> = () => Promise.resolve("");
   private first = true;
+  private reviewed = false;
 
   constructor(private readonly finishAfterScan = true) {}
 
@@ -80,6 +81,17 @@ class ModelLedChatClient implements ChatClient {
       expect(messages.at(-1)?.content).toContain("Call scan_source now");
       await this.callTool({ id: "scan", name: "scan_source", arguments: {} });
       return { message: "I scanned the source locally and will continue." };
+    }
+    if (!this.reviewed) {
+      let cursor = { file_index: 0, line_start: 1 };
+      do {
+        const result = JSON.parse(
+          await this.callTool({ id: "review", name: "review_project_chunk", arguments: cursor }),
+        ) as { next_cursor: typeof cursor | null };
+        this.reviewed = result.next_cursor === null;
+        if (result.next_cursor) cursor = result.next_cursor;
+      } while (!this.reviewed);
+      return { message: "I reviewed every repository line and prepared the product baseline." };
     }
     if (this.finishAfterScan) {
       await this.callTool({ id: "finish", name: "finish", arguments: { summary: "Scan complete." } });
@@ -118,6 +130,10 @@ describe("runAssist — conversational agent", () => {
   test("production AI flow lets the model initiate the source scan", async () => {
     const dir = await copyFixture();
     const client = new ModelLedChatClient();
+    const rl = {
+      question: async () => "yes",
+      close: () => {},
+    } as unknown as readline.Interface;
     await runAssist({
       scanPath: dir,
       assessedAt: "2026-07-29T00:00:00.000Z",
@@ -125,6 +141,7 @@ describe("runAssist — conversational agent", () => {
       localModel: "scripted",
       autonomous: true,
       tty: false,
+      rl,
       out: () => {},
       chatClient: client,
     });
@@ -152,8 +169,8 @@ describe("runAssist — conversational agent", () => {
       chatClient: new ModelLedChatClient(),
     });
 
-    expect(out.join("\n")).toContain("Is this summary of your product accurate?");
-    expect(out.join("\n")).toContain("[1] Yes — continue to the readiness review");
+    expect(out.join("\n")).toContain("Does this accurately describe your product architecture?");
+    expect(out.join("\n")).toContain("I reviewed every repository line and prepared the product baseline.");
   });
 
   test("refuses to resume when source files changed after the scan", async () => {
@@ -253,6 +270,41 @@ describe("runAssist — conversational agent", () => {
     expect(answers).toContain("  ANSWER > ");
   });
 
+  test("renders document checklist statuses with visual markers", async () => {
+    const dir = await copyFixture();
+    await mkdir(join(dir, ".complyloop"), { recursive: true });
+    await writeFile(
+      join(dir, ".complyloop", "documents.json"),
+      JSON.stringify({
+        client: "acme",
+        assessed_at: "2026-07-29T00:00:00.000Z",
+        documents: {
+          "impact-assessment": "partial",
+          "data-protection-record": "not_applicable",
+        },
+      }),
+    );
+    const out: string[] = [];
+    await runAssist({
+      scanPath: dir,
+      assessedAt: "2026-07-29T00:00:00.000Z",
+      client: "acme",
+      localModel: "scripted",
+      autonomous: true,
+      tty: false,
+      out: (value) => out.push(value),
+      chatClient: new ScriptedChatClient([
+        toolCall("list_artifacts", {}),
+        { finish: { summary: "Checklist reviewed." } },
+      ]),
+    });
+
+    const rendered = out.join("\n");
+    expect(rendered).toContain("✅ found");
+    expect(rendered).toContain("— not applicable");
+    expect(rendered).toContain("○ not reviewed");
+  });
+
   test("rejects a free-form ask_user call instead of prompting the user", async () => {
     const dir = await copyFixture();
     const out: string[] = [];
@@ -340,6 +392,26 @@ describe("runAssist — conversational agent", () => {
     });
     const docs = DocumentsFile.parse(JSON.parse(await readFile(documentsPath, "utf-8")));
     expect(docs.documents["ai-governance-policy"]!.state).toBe("open");
+  });
+
+  test("persists a safe repository-relative document source", async () => {
+    const dir = await copyFixture();
+    const documentsPath = join(dir, ".complyloop", "documents.json");
+    await runAssist({
+      scanPath: dir,
+      assessedAt: "2026-07-29T00:00:00.000Z",
+      client: "acme",
+      localModel: "scripted",
+      autonomous: true,
+      tty: false,
+      out: () => {},
+      chatClient: new ScriptedChatClient([
+        toolCall("record_document", { artifact: "impact-assessment", holds: true, source: "docs/impact.md" }),
+        { finish: { summary: "recorded" } },
+      ]),
+    });
+    const docs = DocumentsFile.parse(JSON.parse(await readFile(documentsPath, "utf-8")));
+    expect(docs.documents["impact-assessment"]!.source).toBe("docs/impact.md");
   });
 
   test("production contract: client runs tools internally and stops via state.finished (no res.toolCall)", async () => {
@@ -463,5 +535,28 @@ describe("runAssist — conversational agent", () => {
       ]),
     });
     expect(out.join("\n")).toMatch(/No score progress/);
+  });
+
+  test("sanitizes prohibited certification language and unsupported action claims", async () => {
+    const dir = await copyFixture();
+    const out: string[] = [];
+    await runAssist({
+      scanPath: dir,
+      assessedAt: "2026-07-29T00:00:00.000Z",
+      client: "acme",
+      localModel: "scripted",
+      autonomous: true,
+      tty: false,
+      out: (value) => out.push(value),
+      chatClient: new ScriptedChatClient([
+        { message: "The project is compliant and certified; documents were drafted and the assessment completed." },
+        { finish: { summary: "The project is approved and completed." } },
+      ]),
+    });
+    const text = out.join("\n").toLowerCase();
+    expect(text).not.toContain("compliant");
+    expect(text).not.toContain("certified");
+    expect(text).not.toContain("approved");
+    expect(text).toContain("requested");
   });
 });

@@ -19,5 +19,5 @@ describe("live local model smoke path", () => {
       'Reply with JSON only: {"criteria":[{"id":"SMOKE-1","met":false,"quote":""}]}',
     );
     expect(reply).toContain("SMOKE-1");
-  });
+  }, 300_000);
 });

@@ -71,7 +71,11 @@ export interface AgentState {
   requiresUserConfirmation?: boolean;
   userConfirmed?: boolean;
   lastSummary?: string;
-  phase?: "awaiting_scan" | "awaiting_scan_confirmation" | "awaiting_baseline_confirmation" | "active" | "awaiting_report_confirmation";
+  phase?: "awaiting_scan" | "reviewing_repository" | "awaiting_scan_confirmation" | "awaiting_baseline_confirmation" | "active" | "awaiting_report_confirmation";
+  review_file_index?: number;
+  review_line_start?: number;
+  reviewed_chunks?: number;
+  review_manifest_hash?: string;
 }
 
 export interface LocalChatClientOptions {
@@ -86,6 +90,8 @@ export interface LocalChatClientOptions {
   /** Bound local generation so a tool-selection turn cannot spend minutes in
    * hidden reasoning before invoking the first required tool. */
   maxTokens?: number;
+  /** Durable hook for tools executed inside node-llama-cpp's prompt loop. */
+  onToolEvent?: (call: ToolCall, result: string) => Promise<void> | void;
 }
 
 /** Build a node-llama-cpp-backed chat client. Tool calls happen inside the
@@ -108,8 +114,12 @@ export function createLocalChatClient(opts: LocalChatClientOptions): ChatClient 
         {
           description: t.description,
           params: t.parameters,
-          handler: async (args: Record<string, unknown>) =>
-            opts.callTool({ id: "", name: t.name, arguments: args }),
+          handler: async (args: Record<string, unknown>) => {
+            const call = { id: "", name: t.name, arguments: args };
+            const result = await opts.callTool(call);
+            await opts.onToolEvent?.(call, result);
+            return result;
+          },
         },
       ]),
     );
@@ -126,7 +136,17 @@ export function createLocalChatClient(opts: LocalChatClientOptions): ChatClient 
         // warnings such as tokenizer metadata do not help the user decide.
         const llama = await nodeLlamaCpp.getLlama({ logLevel: "error" });
         const model = await llama.loadModel({ modelPath: opts.modelPath });
-        const context = await model.createContext({ contextSize: opts.contextSize ?? 16384 });
+        const requestedContext = opts.contextSize ?? 16384;
+        let context: Awaited<ReturnType<typeof model.createContext>> | undefined;
+        for (const contextSize of [...new Set([requestedContext, 16384, 8192])]) {
+          try {
+            context = await model.createContext({ contextSize });
+            break;
+          } catch (error) {
+            if (contextSize === 8192) throw error;
+          }
+        }
+        if (!context) throw new Error("unable to allocate a local model context");
         // Structural type, not the real package — see ./runtime.ts.
         const LlamaChatSession = (nodeLlamaCpp as unknown as {
           LlamaChatSession: new (o: { contextSequence: unknown; chatWrapper?: unknown }) => {
@@ -142,7 +162,11 @@ export function createLocalChatClient(opts: LocalChatClientOptions): ChatClient 
       }
 
       const availableTools = opts.state.phase === "awaiting_scan"
-        ? tools.filter((tool) => tool.name === "scan_source")
+        // The function map is fixed for the complete node-llama-cpp prompt,
+        // including tool calls made after scan_source returns. Keep the next
+        // mandatory action visible so the model can advance to the review
+        // cursor instead of seeing scan_source and repeating it.
+        ? tools.filter((tool) => tool.name === "scan_source" || tool.name === "review_project_chunk")
         : tools;
       const nlcFunctions = toNlcFunctions(availableTools);
       const sys = messages.find((x) => x.role === "system");

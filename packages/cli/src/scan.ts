@@ -107,6 +107,7 @@ export type ScanProgress =
 export interface ScanCommandResult {
   file: FindingsFile;
   detectionCount: number;
+  warnings: string[];
 }
 
 export async function runScan(opts: ScanCommandOptions): Promise<ScanCommandResult> {
@@ -204,5 +205,5 @@ export async function runScan(opts: ScanCommandOptions): Promise<ScanCommandResu
     await writeFile(opts.outFile, `${JSON.stringify(file, null, 2)}\n`, "utf-8");
     emit({ phase: "write", out: opts.outFile });
   }
-  return { file, detectionCount: detections.length };
+  return { file, detectionCount: detections.length, warnings: result.scanWarnings ?? [] };
 }

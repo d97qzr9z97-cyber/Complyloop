@@ -215,10 +215,13 @@ const longDoc = (text: string) => ({
 
 describe("the model judge is opt-in and supplies nothing of its own", () => {
   const reply = (met: string[], quotes: Record<string, string> = {}): ModelClient =>
-    async () =>
-      JSON.stringify({
-        criteria: met.map((id) => ({ id, met: true, quote: quotes[id] ?? "" })),
+    async (prompt) => {
+      const document = prompt.split("<<<DOCUMENT_START>>>\n")[1]?.split("\n<<<DOCUMENT_END>>>")[0] ?? "";
+      const fallbackQuote = document.split("\n").find((line) => line.trim().length > 0)?.trim() ?? "";
+      return JSON.stringify({
+        criteria: met.map((id) => ({ id, met: true, quote: quotes[id] ?? fallbackQuote })),
       });
+    };
 
   test("nothing is passed to the model but the document itself (§1.3)", async () => {
     const doc = await extractText(STRONG);
@@ -282,10 +285,23 @@ describe("the model judge is opt-in and supplies nothing of its own", () => {
       analyzedAt: AT,
       artifactType: "impact-assessment",
       rubrics,
-      judge: modelJudge({ client: reply(all), analyzer: "some-local-model@1" }),
+      judge: modelJudge({ client: reply(all), analyzer: "some-local-model@1", maxState: "satisfied" }),
     });
     expect(a.state).toBe("satisfied");
     expect(a.entry.judgement!.analyzer).toBe("some-local-model@1");
+  });
+
+  test("model judges default to partial unless full credit is explicitly authorized", async () => {
+    const all = rubrics["impact-assessment"]!.criteria.map((c) => c.id);
+    const a = await analyzeDocument({
+      path: STRONG,
+      analyzedAt: AT,
+      artifactType: "impact-assessment",
+      rubrics,
+      judge: modelJudge({ client: reply(all), analyzer: "unapproved-model@1" }),
+    });
+    expect(a.state).toBe("partial");
+    expect(a.entry.judgement!.max_state).toBe("partial");
   });
 
   test("a criterion the model did not mention is unmet, never assumed met", async () => {
@@ -301,7 +317,7 @@ describe("the model judge is opt-in and supplies nothing of its own", () => {
     expect(a.judge.criteria.filter((c) => c.met).map((c) => c.criterion)).toEqual(["IA-01"]);
   });
 
-  test("a fabricated quote is dropped — the verdict stands, the false evidence does not", async () => {
+  test("a fabricated or missing quote invalidates the positive verdict", async () => {
     const all = rubrics["impact-assessment"]!.criteria.map((c) => c.id);
     const a = await analyzeDocument({
       path: STRONG,
@@ -314,7 +330,7 @@ describe("the model judge is opt-in and supplies nothing of its own", () => {
       }),
     });
     const ia01 = a.entry.evidence.find((e) => e.criterion === "IA-01")!;
-    expect(ia01.met).toBe(true);
+    expect(ia01.met).toBe(false);
     expect(ia01.quote).toBe("");
   });
 
