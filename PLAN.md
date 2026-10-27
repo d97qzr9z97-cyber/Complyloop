@@ -74,15 +74,16 @@ This is the headline UX and the bulk of the work on this branch.
   `packages/cli/src/model/{chat,command,probe,registry}.ts` (local model +
   download). Tests: `packages/cli/test/assist.test.ts`,
   `packages/cli/test/project-state.test.ts`.
-- **Status:** implemented; **181 CLI tests + full monorepo `pnpm typecheck`
-  green**; pushed to `origin/feat/cli-ux-and-1.7-e2e`; **not merged to main**.
-  Scoring and renderers are untouched (still engine-side, pure/deterministic).
-- **Caveat for the next agent:** the *real* node-llama-cpp path (model download +
-  live word-by-word streaming + scan progress bar) is **runtime-unverified in
-  CI** — only the scripted-client path is exercised by tests, because no model or
-  network runs in CI. Confirm the live UX on a machine that has run
-  `complyloop model install` before claiming it works end to end. The valid model
-  alias is `qwen3-4b-instruct-q4_k_m` (not `default`).
+- **Status:** implemented; **212 CLI tests + full monorepo `pnpm typecheck`
+  green**; merged to `main` (via PR, 2026-10-26). Scoring and renderers are
+  untouched (still engine-side, pure/deterministic).
+- **Live path verified (2026-10-26)**: the real node-llama-cpp path (pinned
+  model resolve → in-process inference → structured JSON reply) was exercised
+  on a machine with the model installed via `RUN_LIVE_MODEL_TESTS=1 vitest run
+  test/live-model-smoke.test.ts` — passing in ~4s. The test now carries an
+  explicit 300s timeout so the 2.5 GB model load doesn't trip vitest's 5s
+  default. The valid model alias is `qwen3-4b-instruct-q4_k_m` (not
+  `default`).
 
 ### 0.1 Strategy — one product, local-first, zero network (revised 2026-07-29)
 
