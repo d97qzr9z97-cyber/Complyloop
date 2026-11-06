@@ -578,6 +578,16 @@ async function chooseOnboardingMode(rl: RL): Promise<"dry" | "ai"> {
   return answer === "2" ? "dry" : "ai";
 }
 
+/** True when a lone positional resolves to an existing directory — the
+ *  bare-path invocation a new user is likely to try first. */
+function isDirectoryPath(p: string): boolean {
+  try {
+    return statSync(p).isDirectory();
+  } catch {
+    return false;
+  }
+}
+
 const [command, ...rest] = process.argv.slice(2);
 try {
   if (command === "scan") await cmdScan(rest);
@@ -595,6 +605,12 @@ try {
     // asks only yes/no, auto-downloads the model if needed, and drives the chosen
     // mode. Non-interactive invocations fall back to the static guide screen.
     await runOnboarding(resolve(rest[0] ?? "."));
+  } else if (command !== undefined && isDirectoryPath(command) && rest.length === 0) {
+    // A bare path is how new users type it first (`complyloop ~/myproject`).
+    // Route it into the same zero-knowledge onboarding as no args. A lone
+    // positional that is NOT an existing directory falls through to the
+    // unknown-command branch below, so typos still fail loudly.
+    await runOnboarding(resolve(command));
   } else if (command === "--wizard" || command === "wizard") {
     // The wizard is the primary guided flow, gated on an interactive terminal
     // ONLY — not on colour. `NO_COLOR=1 complyloop` used to fall through to help,
@@ -605,7 +621,14 @@ try {
   } else {
     // Exit non-zero. Printing help and exiting 0 tells a script that a
     // misspelled command succeeded.
-    console.error(`unknown command: ${command}\n`);
+    if (rest.length === 0 && !command.startsWith("-")) {
+      console.error(`unknown command: ${command}\n`);
+      console.error(
+        `If you meant ${command} as a project folder, cd into it first, or run: complyloop assist ${command}`,
+      );
+    } else {
+      console.error(`unknown command: ${command}\n`);
+    }
     console.error(renderUsage());
     process.exitCode = 1;
   }

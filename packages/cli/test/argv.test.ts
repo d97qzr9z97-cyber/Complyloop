@@ -75,3 +75,27 @@ describe("argv: complyloop report", () => {
     expect(stdout).toContain(`html: ${custom}`);
   }, 60_000);
 });
+
+describe("argv: bare path entry point", () => {
+  const bare = async (path: string): Promise<{ code: number; stdout: string; stderr: string }> => {
+    try {
+      const { stdout } = await run(TSX, [MAIN, path]);
+      return { code: 0, stdout, stderr: "" };
+    } catch (err: any) {
+      return { code: err.code ?? 1, stdout: err.stdout ?? "", stderr: err.stderr ?? "" };
+    }
+  };
+
+  test("an existing directory routes to the onboarding home screen (exit 0)", async () => {
+    const { code, stdout } = await bare(FIXTURE_DIR);
+    expect(code).toBe(0);
+    expect(stdout).toContain("Welcome to ComplyLoop");
+  }, 60_000);
+
+  test("a lone positional that is not a directory stays an unknown command with a pointed hint", async () => {
+    const { code, stdout, stderr } = await bare(join(FIXTURE_DIR, "does-not-exist"));
+    expect(code).toBe(1);
+    expect(stderr).toContain(`unknown command: ${join(FIXTURE_DIR, "does-not-exist")}`);
+    expect(stderr).toContain(`complyloop assist ${join(FIXTURE_DIR, "does-not-exist")}`);
+  }, 60_000);
+});
