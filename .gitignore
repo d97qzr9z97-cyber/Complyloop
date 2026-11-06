@@ -14,3 +14,6 @@ graphify-out/
 
 # Local agent tooling (ECC rules/skills bundle) — personal, not product code
 .claude/
+
+# macOS Finder artifacts
+.DS_Store
