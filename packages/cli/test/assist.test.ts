@@ -6,6 +6,7 @@ import type * as readline from "node:readline/promises";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test, vi } from "vitest";
 import { runAssist } from "../src/assist.js";
+import { stripAnsi } from "../src/ui/theme.js";
 import type { ChatClient, ChatResult, ToolCall } from "../src/model/chat.js";
 import { DocumentsFile } from "@complyloop/shared";
 
@@ -267,7 +268,9 @@ describe("runAssist — conversational agent", () => {
     expect(out.join("\n")).toContain("[2] A person reviews only exceptions");
     expect(out.join("\n")).toContain("[3] I'm not sure");
     expect(out.join("\n")).toContain("Choose one number, or type the answer exactly.");
-    expect(answers).toContain("  ANSWER > ");
+    // picocolors force-enables color when CI is set, so the prompt may arrive
+    // wrapped in ANSI escapes; compare the stripped prompt text.
+    expect(answers.map((a) => stripAnsi(a))).toContain("  ANSWER > ");
   });
 
   test("renders document checklist statuses with visual markers", async () => {
