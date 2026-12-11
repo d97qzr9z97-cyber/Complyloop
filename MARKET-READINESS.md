@@ -4,7 +4,7 @@ _Last verified: 2026-12-11 (branch `feat/cli-ux-and-1.7-e2e`)_
 
 ## Verdict
 
-**Open-source public-repo release: READY** (Apache-2.0, free).
+**Open-source public-repo release: PUBLISHED — v0.1.0 (Apache-2.0, free).**
 **Commercial "certified compliance product" positioning: still blocked** on a
 qualified compliance sign-off, which is a human/legal gate rather than a code
 defect.
