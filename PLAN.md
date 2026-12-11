@@ -18,8 +18,8 @@ product from this file alone. Read the whole file before starting any phase.
 > lines again, compress it.
 
 **Repo:** private, github.com/d97qzr9z97-cyber/Complyloop. Work on a branch,
-never `main`. Current branch: `feat/cli-ux-and-1.7-e2e` (pushed to origin,
-**not merged into main**).
+never `main` directly; work on a branch and merge through a PR. The release
+branch `feat/cli-ux-and-1.7-e2e` was merged to `main`, the public default branch.
 
 > **Engine agent — start here.** All three items this block used to name are
 > now done: `npx` packaging (§0.5.6), the findings-file summary (§0.5.7), and
