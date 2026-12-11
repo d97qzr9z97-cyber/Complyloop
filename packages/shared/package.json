@@ -1,7 +1,15 @@
 {
   "name": "@complyloop/shared",
   "version": "0.1.0",
+  "license": "Apache-2.0",
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/d97qzr9z97-cyber/Complyloop.git"
+  },
+  "bugs": {
+    "url": "https://github.com/d97qzr9z97-cyber/Complyloop/issues"
+  },
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "exports": {
@@ -21,8 +29,7 @@
     "prepack": "pnpm build"
   },
   "dependencies": {
-    "zod": "^3.23.8",
-    "zod-to-json-schema": "^3.23.0"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^20",

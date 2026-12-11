@@ -1,0 +1,130 @@
+/** Per-command help text.
+ *
+ *  Kept out of `main.ts` so the dispatch file stays small and the help copy can
+ *  be reviewed as data. `printCommandHelp` returns false for an unknown command
+ *  so the caller can fall through to the top-level usage/error path. */
+
+const COMMAND_HELP: Record<string, string> = {
+  scan: `complyloop scan [path] --out <file> --no-context --label <label> --commit <sha> --plain
+
+Scan a codebase for AI usage and evidence.
+
+Arguments:
+  path        Directory to scan (required; use . for the current directory)
+
+Options:
+  --out           Write findings to the specified file (default: .complyloop/findings.json)
+  --no-context    Strip context lines from findings (reduces file size)
+  --label         Custom label for the scanned repository
+  --commit        Git commit SHA to include in scan metadata
+  --plain         Disable colored output
+  -h, --help      Show this help message
+`,
+
+  score: `complyloop score [findings] --pack <path> --intake <file> --documents <file> --risk-tier <tier> --client <name> --plain
+
+Generate a readiness scorecard from a scan.
+
+Arguments:
+  findings    Path to the findings JSON file (default: .complyloop/findings.json)
+
+Options:
+  --pack          Framework pack path (repeat for multi-framework scoring)
+  --intake        Path to the intake JSON file (answers)
+  --intake-def    Custom intake definition file
+  --documents     Path to the documents JSON file (confirmed held docs)
+  --risk-tier     Filter by risk tier: high, limited, or minimal
+  --client        Client name for the report
+  --plain         Disable colored output
+  -h, --help      Show this help message
+`,
+
+  report: `complyloop report [findings] --pack <path> --out <file> --format <fmt> --locale <lang> --plain
+
+Generate a full HTML/PDF report from a scan.
+
+Arguments:
+  findings    Path to the findings JSON file (default: .complyloop/findings.json)
+
+Options:
+  --pack          Framework pack path
+  --intake        Path to the intake JSON file
+  --intake-def    Custom intake definition file
+  --documents     Path to the documents JSON file
+  --risk-tier     Filter by risk tier: high, limited, or minimal
+  --client        Client name for the report
+  --out           Output file path
+  --format        Output format: html, pdf, or both (default: html)
+  --locale        Output locale: en or ar (default: en)
+  --plain         Disable colored output
+  -h, --help      Show this help message
+`,
+
+  docs: `complyloop docs <file...> --out <file> --client <name> --type <type> --local-model <alias> --plain
+
+Read documents against their rubric to assess document adequacy.
+
+Arguments:
+  file    One or more document paths to analyze
+
+Options:
+  --out           Write documents JSON to the specified file
+  --client        Client name for the report
+  --type          Specify the artifact type (overrides auto-detection)
+  --local-model   Use the local model for document analysis (opt-in, 2.50 GB)
+  --plain         Disable colored output
+  -h, --help      Show this help message
+`,
+
+  scope: `complyloop scope [findings] --plain
+
+Determine which frameworks apply to the scanned codebase.
+
+Arguments:
+  findings    Path to the findings JSON file (default: .complyloop/findings.json)
+
+Options:
+  --plain    Disable colored output
+  -h, --help    Show this help message
+`,
+
+  assist: `complyloop assist [path] --local-model <alias> --resume --watch --pack <path> --risk-tier <tier> --client <name> --plain --large
+
+Start the conversational AI assistant for guided assessment.
+
+Arguments:
+  path    Directory to assess (default: current directory)
+
+Options:
+  --local-model   Use the specified local model alias (required for --watch)
+  --resume        Continue a previous paused session
+  --watch         Re-run the agent when files change
+  --pack          Framework pack path
+  --risk-tier     Filter by risk tier: high, limited, or minimal
+  --client        Client name for the report
+  --plain         Disable colored output
+  --large         Extra spacing for narrow terminals
+  -h, --help      Show this help message
+`,
+
+  model: `complyloop model <command>
+
+Manage the optional local model for AI-assisted assessment.
+
+Commands:
+  status      Show which models are installed and their sizes
+  install     Download the default model (2.50 GB)
+  remove      Delete the installed model to reclaim disk space
+
+Options:
+  -h, --help    Show this help message
+`,
+};
+
+/** Print help for `command`; return false when the command has no help page. */
+export function printCommandHelp(command: string): boolean {
+  const text = COMMAND_HELP[command];
+  if (text === undefined) return false;
+  console.log(text);
+  return true;
+}

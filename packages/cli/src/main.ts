@@ -5,7 +5,7 @@ import { mkdir } from "node:fs/promises";
 import { basename, dirname, resolve } from "node:path";
 import { FindingsFile, FrameworkPack, type RiskTier, type Severity } from "@complyloop/shared";
 import { runScan } from "./scan.js";
-import { runScore } from "./score.js";
+import { runScore, renderMultiTeaser, runScoreMulti } from "./score.js";
 import { runReport } from "./report.js";
 import { isArtifactType, runDocs } from "./docs.js";
 import { documentsPathFor } from "./artifact-runner.js";
@@ -20,6 +20,7 @@ import { runAssist, type AssistOptions } from "./assist.js";
 import { runModelCommand } from "./model/command.js";
 import { detectProjectState, suggestNextStep } from "./project-state.js";
 import { COMMAND_LINES } from "./brief/render.js";
+import { printCommandHelp } from "./help.js";
 import { runScope } from "./scope-command.js";
 import { probeModel, humanBytes } from "./model/probe.js";
 import { DEFAULT_LOCAL_MODEL, PINNED_MODELS } from "./model/registry.js";
@@ -163,7 +164,7 @@ async function cmdScore(argv: string[]): Promise<void> {
     args: argv,
     allowPositionals: true,
     options: {
-      pack: { type: "string" },
+      pack: { type: "string", multiple: true },
       intake: { type: "string" },
       "intake-def": { type: "string" },
       documents: { type: "string" },
@@ -195,9 +196,32 @@ async function cmdScore(argv: string[]): Promise<void> {
   console.log(findingsSummary(findingsFile));
   console.log("");
 
+  // Two or more packs is the cross-sell run (§7.3): one scan, one work plan.
+  // Output is DATA plus the path to the JSON — the two-gauge terminal panel and
+  // the report layout are the reserved visual surface (CLAUDE.md), so they are
+  // not rendered here.
+  const packPaths = values.pack;
+  if (packPaths !== undefined && packPaths.length > 1) {
+    const { multi, packs, outPath, warnings } = await runScoreMulti({
+      findingsPath,
+      packPaths,
+      ...(values.intake !== undefined && { intakePath: values.intake }),
+      ...(values["intake-def"] !== undefined && { intakeDefPath: values["intake-def"] }),
+      ...(documentsPath !== undefined && { documentsPath }),
+      ...(riskTier !== undefined && { riskTier: riskTier as RiskTier }),
+      ...(values.client !== undefined && { client: values.client }),
+      assessedAt: new Date().toISOString(),
+    });
+    console.log(renderMultiTeaser(multi, packs));
+    for (const warning of warnings) console.log(`warning: ${warning}`);
+    console.log(`multi-assessment: ${relativeOrSelf(outPath)}`);
+    return;
+  }
+
+  const singlePack = packPaths?.[0];
   const { assessment, pack, teaser } = await runScore({
     findingsPath,
-    ...(values.pack !== undefined && { packPath: values.pack }),
+    ...(singlePack !== undefined && { packPath: singlePack }),
     ...(values.intake !== undefined && { intakePath: values.intake }),
     ...(values["intake-def"] !== undefined && { intakeDefPath: values["intake-def"] }),
     ...(documentsPath !== undefined && { documentsPath }),
@@ -321,6 +345,9 @@ async function cmdAssist(argv: string[]): Promise<void> {
           resume,
           tty: false,
           large: values.large === true,
+          ...(values.pack !== undefined && { packPath: values.pack }),
+          ...(riskTier !== undefined && { riskTier: riskTier as RiskTier }),
+          ...(values.client !== undefined && { client: values.client }),
         }),
       );
     const loop = await startWatchLoop(scanPath, {
@@ -355,6 +382,9 @@ async function cmdAssist(argv: string[]): Promise<void> {
         resume: values.resume === true,
         tty: ux.tty,
         large: values.large === true,
+        ...(values.pack !== undefined && { packPath: values.pack }),
+        ...(riskTier !== undefined && { riskTier: riskTier as RiskTier }),
+        ...(values.client !== undefined && { client: values.client }),
         ...(rl !== undefined && { rl }),
       }),
     );
@@ -479,11 +509,16 @@ function buildAssistOptions(o: {
   tty: boolean;
   large?: boolean;
   rl?: RL;
+  packPath?: string;
+  riskTier?: RiskTier;
+  client?: string;
 }): AssistOptions {
   return {
     scanPath: o.scanPath,
     assessedAt: new Date().toISOString(),
-    client: basename(o.scanPath),
+    client: o.client ?? basename(o.scanPath),
+    ...(o.packPath !== undefined && { packPath: o.packPath }),
+    ...(o.riskTier !== undefined && { riskTier: o.riskTier }),
     ...(o.localModel !== undefined && { localModel: o.localModel }),
     autonomous: o.autonomous ?? false,
     resume: o.resume ?? false,
@@ -578,16 +613,37 @@ async function chooseOnboardingMode(rl: RL): Promise<"dry" | "ai"> {
   return answer === "2" ? "dry" : "ai";
 }
 
+/** True when a lone positional resolves to an existing directory — the
+ *  bare-path invocation a new user is likely to try first. */
+function isDirectoryPath(p: string): boolean {
+  try {
+    return statSync(p).isDirectory();
+  } catch {
+    return false;
+  }
+}
+
 const [command, ...rest] = process.argv.slice(2);
 try {
-  if (command === "scan") await cmdScan(rest);
+  // Per-command `--help`/`-h` is handled before dispatch. `printCommandHelp`
+  // returns false for commands without a page, so an unknown command still
+  // falls through to the top-level error path.
+  const helpRequested = rest.some((arg) => arg === "--help" || arg === "-h");
+  if (helpRequested && command !== undefined && printCommandHelp(command)) {
+    // Help printed; exit 0 naturally.
+  } else if (command === "scan") await cmdScan(rest);
   else if (command === "score") await cmdScore(rest);
   else if (command === "report") await cmdReport(rest);
   else if (command === "docs") await cmdDocs(rest);
   else if (command === "scope") await cmdScope(rest);
   else if (command === "assist") await cmdAssist(rest);
-  else if (command === "model") await runModelCommand({ argv: rest });
-  else if (command === "--version" || command === "-v") console.log(cliVersion());
+  else if (command === "model") {
+    const modelCommand = rest[0];
+    if (modelCommand === undefined) printCommandHelp("model");
+    else if (modelCommand === "status" || modelCommand === "install" || modelCommand === "remove")
+      await runModelCommand({ argv: rest });
+    else throw new Error(`unknown model command: ${modelCommand}`);
+  } else if (command === "--version" || command === "-v") console.log(cliVersion());
   else if (command === "--help" || command === "-h" || command === "help") {
     console.log(renderUsage({ state: await briefState() }));
   } else if (command === undefined) {
@@ -595,6 +651,12 @@ try {
     // asks only yes/no, auto-downloads the model if needed, and drives the chosen
     // mode. Non-interactive invocations fall back to the static guide screen.
     await runOnboarding(resolve(rest[0] ?? "."));
+  } else if (command !== undefined && isDirectoryPath(command) && rest.length === 0) {
+    // A bare path is how new users type it first (`complyloop ~/myproject`).
+    // Route it into the same zero-knowledge onboarding as no args. A lone
+    // positional that is NOT an existing directory falls through to the
+    // unknown-command branch below, so typos still fail loudly.
+    await runOnboarding(resolve(command));
   } else if (command === "--wizard" || command === "wizard") {
     // The wizard is the primary guided flow, gated on an interactive terminal
     // ONLY — not on colour. `NO_COLOR=1 complyloop` used to fall through to help,
@@ -605,7 +667,14 @@ try {
   } else {
     // Exit non-zero. Printing help and exiting 0 tells a script that a
     // misspelled command succeeded.
-    console.error(`unknown command: ${command}\n`);
+    if (rest.length === 0 && !command.startsWith("-")) {
+      console.error(`unknown command: ${command}\n`);
+      console.error(
+        `If you meant ${command} as a project folder, cd into it first, or run: complyloop assist ${command}`,
+      );
+    } else {
+      console.error(`unknown command: ${command}\n`);
+    }
     console.error(renderUsage());
     process.exitCode = 1;
   }

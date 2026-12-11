@@ -5,6 +5,8 @@ asks which compliance documents you hold, reads those documents, and scores you 
 Saudi regulatory frameworks — reporting *what is evidenced* separately from *what is
 claimed*.
 
+**Free and open source (Apache-2.0).** No account, no pricing, no telemetry.
+
 Never "compliant" — always "evidence-ready". That is a legal-liability rule, not a
 style preference, and a test fails on the word.
 
@@ -105,10 +107,11 @@ together.
 
 ## Status, honestly
 
-Phase 1 is complete and green. **Both framework packs are `status: draft`** and every
-report they produce carries a "methodology DRAFT" watermark — they have not been signed
-off by a qualified compliance reviewer, which is blocking for any real client. See
-PLAN §0.6.
+Phase 1 is complete and green. The source is released under **Apache-2.0**
+(see [LICENSE](LICENSE) and [NOTICE](NOTICE)). **Both framework packs are
+`status: draft`** and every report they produce carries a "methodology DRAFT"
+watermark — they have not been signed off by a qualified compliance reviewer,
+which is blocking for any real client. See PLAN §0.6.
 
 Not published to npm yet. Not yet built: the evidence generator (§6 2.2), the web
 platform, and the CBUAE / PDPL-UAE / EU AI Act packs.
@@ -118,6 +121,17 @@ For an investor-safe walkthrough, see
 provisional methodology packet at
 [`knowledge/review/provisional-compliance-review.md`](knowledge/review/provisional-compliance-review.md).
 
+## License and contributions
+
+Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE). The framework packs are
+methodology drafts, not legal advice or certification. Regulatory source PDFs
+under `knowledge/sources/` are archived for reproducibility and remain subject
+to their publishers' terms.
+
+Contributions are welcome via GitHub issues and pull requests. Before opening a
+PR, run `pnpm test && pnpm typecheck` and `pnpm release:verify`; new behaviour
+needs vitest coverage, and a failing test is fixed in code rather than weakened.
+
 ## Development
 
 ```bash
@@ -126,8 +140,14 @@ pnpm test        # all packages
 pnpm typecheck
 pnpm build       # compile every package to dist/
 pnpm schemas:export                              # JSON Schemas from the zod contracts
+pnpm release:verify                              # pack all 9 packages, install them fresh, run the CLI
 pnpm --filter @complyloop/docanalysis eval       # judge accuracy against the graded corpus
 ```
+
+Release/publishing steps and the human compliance gate are in
+[RELEASE.md](RELEASE.md). `pnpm release:verify` is the gate that proves the
+multi-package install works; a single CLI tarball is not installable until the
+eight support packages are published.
 
 `pnpm test && pnpm typecheck` must be green before **and** after every change — all 9
 packages. One PDF test is opt-in behind `RUN_PDF_TESTS=1` to avoid a 300 MB Chromium
@@ -137,6 +157,13 @@ Note: run the CLI in this workspace through `pnpm complyloop` (an alias for
 `pnpm --filter @complyloop/cli complyloop`, which runs via tsx). Workspace packages
 resolve `exports` to TypeScript source for development; `publishConfig` repoints them
 at `dist/` on pack and publish, so an installed copy runs the compiled build.
+
+Dependency notices: `pnpm install` prints one upstream deprecation warning —
+`@tinyhttp/content-disposition@2.2.4`, a dev-only download-path dependency of
+`node-llama-cpp → ipull`. Every published version of that fork is deprecated in
+favour of `content-disposition@3`, but `ipull` has not migrated yet, so there is no
+safe override. It carries no security advisory (`pnpm audit` reports zero
+vulnerabilities) and will disappear when `ipull` updates.
 
 Conventional commits. Files ≤ 800 lines. New behaviour gets vitest tests. Never weaken
 a failing test to make it pass — fix the code, or say the test is wrong.

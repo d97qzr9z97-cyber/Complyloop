@@ -83,7 +83,7 @@ export const DocumentEntry = z
     evidence: z.array(EvidenceSpan).default([]),
     /** Control-specific judgement states. This is more precise than the
      * artifact roll-up and is consumed by scoring when present. */
-    per_control: z.record(ControlState).optional(),
+    per_control: z.record(z.string(), ControlState).optional(),
     /** required for `human`: who signed off (§8.2 — the system records who
      * approved what and when). */
     reviewer: z.string().min(1).optional(),
@@ -132,7 +132,7 @@ export const DocumentEntryInput = z
 export const DocumentsFile = z.object({
   client: z.string().min(1),
   assessed_at: z.string().datetime(),
-  documents: z.record(ArtifactType, DocumentEntryInput),
+  documents: z.partialRecord(ArtifactType, DocumentEntryInput),
 });
 export type DocumentsFile = z.infer<typeof DocumentsFile>;
 

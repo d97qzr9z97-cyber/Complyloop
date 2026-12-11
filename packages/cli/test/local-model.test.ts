@@ -93,12 +93,13 @@ describe("createLocalModelClient", () => {
       }),
       createGrammarForJsonSchema: vi.fn().mockResolvedValue({} as unknown as never),
     } as unknown as never);
-    vi.mocked(LlamaChatSession).mockImplementation(
-      () =>
-        ({
-          prompt: vi.fn().mockResolvedValue(expected),
-        }) as unknown as never,
-    );
+    // Vitest 4 no longer lets an arrow function stand in for a constructor:
+    // `new LlamaChatSession(...)` requires a real `function`/`class`.
+    vi.mocked(LlamaChatSession).mockImplementation(function () {
+      return {
+        prompt: vi.fn().mockResolvedValue(expected),
+      } as unknown as never;
+    });
 
     const client = await createLocalModelClient({ modelPath: "/fake/model.gguf" });
     const reply = await client("judge this");
@@ -118,9 +119,9 @@ describe("createLocalChatClient", () => {
       }),
     } as unknown as never);
     const prompt = vi.fn().mockResolvedValue("done");
-    vi.mocked(LlamaChatSession).mockImplementation(
-      () => ({ prompt }) as unknown as never,
-    );
+    vi.mocked(LlamaChatSession).mockImplementation(function () {
+      return { prompt } as unknown as never;
+    });
     const callTool = vi.fn().mockResolvedValue("scanned");
     const onToolEvent = vi.fn();
     const client = createLocalChatClient({
@@ -191,22 +192,21 @@ describe("runDocs with --local-model", () => {
     const strongDoc = await import("node:fs/promises").then((fs) => fs.readFile(STRONG, "utf-8"));
     // Reply that every criterion is met — small models degrade toward
     // under-crediting, but a mocked client lets us verify the wiring.
-    vi.mocked(LlamaChatSession).mockImplementation(
-      () =>
-        ({
-          prompt: vi.fn().mockImplementation(async (prompt: string) => {
-            const document = prompt.split("<<<DOCUMENT_START>>>\n")[1]?.split("\n<<<DOCUMENT_END>>>")[0] ?? "";
-            const quote = document.split("\n").find((line) => line.trim().length > 0)?.trim() ?? "";
-            return JSON.stringify({
-              criteria: Array.from({ length: 11 }, (_, i) => ({
-                id: `IA-${String(i + 1).padStart(2, "0")}`,
-                met: true,
-                quote,
-              })),
-            });
-          }),
-        }) as unknown as never,
-    );
+    vi.mocked(LlamaChatSession).mockImplementation(function () {
+      return {
+        prompt: vi.fn().mockImplementation(async (prompt: string) => {
+          const document = prompt.split("<<<DOCUMENT_START>>>\n")[1]?.split("\n<<<DOCUMENT_END>>>")[0] ?? "";
+          const quote = document.split("\n").find((line) => line.trim().length > 0)?.trim() ?? "";
+          return JSON.stringify({
+            criteria: Array.from({ length: 11 }, (_, i) => ({
+              id: `IA-${String(i + 1).padStart(2, "0")}`,
+              met: true,
+              quote,
+            })),
+          });
+        }),
+      } as unknown as never;
+    });
 
     const modelPath = await tmpFile("fake-gguf-for-test");
     const result = await runDocs({

@@ -111,4 +111,81 @@ describe("the launcher fails clearly on an unsupported Node", () => {
     // The guard must precede the dispatch, or it never runs on the Node it exists for.
     expect(bin.indexOf("MIN_NODE_MAJOR")).toBeLessThan(bin.indexOf("spawnSync(process.execPath"));
   });
+
+  test("the error message is precise and actionable", () => {
+    const bin = readFileSync(join(ROOT, "packages", "cli", "bin", "complyloop.mjs"), "utf-8");
+    // Check for the exact error message format
+    // The message uses a template literal, so we check for the components
+    expect(bin).toContain("MIN_NODE_MAJOR");
+    expect(bin).toContain("20");
+    expect(bin).toContain("you are running");
+    expect(bin).toContain("https://nodejs.org");
+    expect(bin).toContain("Install a current Node from");
+    expect(bin).toContain("run this again");
+  });
+});
+
+/** Helper to get the workspace package for a given name */
+function getWorkspacePackage(pkgName: string): { path: string; json: any } {
+  // Map scoped package names to directory paths
+  const pkgMap: Record<string, string> = {
+    "@complyloop/shared": "shared",
+    "@complyloop/detectors": "detectors",
+    "@complyloop/scoring": "scoring",
+    "@complyloop/intake": "intake",
+    "@complyloop/docanalysis": "docanalysis",
+    "@complyloop/report": "report",
+    "@complyloop/framework-sdaia": "frameworks/sdaia",
+    "@complyloop/framework-pdpl-ksa": "frameworks/pdpl-ksa",
+    "@complyloop/cli": "cli",
+  };
+  const dir = pkgMap[pkgName];
+  if (!dir) throw new Error(`Unknown package: ${pkgName}`);
+  const path = join(ROOT, "packages", dir);
+  const json = JSON.parse(readFileSync(join(path, "package.json"), "utf-8"));
+  return { path, json };
+}
+
+describe("packaging: dependency verification", () => {
+  test("all @complyloop/* dependencies are publishable workspace packages", () => {
+    for (const pkg of publishedPackages()) {
+      const deps = pkg.json.dependencies ?? {};
+      for (const depName of Object.keys(deps)) {
+        if (depName.startsWith("@complyloop/")) {
+          expect(deps[depName]).toBe("workspace:*");
+          const dep = getWorkspacePackage(depName);
+          expect(dep.json.publishConfig?.access, `${depName} publishConfig.access`).toBe("public");
+        }
+      }
+    }
+  });
+
+  test("all @complyloop/* packages have repository and bugs fields", () => {
+    for (const pkg of publishedPackages()) {
+      const { json } = pkg;
+      expect(json.repository?.type, `${pkg.name} repository.type`).toBe("git");
+      expect(json.repository?.url, `${pkg.name} repository.url`).toBe("https://github.com/d97qzr9z97-cyber/Complyloop.git");
+      expect(json.bugs?.url, `${pkg.name} bugs.url`).toBe("https://github.com/d97qzr9z97-cyber/Complyloop/issues");
+    }
+  });
+});
+
+describe("packaging: the CLI ships the knowledge it loads", () => {
+  test("review notes are declared, present, and identical to the source copies", () => {
+    const cli = JSON.parse(
+      readFileSync(join(ROOT, "packages", "cli", "package.json"), "utf-8"),
+    );
+    expect(cli.files).toContain("knowledge");
+    for (const name of [
+      "provisional-compliance-review.md",
+      "cbuae-provisional-checklist.md",
+    ]) {
+      const source = readFileSync(join(ROOT, "knowledge", "review", name), "utf-8");
+      const shipped = readFileSync(
+        join(ROOT, "packages", "cli", "knowledge", "review", name),
+        "utf-8",
+      );
+      expect(shipped, `${name} drifted from the source copy`).toBe(source);
+    }
+  });
 });

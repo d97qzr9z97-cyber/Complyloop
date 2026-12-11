@@ -94,6 +94,6 @@ export const AnswersFile = z.object({
   intake_version: z.string().min(1),
   client: z.string().min(1),
   answered_at: z.string().datetime(),
-  answers: z.record(z.union([z.boolean(), z.string()])),
+  answers: z.record(z.string(), z.union([z.boolean(), z.string()])),
 });
 export type AnswersFile = z.infer<typeof AnswersFile>;

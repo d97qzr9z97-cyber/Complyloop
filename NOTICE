@@ -1,0 +1,18 @@
+ComplyLoop
+Copyright 2026 ComplyLoop contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product depends on third-party software, including:
+- @systima/comply (Apache-2.0)
+- node-llama-cpp (MIT) — optional, installed by the user for the assisted path
+- zod (MIT)
+- cli-progress (MIT)
+- picocolors (ISC)
+
+The optional local model is Qwen3-4B-Instruct-2507-GGUF, licensed
+Apache-2.0 by its publisher, downloaded separately and not bundled here.
+
+Regulatory source documents under knowledge/sources/ are archived for
+reproducibility and remain subject to their publishers' terms. They are not
+part of the software licensed above. See knowledge/sources/sdaia/SOURCES.md.

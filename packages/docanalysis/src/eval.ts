@@ -49,10 +49,10 @@ export const EvalCase = z.object({
   /** what a competent assessor concluded about the document as a whole */
   expected_state: z.enum(["open", "partial", "satisfied"]),
   /** criterion id → did the document meet it */
-  criteria: z.record(z.boolean()),
+  criteria: z.record(z.string(), z.boolean()),
   /** why the borderline calls went the way they did — the grader's reasoning is
    *  part of the evidence, not a comment */
-  notes: z.record(z.string()).default({}),
+  notes: z.record(z.string(), z.string()).default({}),
 });
 export type EvalCase = z.infer<typeof EvalCase>;
 

@@ -1,15 +1,17 @@
 import { createHash } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { readFile, mkdir, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
 import {
   DocumentsFile,
   FindingsFile,
   FrameworkPack,
   type AssessmentResult,
   type DocumentProvenance,
+  type MultiAssessment,
   type RiskTier,
   type Zone,
 } from "@complyloop/shared";
-import { score } from "@complyloop/scoring";
+import { score, scoreMulti, type EvidenceInput } from "@complyloop/scoring";
 import { AnswersFile, IntakeDefinition, PDPL_KSA_INTAKE_DEF_PATH, resolveAnswers } from "@complyloop/intake";
 import { PACK_PATH as PDPL_KSA_PACK_PATH } from "@complyloop/framework-pdpl-ksa";
 import { PACK_PATH as SDAIA_PACK_PATH } from "@complyloop/framework-sdaia";
@@ -123,8 +125,11 @@ async function loadDocuments(documentsPath: string): Promise<{
   byControlProvenance: Record<string, DocumentProvenance>;
   byControlMaxState: Record<string, "open" | "partial" | "satisfied">;
   warnings: string[];
+  /** sha256 of the file's bytes — see AssessmentInputs.documents_hash. */
+  hash: string;
 }> {
-  const file = DocumentsFile.parse(JSON.parse(await readFile(documentsPath, "utf-8")));
+  const raw = await readFile(documentsPath, "utf-8");
+  const file = DocumentsFile.parse(JSON.parse(raw));
   const warnings: string[] = [];
   const out: Record<string, "open" | "partial" | "satisfied"> = {};
   const provenance: Record<string, DocumentProvenance> = {};
@@ -160,18 +165,51 @@ async function loadDocuments(documentsPath: string): Promise<{
         byControlMaxState[control] = entry.judgement.max_state;
     }
   }
-  return { states: out, provenance, maxState, byControl, byControlProvenance, byControlMaxState, warnings };
+  const hash = `sha256:${createHash("sha256").update(raw).digest("hex")}`;
+  return { states: out, provenance, maxState, byControl, byControlProvenance, byControlMaxState, warnings, hash };
 }
 
-export async function runScore(opts: ScoreCommandOptions): Promise<ScoreCommandResult> {
-  const findingsRaw = await readFile(opts.findingsPath, "utf-8");
-  const findingsHash = `sha256:${createHash("sha256").update(findingsRaw).digest("hex")}`;
-  const findings = FindingsFile.parse(JSON.parse(findingsRaw));
-  const pack = FrameworkPack.parse(
-    JSON.parse(await readFile(opts.packPath ?? DEFAULT_PACK_PATH, "utf-8")),
-  );
+interface LoadedDocuments {
+  states: Record<string, "open" | "partial" | "satisfied">;
+  provenance: Record<string, DocumentProvenance>;
+  maxState: Record<string, "open" | "partial" | "satisfied">;
+  byControl: Record<string, "open" | "partial" | "satisfied">;
+  byControlProvenance: Record<string, DocumentProvenance>;
+  byControlMaxState: Record<string, "open" | "partial" | "satisfied">;
+}
 
+/** Everything a score run needs that is NOT pack-specific. Extracted so a
+ *  multi-framework run loads it ONCE: a pack can only read the channels its own
+ *  controls declare, so the same intake answers and document verdicts are
+ *  correct for every pack in the run. The one pack-specific piece is
+ *  `detector_findings`, built per pack in `evidenceFor` because the detector
+ *  registry is the pack's. */
+interface SharedEvidence {
+  findings: FindingsFile;
+  findingsHash: string;
+  intake: Record<string, "open" | "partial" | "satisfied">;
+  documents: LoadedDocuments;
+  /** Absent when no documents file was supplied. */
+  documentsHash?: string;
+  warnings: string[];
+}
+
+function emptyDocuments(): LoadedDocuments {
+  return {
+    states: {},
+    provenance: {},
+    maxState: {},
+    byControl: {},
+    byControlProvenance: {},
+    byControlMaxState: {},
+  };
+}
+
+async function loadSharedEvidence(opts: ScoreCommandOptions): Promise<SharedEvidence> {
+  const findingsRaw = await readFile(opts.findingsPath, "utf-8");
+  const findings = FindingsFile.parse(JSON.parse(findingsRaw));
   const warnings: string[] = [];
+
   let intake: Record<string, "open" | "partial" | "satisfied"> = {};
   if (opts.intakePath) {
     if (!opts.intakeDefPath)
@@ -183,46 +221,140 @@ export async function runScore(opts: ScoreCommandOptions): Promise<ScoreCommandR
     warnings.push(...loaded.warnings);
   }
 
-  let documents: Record<string, "open" | "partial" | "satisfied"> = {};
-  let documentProvenance: Record<string, DocumentProvenance> = {};
-  let documentMaxState: Record<string, "open" | "partial" | "satisfied"> = {};
-  let documentsByControl: Record<string, "open" | "partial" | "satisfied"> = {};
-  let documentsByControlProvenance: Record<string, DocumentProvenance> = {};
-  let documentsByControlMaxState: Record<string, "open" | "partial" | "satisfied"> = {};
+  let documents = emptyDocuments();
+  let documentsHash: string | undefined;
   if (opts.documentsPath) {
     const loaded = await loadDocuments(opts.documentsPath);
-    documents = loaded.states;
-    documentProvenance = loaded.provenance;
-    documentMaxState = loaded.maxState;
-    documentsByControl = loaded.byControl;
-    documentsByControlProvenance = loaded.byControlProvenance;
-    documentsByControlMaxState = loaded.byControlMaxState;
+    documentsHash = loaded.hash;
+    documents = {
+      states: loaded.states,
+      provenance: loaded.provenance,
+      maxState: loaded.maxState,
+      byControl: loaded.byControl,
+      byControlProvenance: loaded.byControlProvenance,
+      byControlMaxState: loaded.byControlMaxState,
+    };
     warnings.push(...loaded.warnings);
   }
 
+  return {
+    findings,
+    findingsHash: `sha256:${createHash("sha256").update(findingsRaw).digest("hex")}`,
+    intake,
+    documents,
+    ...(documentsHash !== undefined && { documentsHash }),
+    warnings,
+  };
+}
+
+function evidenceFor(shared: SharedEvidence, pack: FrameworkPack): EvidenceInput {
+  const d = shared.documents;
+  return {
+    detector_findings: detectorFindings(shared.findings, pack),
+    intake: shared.intake,
+    documents: d.states,
+    document_provenance: d.provenance,
+    document_max_state: d.maxState,
+    documents_by_control: d.byControl,
+    documents_by_control_provenance: d.byControlProvenance,
+    documents_by_control_max_state: d.byControlMaxState,
+  };
+}
+
+function packInputs(opts: ScoreCommandOptions, shared: SharedEvidence) {
+  return {
+    findings_file: shared.findingsHash,
+    ...(opts.intakePath !== undefined && { intake_id: opts.intakePath }),
+    ...(opts.documentsPath !== undefined && {
+      documents: [opts.documentsPath],
+      ...(shared.documentsHash !== undefined && { documents_hash: shared.documentsHash }),
+    }),
+  };
+}
+
+export async function loadPack(path: string): Promise<FrameworkPack> {
+  return FrameworkPack.parse(JSON.parse(await readFile(path, "utf-8")));
+}
+
+export async function runScore(opts: ScoreCommandOptions): Promise<ScoreCommandResult> {
+  const shared = await loadSharedEvidence(opts);
+  const pack = await loadPack(opts.packPath ?? DEFAULT_PACK_PATH);
+
   const assessment = score({
-    client: opts.client ?? findings.scan.repo_label,
+    client: opts.client ?? shared.findings.scan.repo_label,
     assessed_at: opts.assessedAt,
     pack,
-    profile: profileFromFindings(findings, opts.riskTier),
-    evidence: {
-      detector_findings: detectorFindings(findings, pack),
-      intake,
-      documents,
-      document_provenance: documentProvenance,
-      document_max_state: documentMaxState,
-      documents_by_control: documentsByControl,
-      documents_by_control_provenance: documentsByControlProvenance,
-      documents_by_control_max_state: documentsByControlMaxState,
-    },
-    inputs: {
-      findings_file: findingsHash,
-      ...(opts.intakePath !== undefined && { intake_id: opts.intakePath }),
-      ...(opts.documentsPath !== undefined && { documents: [opts.documentsPath] }),
-    },
+    profile: profileFromFindings(shared.findings, opts.riskTier),
+    evidence: evidenceFor(shared, pack),
+    inputs: packInputs(opts, shared),
   });
 
-  return { assessment, pack, teaser: renderTeaser(assessment, pack.status, warnings) };
+  return { assessment, pack, teaser: renderTeaser(assessment, pack.status, shared.warnings) };
+}
+
+// ---------------------------------------------------------------------------
+// Multi-framework run — PLAN.md §7.3
+// ---------------------------------------------------------------------------
+
+export interface MultiScoreCommandOptions extends ScoreCommandOptions {
+  /** One path per framework. Two or more is the cross-sell run (`--pack a
+   *  --pack b`); one is accepted so the caller does not need a second code
+   *  path, but it is just `runScore` regrouped by work unit. */
+  packPaths: string[];
+  /** Where the multi-assessment JSON lands. Defaults beside the findings file,
+   *  the same convention `report` uses. */
+  outPath?: string;
+}
+
+export interface MultiScoreCommandResult {
+  multi: MultiAssessment;
+  packs: FrameworkPack[];
+  outPath: string;
+  warnings: string[];
+}
+
+export function defaultMultiOutPath(findingsPath: string): string {
+  return join(dirname(findingsPath), "multi-assessment.json");
+}
+
+/** Score every requested framework from ONE evidence set and write the combined
+ *  assessment. The per-framework results inside it are the ordinary `score()`
+ *  output, so nothing about a single framework's number changes because it was
+ *  run beside another one — that is asserted in `packages/scoring`. */
+export async function runScoreMulti(
+  opts: MultiScoreCommandOptions,
+): Promise<MultiScoreCommandResult> {
+  const shared = await loadSharedEvidence(opts);
+  const packs: FrameworkPack[] = [];
+  for (const path of opts.packPaths) packs.push(await loadPack(path));
+
+  // Same framework twice is a user error, not a comparison: the two entries
+  // would carry the same `framework@version` id, and `MultiAssessment` cannot
+  // tell them apart — so say why here rather than throwing a schema error.
+  const ids = packs.map((p) => `${p.framework}@${p.pack_version}`);
+  const duplicate = ids.find((id, i) => ids.indexOf(id) !== i);
+  if (duplicate !== undefined)
+    throw new Error(
+      `--pack was given the same framework twice (${duplicate}) — pass one path per framework`,
+    );
+
+  const multi = scoreMulti({
+    client: opts.client ?? shared.findings.scan.repo_label,
+    assessed_at: opts.assessedAt,
+    profile: profileFromFindings(shared.findings, opts.riskTier),
+    frameworks: packs.map((pack) => ({
+      pack,
+      evidence: evidenceFor(shared, pack),
+      inputs: packInputs(opts, shared),
+    })),
+  });
+
+  const outPath = opts.outPath ?? defaultMultiOutPath(opts.findingsPath);
+  // `--out` may point into a directory that does not exist yet; the caller asked
+  // for the file, so create it rather than failing after a successful scan.
+  await mkdir(dirname(outPath), { recursive: true });
+  await writeFile(outPath, `${JSON.stringify(multi, null, 2)}\n`, "utf-8");
+  return { multi, packs, outPath, warnings: shared.warnings };
 }
 
 const ZONE_LABEL: Record<Zone, string> = {
@@ -279,5 +411,57 @@ export function renderTeaser(a: AssessmentResult, packStatus: string, warnings: 
   }
   lines.push("Full report: complyloop report");
   for (const w of warnings) lines.push(`warning: ${w}`);
+  return lines.join("\n");
+}
+
+/** Plain-text multi-framework summary — DATA only.
+ *
+ *  The two-gauge terminal panel and the report's two-gauge layout are the
+ *  reserved visual surface (CLAUDE.md:30-46), so this deliberately prints the
+ *  numbers and the work plan and nothing more: one line per framework (score,
+ *  zone, gate cap, draft watermark) plus the deduplicated action plan. A
+ *  renderer can lay this out; it must not have to recompute it. */
+export function renderMultiTeaser(multi: MultiAssessment, packs: FrameworkPack[]): string {
+  const statusById = new Map<string, string>(
+    packs.map((p): [string, string] => [`${p.framework}@${p.pack_version}`, p.status]),
+  );
+  const lines = [`multi-framework readiness — ${multi.frameworks.length} frameworks`];
+
+  for (const framework of multi.frameworks) {
+    const draft = statusById.get(framework.pack) === "draft" ? " · methodology DRAFT" : "";
+    const scoreable = framework.coverage?.scoreable ?? true;
+    if (!scoreable) {
+      const pct = Math.round((framework.coverage?.assessed_weight_share ?? 0) * 100);
+      lines.push(`  ${framework.pack}  not yet scoreable — ${pct}% assessed${draft}`);
+      continue;
+    }
+    // Coverage gating and the cap-binds-only-a-number rule are the same here as
+    // in renderTeaser: a withheld score cannot be capped by anything.
+    const cap =
+      framework.capped_by_gates.length > 0
+        ? ` · capped by ${framework.capped_by_gates.join(", ")}`
+        : "";
+    lines.push(
+      `  ${framework.pack}  ${framework.score}/100 ${framework.zone.toUpperCase()}${cap}${draft}`,
+    );
+  }
+
+  const openControls = multi.frameworks.reduce((s, f) => s + f.gap_plan.length, 0);
+  const crossCutting = multi.action_plan.filter((a) => Object.keys(a.points).length > 1).length;
+  lines.push(
+    `action plan: ${multi.action_plan.length} actions for ${openControls} open controls` +
+      (crossCutting > 0 ? ` — ${crossCutting} clear gaps in more than one framework` : ""),
+  );
+  const next = multi.action_plan.slice(0, 3);
+  if (next.length > 0) {
+    lines.push(`Top ${next.length} actions:`);
+    next.forEach((a, i) => {
+      const worth = Object.entries(a.points)
+        .map(([pack, points]) => `+${fmtPoints(points)} ${pack}`)
+        .join(", ");
+      const gate = Object.keys(a.unlocks_cap).length > 0 ? " · unlocks a gate" : "";
+      lines.push(`  ${i + 1}. ${a.kind}: ${a.key} — ${worth} · ~${a.effort_days}d${gate}`);
+    });
+  }
   return lines.join("\n");
 }
