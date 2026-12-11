@@ -54,8 +54,8 @@ until a qualified reviewer signs them off.
    open-source release the draft watermark and disclaimers stay in place.
 2. **Licence:** resolved — Apache-2.0 (`LICENSE`, `NOTICE`, and the `license`
    field in every publishable package).
-3. **Public visibility:** the GitHub repository is made public as the release
-   step; no code change is required.
+3. **Public visibility:** resolved — the GitHub repository is public and the
+   `v0.1.0` release is published.
 4. **npm publishing (optional):** all 9 packages must be published for
    `npx @complyloop/cli`; this needs credentials and permission to publish the
    `@complyloop` scope (see `RELEASE.md`). Cloning the repo works without it.
