@@ -138,6 +138,13 @@ Note: run the CLI in this workspace through `pnpm complyloop` (an alias for
 resolve `exports` to TypeScript source for development; `publishConfig` repoints them
 at `dist/` on pack and publish, so an installed copy runs the compiled build.
 
+Dependency notices: `pnpm install` prints one upstream deprecation warning —
+`@tinyhttp/content-disposition@2.2.4`, a dev-only download-path dependency of
+`node-llama-cpp → ipull`. Every published version of that fork is deprecated in
+favour of `content-disposition@3`, but `ipull` has not migrated yet, so there is no
+safe override. It carries no security advisory (`pnpm audit` reports zero
+vulnerabilities) and will disappear when `ipull` updates.
+
 Conventional commits. Files ≤ 800 lines. New behaviour gets vitest tests. Never weaken
 a failing test to make it pass — fix the code, or say the test is wrong.
 

@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { zodToJsonSchema } from "zod-to-json-schema";
+import { z } from "zod";
 import { FindingsFile } from "./findings.js";
 import { Control, FrameworkPack } from "./control.js";
 import { ArtifactType } from "./artifact.js";
@@ -24,7 +24,10 @@ const schemas = {
 
 mkdirSync(OUT_DIR, { recursive: true });
 for (const [name, schema] of Object.entries(schemas)) {
-  const json = zodToJsonSchema(schema, { name, errorMessages: true });
+  // Zod 4 can emit JSON Schema itself; the separate zod-to-json-schema package
+  // never supported Zod 4 and is gone (its pinned Zod 3 carry-over was flagged
+  // by `pnpm audit`).
+  const json = z.toJSONSchema(schema, { target: "draft-2020-12", io: "input" });
   writeFileSync(join(OUT_DIR, `${name}.schema.json`), JSON.stringify(json, null, 2));
   console.log(`wrote schemas-json/${name}.schema.json`);
 }

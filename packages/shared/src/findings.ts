@@ -50,7 +50,7 @@ export const Finding = z.object({
   locations: z.array(FindingLocation).min(1),
   count: z.number().int().positive(),
   context: z.string().max(MAX_CONTEXT_CHARS).optional(),
-  data: z.record(z.unknown()).default({}),
+  data: z.record(z.string(), z.unknown()).default({}),
 });
 export type Finding = z.infer<typeof Finding>;
 
