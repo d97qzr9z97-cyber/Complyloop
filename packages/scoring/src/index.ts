@@ -1,6 +1,7 @@
 import {
   AssessmentResult,
   GATE_CAP,
+  MultiAssessment,
   SCOREABLE_MIN_COVERAGE,
   VerificationTier,
   zoneForScore,
@@ -9,6 +10,7 @@ import {
   type DocumentProvenance,
   type FrameworkPack,
   type GapPlanItem,
+  type MultiActionKind,
   type OpenReason,
   type RiskTier,
   type SystemKind,
@@ -394,5 +396,170 @@ export function score(input: ScoreInput): AssessmentResult {
       evidence: evidence.evidence_refs?.[r.control.id] ?? [],
     })),
     gap_plan,
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Multi-framework assessment — PLAN.md §7.3
+// ---------------------------------------------------------------------------
+
+/** One framework's inputs to a multi-framework run. Each framework is scored
+ *  independently; only the ACTION PLAN is combined, because that is the only
+ *  thing the client does once. */
+export interface MultiFrameworkInput {
+  pack: FrameworkPack;
+  evidence: EvidenceInput;
+  inputs?: ScoreInput["inputs"];
+}
+
+export interface MultiScoreInput {
+  client: string;
+  assessed_at: string; // ISO datetime, caller-supplied for determinism (§8.6)
+  profile: ClientProfile;
+  /** ≥1. With one entry this is a thin wrapper over `score()` — the plan then
+   *  has one framework's gaps regrouped by work unit, which is still useful
+   *  (SDAIA's 75 controls become ~10 documents) but is not the cross-sell. */
+  frameworks: MultiFrameworkInput[];
+}
+
+/** The unit of client work that closes a control.
+ *
+ *  Grouping follows the channel the PACK says evidences the control, not the
+ *  control's own wording: 75 SDAIA controls are evidenced by ten documents, so
+ *  a work plan that lists 75 rows is telling the client to write the same
+ *  document twenty times. In the shipped packs this collapses SDAIA 75 → 17
+ *  units and PDPL 26 → 12.
+ *
+ *  `remediation_type` decides only the ordering of preference:
+ *  - `code` + a detector → the code fix. A fired detector is a finding the
+ *    client can act on immediately, so it outranks the artifact the control also
+ *    references (PDPL ART-29 declares both: fix the residency signal, and keep
+ *    the record).
+ *  - otherwise an artifact, when the control names one — including `process`
+ *    controls, because the artifact-first model (§0.5.2) is exactly the claim
+ *    that holding the document is how a process requirement is evidenced.
+ *  - a leftover detector, then the control id for a genuine organizational step.
+ *
+ *  `artifact_types[0]` is the primary artifact: authored packs list one artifact
+ *  per control today (asserted in the test), so the first element is
+ *  unambiguous. If a pack ever offers a control two alternative artifacts, the
+ *  first is attributed and the alternative remains reachable only through that
+ *  control's own row — never as a second action, which would double-count its
+ *  points.
+ *
+ *  `process` keeps the control id as its key: two organizational steps are never
+ *  the same step, so they must never merge. */
+export interface ActionUnit {
+  kind: MultiActionKind;
+  key: string;
+}
+
+export function actionUnitFor(control: Control): ActionUnit {
+  const { artifact_types, detectors } = control.satisfied_by;
+  if (control.remediation_type === "code" && detectors.length > 0)
+    return { kind: "code", key: detectors[0]! };
+  if (artifact_types.length > 0) return { kind: "artifact", key: artifact_types[0]! };
+  if (detectors.length > 0) return { kind: "code", key: detectors[0]! };
+  return { kind: "process", key: control.id };
+}
+
+interface ActionAccumulator {
+  kind: MultiActionKind;
+  key: string;
+  points: Record<string, number>;
+  controls: Record<string, string[]>;
+  unlocks_cap: Record<string, string[]>;
+  effort_days: number;
+}
+
+/** Score N frameworks from one scan and produce ONE deduplicated work plan.
+ *
+ *  Scoring itself is untouched: each framework goes through `score()`, so the
+ *  per-framework numbers, zones, gate caps and coverage gating are exactly what
+ *  a single-pack run would produce. `MultiAssessment` then asserts (at the
+ *  schema boundary, not by convention) that the regrouped plan is a partition
+ *  of those gap items and still worth the same points per framework.
+ *
+ *  Deliberate choices, all of them cheap to revisit:
+ *  - Effort is the MAX of the grouped controls, never the sum: writing the
+ *    impact assessment once satisfies every control it evidences, so summing
+ *    would bill the client once per control for one document.
+ *  - Points stay per framework. There is no combined/deduped total, because a
+ *    SDAIA point and a PDPL point are shares of different denominators; adding
+ *    them would produce a number that means nothing. Ordering may use the sum
+ *    as a heuristic; display never shows it.
+ *  - Gates rank first, as in the single-pack plan: unlocking a cap is worth
+ *    more than the control's own points. */
+export function scoreMulti(input: MultiScoreInput): MultiAssessment {
+  if (input.frameworks.length === 0)
+    throw new Error("scoreMulti needs at least one framework — use score() for a single pack");
+
+  const frameworks = input.frameworks.map((f) =>
+    score({
+      client: input.client,
+      assessed_at: input.assessed_at,
+      pack: f.pack,
+      profile: input.profile,
+      evidence: f.evidence,
+      ...(f.inputs !== undefined && { inputs: f.inputs }),
+    }),
+  );
+
+  const byUnit = new Map<string, ActionAccumulator>();
+  input.frameworks.forEach(({ pack }, i) => {
+    const assessment = frameworks[i]!;
+    const controls = new Map(pack.controls.map((c) => [c.id, c]));
+    for (const gap of assessment.gap_plan) {
+      const control = controls.get(gap.control);
+      // score() derives the gap plan from this pack, so a miss is a bug, not
+      // client input — fail loudly rather than silently dropping a control.
+      if (control === undefined)
+        throw new Error(`pack "${assessment.pack}" has no control "${gap.control}" in its gap plan`);
+      const unit = actionUnitFor(control);
+      const id = `${unit.kind}:${unit.key}`;
+      let acc = byUnit.get(id);
+      if (acc === undefined) {
+        acc = {
+          kind: unit.kind,
+          key: unit.key,
+          points: {},
+          controls: {},
+          unlocks_cap: {},
+          effort_days: 0,
+        };
+        byUnit.set(id, acc);
+      }
+      acc.points[assessment.pack] = (acc.points[assessment.pack] ?? 0) + gap.points;
+      (acc.controls[assessment.pack] ??= []).push(control.id);
+      if (gap.unlocks_cap) (acc.unlocks_cap[assessment.pack] ??= []).push(control.id);
+      acc.effort_days = Math.max(acc.effort_days, gap.effort_days);
+    }
+  });
+
+  const totalPoints = (a: ActionAccumulator) =>
+    Object.values(a.points).reduce((s, p) => s + p, 0);
+  const unlocksAnyCap = (a: ActionAccumulator) =>
+    Object.keys(a.unlocks_cap).length > 0;
+
+  const ordered = [...byUnit.values()].sort(
+    (a, b) =>
+      Number(unlocksAnyCap(b)) - Number(unlocksAnyCap(a)) || // gates first, as in score()
+      totalPoints(b) / b.effort_days - totalPoints(a) / a.effort_days ||
+      a.key.localeCompare(b.key),
+  );
+
+  return MultiAssessment.parse({
+    client: input.client,
+    assessed_at: input.assessed_at,
+    frameworks,
+    action_plan: ordered.map((a, i) => ({
+      rank: i + 1,
+      kind: a.kind,
+      key: a.key,
+      points: a.points,
+      controls: a.controls,
+      unlocks_cap: a.unlocks_cap,
+      effort_days: a.effort_days,
+    })),
   });
 }

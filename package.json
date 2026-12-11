@@ -1,6 +1,7 @@
 {
   "name": "complyloop",
   "private": true,
+  "license": "Apache-2.0",
   "packageManager": "pnpm@9.15.9",
   "engines": {
     "node": ">=20"
@@ -10,7 +11,8 @@
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
     "complyloop": "pnpm --filter @complyloop/cli complyloop",
-    "schemas:export": "pnpm --filter @complyloop/shared schemas:export"
+    "schemas:export": "pnpm --filter @complyloop/shared schemas:export",
+    "release:verify": "node scripts/release-verify.mjs"
   },
   "devDependencies": {
     "typescript": "^5.5.0",

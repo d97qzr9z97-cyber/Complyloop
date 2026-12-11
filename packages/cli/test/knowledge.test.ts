@@ -14,6 +14,17 @@ describe("knowledge base", () => {
     expect(knowledge.context).toMatch(/source|evidence/i);
   });
 
+  test("loads the review notes that ship in the CLI package", async () => {
+    // Regression: the resolver used to point at the repo-root `knowledge/`
+    // directory, which does not exist in a packed install. It must load the
+    // package-local copies in both `src/` and `dist/` layouts.
+    const pack = FrameworkPack.parse(JSON.parse(await readFile(PACK_PATH, "utf-8")));
+    const knowledge = await createKnowledgeBase(pack);
+    const result = knowledge.search("provisional compliance review");
+    expect(result).toContain("knowledge/review/provisional-compliance-review.md");
+    expect(result).toMatch(/evidence-ready|methodology draft/i);
+  });
+
   test("retrieves control guidance by query instead of sending the whole pack", async () => {
     const pack = FrameworkPack.parse(JSON.parse(await readFile(PACK_PATH, "utf-8")));
     const knowledge = await createKnowledgeBase(pack);

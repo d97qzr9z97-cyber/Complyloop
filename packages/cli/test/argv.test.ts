@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import { mkdtemp, readFile, writeFile } from "node:fs/promises";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
@@ -16,6 +16,15 @@ import { FIXTURE_DIR } from "./helpers.js";
 const run = promisify(execFile);
 const MAIN = new URL("../src/main.ts", import.meta.url).pathname;
 const TSX = new URL("../node_modules/.bin/tsx", import.meta.url).pathname;
+
+async function runCommand(args: string[]): Promise<{ code: number; stdout: string; stderr: string }> {
+  try {
+    const { stdout } = await run(TSX, [MAIN, ...args]);
+    return { code: 0, stdout, stderr: "" };
+  } catch (err: any) {
+    return { code: err.code ?? 1, stdout: err.stdout ?? "", stderr: err.stderr ?? "" };
+  }
+}
 
 async function scan(args: string[]): Promise<{ stdout: string; out: string }> {
   const dir = await mkdtemp(join(tmpdir(), "complyloop-argv-"));
@@ -98,4 +107,103 @@ describe("argv: bare path entry point", () => {
     expect(stderr).toContain(`unknown command: ${join(FIXTURE_DIR, "does-not-exist")}`);
     expect(stderr).toContain(`complyloop assist ${join(FIXTURE_DIR, "does-not-exist")}`);
   }, 60_000);
+});
+
+describe("argv: per-command help (--help and -h)", () => {
+  test("complyloop scan --help prints usage and exits 0", async () => {
+    const { code, stdout, stderr } = await runCommand(["scan", "--help"]);
+    expect(code).toBe(0);
+    expect(stderr).toBe("");
+    expect(stdout).toContain("complyloop scan");
+    expect(stdout).toContain("Arguments:");
+    expect(stdout).toContain("Options:");
+  }, 30_000);
+
+  test("complyloop scan -h prints usage and exits 0", async () => {
+    const { code, stdout, stderr } = await runCommand(["scan", "-h"]);
+    expect(code).toBe(0);
+    expect(stderr).toBe("");
+    expect(stdout).toContain("complyloop scan");
+  }, 30_000);
+
+  test("complyloop score --help prints usage and exits 0", async () => {
+    const { code, stdout, stderr } = await runCommand(["score", "--help"]);
+    expect(code).toBe(0);
+    expect(stderr).toBe("");
+    expect(stdout).toContain("complyloop score");
+  }, 30_000);
+
+  test("complyloop report --help prints usage and exits 0", async () => {
+    const { code, stdout, stderr } = await runCommand(["report", "--help"]);
+    expect(code).toBe(0);
+    expect(stderr).toBe("");
+    expect(stdout).toContain("complyloop report");
+  }, 30_000);
+
+  test("complyloop docs --help prints usage and exits 0", async () => {
+    const { code, stdout, stderr } = await runCommand(["docs", "--help"]);
+    expect(code).toBe(0);
+    expect(stderr).toBe("");
+    expect(stdout).toContain("complyloop docs");
+  }, 30_000);
+
+  test("complyloop scope --help prints usage and exits 0", async () => {
+    const { code, stdout, stderr } = await runCommand(["scope", "--help"]);
+    expect(code).toBe(0);
+    expect(stderr).toBe("");
+    expect(stdout).toContain("complyloop scope");
+  }, 30_000);
+
+  test("complyloop assist --help prints usage and exits 0", async () => {
+    const { code, stdout, stderr } = await runCommand(["assist", "--help"]);
+    expect(code).toBe(0);
+    expect(stderr).toBe("");
+    expect(stdout).toContain("complyloop assist");
+  }, 30_000);
+
+  test("complyloop model --help prints usage and exits 0", async () => {
+    const { code, stdout, stderr } = await runCommand(["model", "--help"]);
+    expect(code).toBe(0);
+    expect(stderr).toBe("");
+    expect(stdout).toContain("complyloop model");
+    expect(stdout).toContain("Commands:");
+  }, 30_000);
+
+  test("complyloop model status --help prints model help and exits 0", async () => {
+    const { code, stdout, stderr } = await runCommand(["model", "status", "--help"]);
+    expect(code).toBe(0);
+    expect(stderr).toBe("");
+    expect(stdout).toContain("complyloop model");
+  }, 30_000);
+});
+
+describe("argv: unknown commands", () => {
+  test("an unknown command fails with exit 1 and a pointed hint", async () => {
+    const { code, stdout, stderr } = await runCommand(["unknown-command"]);
+    expect(code).toBe(1);
+    expect(stderr).toContain("unknown command: unknown-command");
+  }, 30_000);
+});
+
+describe("argv: version consistency", () => {
+  test("complyloop --version matches package.json version", async () => {
+    const pkg = JSON.parse(
+      readFileSync(new URL("../package.json", import.meta.url), "utf-8"),
+    ) as { version: string };
+    const { code, stdout, stderr } = await runCommand(["--version"]);
+    expect(code).toBe(0);
+    expect(stderr).toBe("");
+    expect(stdout.trim()).toBe(pkg.version);
+  }, 30_000);
+});
+
+describe("argv: help discoverability in brief", () => {
+  test("the main help text mentions the -h/--help flag", async () => {
+    const { code, stdout, stderr } = await runCommand(["--help"]);
+    expect(code).toBe(0);
+    expect(stderr).toBe("");
+    expect(stdout).toContain("-h");
+    expect(stdout).toContain("--help");
+    expect(stdout).toContain("any command for details");
+  }, 30_000);
 });

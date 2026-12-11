@@ -24,8 +24,17 @@ never `main`. Current branch: `feat/cli-ux-and-1.7-e2e` (pushed to origin,
 > **Engine agent — start here.** All three items this block used to name are
 > now done: `npx` packaging (§0.5.6), the findings-file summary (§0.5.7), and
 > **document adequacy** (§0.5.8 / §6 2.1), and §0.5 item 4 (report i18n) landed
-> earlier the same day. The next engine item is **multi-framework assessment**
-> — one report, two gauges, a deduplicated action plan (§7.3, §9).
+> earlier the same day. **Multi-framework scoring is done engine-side** (§7.3,
+> §9): `scoreMulti()` in `packages/scoring` + `complyloop score --pack a --pack b`
+> give one scan, N independent scores, and one deduplicated work plan — measured
+> on the two shipped packs, **101 open controls → 23 actions, 6 of them closing
+> gaps in both frameworks**. The per-framework numbers are untouched
+> `score()` output. What is left of §7.3 is the report's two-gauge LAYOUT, which
+> is the reserved visual surface (`packages/report` CSS/layout): hand it to
+> Claude Code + Fable — `MultiAssessment` (in `.complyloop/multi-assessment.json`
+> and `schemas-json/multi-assessment.schema.json`) is the data it renders. Nothing
+> else in §7.3 needs engine work. The next engine item is otherwise blocked on
+> the real graded corpus (§9), which is not an agent task.
 > Before touching docanalysis, read **§0.7**: what it does, what it measured,
 > and the four named limits left open (PDF/DOCX extraction, per-control
 > verdicts not reaching scoring, the missing `docs` usage line, the CLI model
@@ -93,6 +102,12 @@ This is the headline UX and the bulk of the work on this branch.
 a feature behind a tier, and no work item should be deferred on the grounds
 that "a server would make it paid". Build it; split it later if it is worth
 splitting.
+
+**Update 2026-12-11 — free, public, open source.** The software is released as a
+free public GitHub repository under **Apache-2.0** (`LICENSE`, `NOTICE`). There
+is no paid tier, no pricing page, and no feature gate. This settles the earlier
+"split it later" question for the software itself: any future revenue is
+services/engagements around the free tool, not a paywall in the code.
 
 What survives from the earlier decision, because it was never about tiers:
 
@@ -533,6 +548,10 @@ Regulatory controls are satisfied from three sources. No single source is suffic
 ### 1.5 Business model context (informs build priorities)
 
 **REVISED 2026-07-29 — one product; tiering is a later packaging decision (§0.1).**
+
+**Update 2026-12-11:** the software is free and open source (Apache-2.0); the
+revenue shape below, if pursued, is optional services around the free tool, not
+a software price or feature gate.
 
 Build the whole thing and ship it free. Do not gate features, and do not defer
 work because it "would be paid". When there is something worth charging for,
@@ -981,7 +1000,9 @@ Web UI in EN + AR. No self-serve billing yet — invoicing is manual.
 - **3.2 PDPL-UAE pack** — heavy overlap with PDPL-KSA; factor shared controls into a
   `pdpl-common` base with per-jurisdiction overlays.
 - **3.3 Multi-framework reporting:** one scan, N scores ("71 CBUAE / 38 EU AI Act")
-  — the cross-sell screen.
+  — the cross-sell screen. **ENGINE DONE (2026-11-05)** — see §9: `scoreMulti()`
+  and `complyloop score --pack a --pack b` produce `MultiAssessment` (per-framework
+  scores + one deduplicated action plan). Only the renderer is outstanding.
 - **3.4 EU AI Act pack**, seeded from systima-ai's article mappings. Lowest priority:
   most crowded space; exists mainly to serve GCC companies selling into the EU.
 - **3.5 Continuous regulatory watch:** a recurring job that checks source URLs for
@@ -1061,7 +1082,7 @@ Web UI in EN + AR. No self-serve billing yet — invoicing is manual.
 - [x] 1.2b Remaining 4 detectors — DONE July 2026: `no-human-checkpoint`, `no-kill-switch`, `data-residency-signal`, `missing-disclosure` (20 new tests, ≥1 negative case each). Two had no control to move, so the stub pack gained `SDAIA-PRI-02` (data residency, cited to **PDPL Article 29** transfer conditions) and `SDAIA-ACC-04` (abort/intervene strategy, cited to the ethics PDF's appendix questions **PD.4** and **PD.2**) → 12 controls. Fixture extended with `src/config.ts` (foreign region) and its README rewritten as the violation↔detector table; real-engine run now yields all 8 findings and a 0/100 RED teaser with 12 gaps
 - [x] **CLI UX enhancements (Jul 20):** progress bars stay visible (clearOnComplete: false, ✓ summaries); rich ASCII gauge panel in scorecard; interactive wizard (`complyloop` no args → guided flow); natural-language defaults (`.complyloop/findings.json`); shell aliases (`scan`/`score`/`report`)
 - [x] **Review + hardening of the UX pass (Jul 20)** — ANSI-aware box width math (colored gauge panel was ragged), 7 wizard tests via the existing DI seams, fail-fast `scanPath` validation, dead code removed from `progress.ts`. CLI 43 → 60 tests; full suite + typecheck green. **Open:** the `~/.zshrc` aliases `scan`/`score`/`report` are untracked machine-local state and shadow common tooling — namespace them (`cl-scan`) or drop them in favour of the `complyloop` launcher (founder decision, deliberately not changed by the review)
-- [x] 1.7 Fixture repo red→green e2e in CI — DONE July 2026: `packages/cli/test/e2e.test.ts` (4 tests). `runScore`/`runReport` gained an optional `documentsPath` → zod-validated `DocumentsFile` (`packages/shared/documents.ts`). Fixture ships `intake-answers.json` (53 answers) + `documents-red.json`/`documents-green.json` + human-readable `docs/` samples. Green case builds a clean repo in tmp so all 8 detectors go silent; reaching green needs code fixes + full intake + both gate docs together (code-only or docs-only stays red/yellow). Asserts the green **zone** (≥80) and per-control open→satisfied deltas, plus an anti-gaming test (a `partial` impact-assessment keeps PD-14 capped even with clean code + full intake). Deterministic. e2e runs inside the default `pnpm test` gate (no separate CI step — that keeps the red→green proof in the local before/after check). Follow-ups: `docs/*.md` are illustrative only (real doc analysis is Phase 2 §2.1); `inputs.documents` stores a raw path, not a hash
+- [x] 1.7 Fixture repo red→green e2e in CI — DONE July 2026: `packages/cli/test/e2e.test.ts` (4 tests). `runScore`/`runReport` gained an optional `documentsPath` → zod-validated `DocumentsFile` (`packages/shared/documents.ts`). Fixture ships `intake-answers.json` (53 answers) + `documents-red.json`/`documents-green.json` + human-readable `docs/` samples. Green case builds a clean repo in tmp so all 8 detectors go silent; reaching green needs code fixes + full intake + both gate docs together (code-only or docs-only stays red/yellow). Asserts the green **zone** (≥80) and per-control open→satisfied deltas, plus an anti-gaming test (a `partial` impact-assessment keeps PD-14 capped even with clean code + full intake). Deterministic. e2e runs inside the default `pnpm test` gate (no separate CI step — that keeps the red→green proof in the local before/after check). Follow-ups: `docs/*.md` are illustrative only (real doc analysis is Phase 2 §2.1); ~~`inputs.documents` stores a raw path, not a hash~~ — DONE (2026-11-05): the documents file is recorded as `inputs.documents` (path) **plus `inputs.documents_hash`** (sha256 of its bytes), so two assessments at the same path are distinguishable when the file is edited between runs (§8.6). 2 CLI tests
 - [x] PDPL-KSA overlay pack — DONE (this session): `packages/frameworks/pdpl-ksa`, 26 Article-cited controls, gates on ART-20 (breach notification) + ART-29 (cross-border transfer, now its own control instead of only reachable via SDAIA-PD-17). See §0 for full detail. Ran end-to-end via the existing `--pack`/`--intake-def` flags with zero CLI code changes; found and fixed a real `open_reason` bug in `loadIntake` along the way. 26 new tests (233 total across 8 packages)
 - [x] Self-review of both packs against primary sources — DONE (this session): 75/75 SDAIA controls verified exact (requirement text, pillar, binding flag, lifecycle stage) against Annexure C pp.41-48; 26/26 PDPL citations verified against Articles 1-43. Six defensibility gaps found and fixed (multi-channel resolution, 5 scan→hybrid controls, HIGH_ONLY removal, PDPL gate swap + weight criterion, N/A restriction, ART-09/ART-29 text) — see §0. **This is not the sign-off**: it verifies faithfulness to the sources and internal coherence, not that the judgement calls are the right ones
 - [ ] Human review of SDAIA pack → `status: reviewed`, watermark off. **Focus areas** (the calls a self-audit cannot bless): the 9/7/5 weight scheme; PD.3 + PD.14 as the only gates; the pure-scan vs hybrid split (does detector silence really answer PD.2/PD.4/PD.18/DM.1?); `unpinned-model` mapped to BV.11 by inference, not source wording
@@ -1084,7 +1105,8 @@ Web UI in EN + AR. No self-serve billing yet — invoicing is manual.
 - [x] **Judge evaluation harness** — `packages/docanalysis/src/eval.ts` + graded corpus in `eval/cases.json` + `pnpm --filter @complyloop/docanalysis eval`. Tracks accuracy, false positives, quote yield and per-criterion failure rates, with a regression gate pinning the lexical judge at ≥0.76 accuracy / ≤3 false positives so a cue or rubric edit cannot quietly degrade judging
 - [ ] **A real graded corpus** — the seed corpus is 3 synthetic documents, 5.4 KB, 2 of 10 artifact types, 1 grader, and states its own limits in `eval/cases.json`. Needs redacted real documents at realistic length across all ten artifact types, graded by someone with compliance standing. **Blocks** lifting `LOCAL_MODEL_MAX_STATE` and blocks trusting the §6 2.2 generator's self-check loop, which scores drafts with this same judge
 - [ ] **IA-02 rubric wording** — the corpus's weakest criterion. Both graded impact assessments name sensitive personal-data attributes outright and judges still miss it; it is REQUIRED so every miss caps the artifact. For the §0.6 rubric reviewer; `test/eval.test.ts` pins it and should be retired when the wording is fixed
-- [ ] Multi-framework assessment + one report with two gauges and a deduplicated action plan (§7.3)
+- [x] Multi-framework assessment — **ENGINE DONE**, one report with two gauges and a deduplicated action plan (§7.3). `scoreMulti()` (`packages/scoring`) scores each pack through the untouched `score()` and then regroups the gap items by UNIT OF WORK: `remediation_type: code` + fired detector → the code fix, else the control's primary artifact (including `process` controls, which is the artifact-first claim), else the detector, else the control id. Measured on the shipped packs: **SDAIA 75 → 17 units, PDPL 26 → 12, together 101 open controls → 23 actions**, 6 closing gaps in both. Rules, each documented at the function: **effort is the MAX of the grouped controls, never the sum** (one document, one effort); **points stay per framework and are never added into a combined total** (different denominators — a combined number would be meaningless); gates rank first, as in the single-pack plan. `MultiAssessment` (`packages/shared`) enforces at the schema boundary what makes this safe to show a client: per framework the plan covers *exactly* the gap-plan controls and is worth *exactly* the gap-plan points, so no point is invented, dropped, or double-counted. CLI: `complyloop score --pack a --pack b` (repeatable; a single `--pack` behaves as before) writes `.complyloop/multi-assessment.json` and prints a plain-text data summary. **Still open — not engine work:** the report's two-gauge layout and the terminal two-gauge panel are the reserved visual surface (Claude Code + Fable); they consume `MultiAssessment`, they must not recompute it. 16 new scoring tests + 11 shared + 8 CLI (553 total)
+- [ ] **Renderer handoff: two-gauge report + terminal panel** — consumes `MultiAssessment` (`.complyloop/multi-assessment.json`, `schemas-json/multi-assessment.schema.json`). Must render N labelled gauges (never a combined score), the draft watermark per pack, and the action plan grouped by unit with per-framework points; must NOT add the per-framework points together for display. Reserved surface — Claude Code + Fable.
 - [ ] **Founder task:** confirm whether SDAIA accreditation / a government tender actually requires PDPL evidence in the *same* submission. Changes whether the multi-framework bundle is a convenience or the default. Not answerable from the two archived PDFs
 - [x] Pillar weighting / core-support ratio / SCOREABLE_MIN_COVERAGE — SETTLED 2026-07-29, all three kept as-is with the reasoning recorded in §0.6 (founder delegated the call)
 - [x] Product call: scan-only headline — RESOLVED (this session) with coverage-gating. Below `SCOREABLE_MIN_COVERAGE` (0.5) the renderers withhold the number and report coverage instead; the gate banner only claims a cap when the cap binds. The "provisional score over assessed controls" alternative was ruled out by the numbers: PDPL's single assessed control fails, so it would still read 0/100. See §0

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -264,5 +265,50 @@ describe("runReport — complyloop report emits HTML next to the findings file",
     const html = await readFile(htmlPath!, "utf-8");
     expect(html).toContain('dir="rtl"');
     expect(html).toContain('lang="ar"');
+  });
+});
+
+describe("runScore — the inputs are reproducible", () => {
+  const documentsFile = (state: "partial" | "satisfied") =>
+    JSON.stringify({
+      client: "acme-fintech",
+      assessed_at: ASSESSED_AT,
+      documents: { "impact-assessment": state },
+    });
+
+  test("a documents file is recorded by path AND by content hash", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "complyloop-inputs-"));
+    const findingsPath = join(dir, "findings.json");
+    await runScan({
+      scanPath: FIXTURE_DIR,
+      startedAt: "2026-07-19T12:00:00.000Z",
+      repoLabel: "acme-fintech",
+      includeContext: false,
+      engine: fakeEngine([fakeDetection()]),
+      outFile: findingsPath,
+    });
+    const documentsPath = join(dir, "documents.json");
+    await writeFile(documentsPath, documentsFile("partial"));
+    const expected = `sha256:${createHash("sha256").update(await readFile(documentsPath, "utf-8")).digest("hex")}`;
+
+    const { assessment } = await runScore({ findingsPath, documentsPath, assessedAt: ASSESSED_AT });
+    // The path says where it came from; the hash says what was read (§8.6).
+    expect(assessment.inputs.documents).toEqual([documentsPath]);
+    expect(assessment.inputs.documents_hash).toBe(expected);
+
+    // Editing the file is a different input even though the path is unchanged —
+    // without the hash the two assessments would be indistinguishable.
+    await writeFile(documentsPath, documentsFile("satisfied"));
+    const edited = await runScore({ findingsPath, documentsPath, assessedAt: ASSESSED_AT });
+    expect(edited.assessment.inputs.documents_hash).not.toBe(expected);
+  });
+
+  test("no documents file means no hash, and still a valid assessment", async () => {
+    const { assessment } = await runScore({
+      findingsPath: await fixtureFindingsPath(),
+      assessedAt: ASSESSED_AT,
+    });
+    expect(assessment.inputs.documents).toEqual([]);
+    expect(assessment.inputs.documents_hash).toBeUndefined();
   });
 });

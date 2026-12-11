@@ -34,7 +34,7 @@ export const COMMAND_LINES: readonly { group: string; commands: readonly Command
     commands: [
       { name: "scan", args: "[path]", summary: "find AI usage and evidence in a codebase" },
       { name: "scope", args: "[findings]", summary: "which frameworks apply, and why" },
-      { name: "score", args: "[findings]", summary: "the readiness scorecard" },
+      { name: "score", args: "[findings]", summary: "the readiness scorecard (repeat --pack for two frameworks)" },
       { name: "report", args: "[findings]", summary: "full HTML/PDF report (EN + AR)" },
       {
         name: "assist",
@@ -69,6 +69,11 @@ const PAD = Math.max(
   ...COMMAND_LINES.flatMap((g) => g.commands.map((c) => `${c.name} ${c.args}`.trim().length)),
 );
 
+/** Format a command for display in the brief, wrapping in backticks for readability. */
+function cmdCmd(s: string): string {
+  return `\`${s}\``;
+}
+
 export function renderBrief(state: BriefState): string[] {
   const cmd = state.invocation ?? "complyloop";
   const lines: string[] = [];
@@ -101,6 +106,7 @@ export function renderBrief(state: BriefState): string[] {
   }
   lines.push("");
   lines.push(`  Run ${cmd} with no arguments for a guided setup.`);
+  lines.push(`  Add ${cmdCmd("-h")} or ${cmdCmd("--help")} to any command for details.`);
   lines.push("");
 
   // One next step, chosen from where they actually are.

@@ -37,7 +37,10 @@ function frameworkMatches(requested: string, loaded: string): boolean {
 }
 
 async function loadReviewFiles(): Promise<KnowledgeEntry[]> {
-  const root = fileURLToPath(new URL("../../../knowledge/review/", import.meta.url));
+  // Review notes ship inside the CLI package at `knowledge/review/`, beside
+  // `src/` in development and `dist/` in a packed install. Resolve from either
+  // location (`../knowledge/review/`) so the same code works in both.
+  const root = fileURLToPath(new URL("../knowledge/review/", import.meta.url));
   const entries: KnowledgeEntry[] = [];
   for (const name of REVIEW_FILES) {
     try {
@@ -123,22 +126,39 @@ export async function createKnowledgeBase(pack: FrameworkPack): Promise<Knowledg
         .sort((a, b) => b.score - a.score || a.entry.title.localeCompare(b.entry.title))
         .slice(0, requestedLimit);
       if (ranked.length === 0) return "No matching local source was found. Say that the answer needs human/source review.";
+      // A single long source (the review notes are multi-KB) must still be
+      // returned, truncated, rather than dropped for not fitting the cap. The
+      // header carries the citation, so truncation never loses provenance.
+      const moreHint = "\n\n[More matches exist; refine the question for a narrower result.]";
       const result: string[] = [];
-      let length = 0;
-      for (const { entry } of ranked) {
-        const block = `## ${entry.title}\nSource: ${entry.source}\n${entry.text}`;
+      let budget = MAX_SEARCH_RESULT_CHARS;
+      for (let i = 0; i < ranked.length; i++) {
+        const { entry } = ranked[i]!;
         const separator = result.length > 0 ? "\n\n" : "";
-        if (length + separator.length + block.length > MAX_SEARCH_RESULT_CHARS) break;
+        // Reserve room for the "more matches" hint when this is not the last.
+        const reserve = i < ranked.length - 1 ? moreHint.length : 0;
+        const header = `## ${entry.title}\nSource: ${entry.source}\n`;
+        const available = budget - separator.length - reserve;
+        if (available <= header.length + 1) break;
+        let block = `${header}${entry.text}`;
+        if (block.length > available) {
+          const suffix = "\n… [truncated]";
+          const room = available - header.length;
+          if (room <= suffix.length + 16) break;
+          block = `${header}${entry.text
+            .slice(0, room - suffix.length)
+            .trimEnd()}${suffix}`;
+        }
         result.push(block);
-        length += separator.length + block.length;
+        budget -= separator.length + block.length;
       }
-      const more = "[More matches exist; refine the question for a narrower result.]";
-      if (ranked.length > result.length) {
-        while (result.length > 0 && result.join("\n\n").length + more.length + 2 > MAX_SEARCH_RESULT_CHARS)
-          result.pop();
-        return `${result.join("\n\n")}\n\n${more}`.slice(0, MAX_SEARCH_RESULT_CHARS);
+      if (result.length === 0)
+        return "No matching local source was found. Say that the answer needs human/source review.";
+      const text = result.join("\n\n");
+      if (result.length < ranked.length) {
+        return `${text}${moreHint}`.slice(0, MAX_SEARCH_RESULT_CHARS);
       }
-      return result.join("\n\n");
+      return text;
     },
   };
 }

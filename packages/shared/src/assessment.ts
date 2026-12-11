@@ -62,6 +62,17 @@ export const AssessmentInputs = z.object({
   findings_file: z.string().regex(/^sha256:[a-f0-9]{64}$/).optional(),
   intake_id: z.string().min(1).optional(),
   documents: z.array(z.string().min(1)).default([]),
+  /** sha256 of the documents file's BYTES, beside the path in `documents`.
+   *
+   *  The path alone does not make an assessment reproducible (§8.6): the file
+   *  at that path can be edited, re-analysed, or replaced between runs, and two
+   *  assessments that cite the same path would then disagree with no way to
+   *  tell which one read what. The path says where it came from; the hash says
+   *  what was actually read. Same reasoning as `findings_file`, which has
+   *  carried its hash since the first score.
+   *
+   *  Optional so assessments written before this existed still parse. */
+  documents_hash: z.string().regex(/^sha256:[a-f0-9]{64}$/).optional(),
 });
 export type AssessmentInputs = z.infer<typeof AssessmentInputs>;
 
