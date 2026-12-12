@@ -107,9 +107,12 @@ export const EndpointFramework = z.enum([
   "flask",
   "django",
   "spring",
+  "aspnet",
   "go",
+  "rust",
   "rails",
   "laravel",
+  "swift",
 ]);
 export type EndpointFramework = z.infer<typeof EndpointFramework>;
 

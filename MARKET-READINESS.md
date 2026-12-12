@@ -1,10 +1,10 @@
 # Market-Readiness Status
 
-_Last verified: 2026-12-13 (branch `feat/smb-action-plan`)_
+_Last verified: 2026-12-13 (branch `feat/endpoint-coverage-and-live-model`)_
 
 ## Verdict
 
-**Open-source public-repo release: READY — v0.2.0 (Apache-2.0, free).**
+**Open-source public-repo release: READY — v0.2.1 (Apache-2.0, free).**
 **Commercial "certified compliance product" positioning: still blocked** on a
 qualified compliance sign-off, which is a human/legal gate rather than a code
 defect.
@@ -25,7 +25,7 @@ disclaimer until a qualified reviewer signs them off.
 | `pnpm build` | all packages compile |
 | `pnpm audit` | **0 vulnerabilities** |
 | `pnpm release:verify` | all 9 packages pack, install fresh, and run |
-| Packed `complyloop --version` | `0.2.0`, matches `package.json` |
+| Packed `complyloop --version` | `0.2.1`, matches `package.json` |
 | Packed `--help` | every command renders its help page |
 | Packed `scan` / `score` / `plan` / `report` | all run on `e2e/fixtures/acme-fintech` |
 | Packed knowledge base | loads the shipped review notes from `dist` |
@@ -33,10 +33,11 @@ disclaimer until a qualified reviewer signs them off.
 ## What this release adds
 
 - **Application-endpoint inventory:** discovers routes from Express/Fastify,
-  Next.js App and Pages routers, FastAPI/Flask, Django `urls.py`, Spring, Go
-  routers, Rails and Laravel. Each endpoint records method, route, file/line,
-  and whether the same file carries AI or personal-data evidence, plus nearby
-  auth/rate-limit signals. Routes are scope evidence and never reach `score()`.
+  Next.js App and Pages routers, FastAPI/Flask, Django `urls.py`, Spring,
+  ASP.NET, Go routers, Rust (Axum/Actix), Rails, Laravel and Swift Vapor. Each
+  endpoint records method, route, file/line, and whether the same file carries
+  AI or personal-data evidence, plus nearby auth/rate-limit signals. Routes are
+  scope evidence and never reach `score()`.
 - **`complyloop plan [findings]`:** writes `.complyloop/action-plan.md` and a
   matching `.json` — a prioritized checklist of code issues with exact
   file/line and a plain-language fix, endpoints to review, documents to create
@@ -44,10 +45,11 @@ disclaimer until a qualified reviewer signs them off.
   effort. Works without a model.
 - **AI-assisted mode writes the plan:** the agent has a `write_action_plan`
   tool and is instructed to produce the checklist before finishing.
-- **Lite local model:** `qwen3-1.7b-instruct-q4_k_m` (1.28 GB) is available via
-  `complyloop model install qwen3-1.7b-instruct-q4_k_m` for low-RAM machines.
-  The default remains Qwen3 4B (2.50 GB) for document-judging accuracy.
-- **Version:** all 9 packages bumped to `0.2.0`.
+- **Model evaluation:** the shipped Qwen3 4B Q4_K_M (2.50 GB) is the smallest
+  reliable document judge we tested. Qwen3 1.7B Q4_K_M (1.28 GB) was evaluated
+  and rejected for shipping: 0/11 criteria vs 6/11 for the 4B on the fixture
+  impact assessment. Low-hardware users use the deterministic lexical judge.
+- **Version:** all 9 packages bumped to `0.2.1`.
 
 ## Remaining blockers (not code)
 
@@ -59,7 +61,7 @@ disclaimer until a qualified reviewer signs them off.
 2. **Licence:** resolved — Apache-2.0 (`LICENSE`, `NOTICE`, and the `license`
    field in every publishable package).
 3. **Public visibility:** resolved — the GitHub repository is public; `v0.1.0`
-   is published and this branch prepares `v0.2.0`.
+   and `v0.2.0` are published and this branch prepares `v0.2.1`.
 4. **npm publishing (optional):** all 9 packages must be published for
    `npx @complyloop/cli`; this needs credentials and permission to publish the
    `@complyloop` scope (see `RELEASE.md`). Cloning the repo works without it.
@@ -72,7 +74,7 @@ disclaimer until a qualified reviewer signs them off.
    report's two-gauge layout is a reserved visual surface (Claude Code + Fable).
    Single-framework reports work today; this is a cross-sell gap, not a blocker
    for the open-source release.
-7. **Local-model path.** It is opt-in and skipped in CI because it needs the
-   weights (2.50 GB default, 1.28 GB lite). The deterministic no-model path is
-   fully covered; run `pnpm --filter @complyloop/cli test:live` on a machine
-   with the model before claiming the assisted path.
+7. **Local-model path.** Live-verified against the real 4B GGUF on 2026-12-13:
+   `COMPLYLOOP_LIVE_MODEL=qwen3-4b-instruct-q4_k_m ... test:live` passed, and
+   `complyloop docs` judged the fixture impact assessment at 6/11 (partial).
+   The deterministic no-model path remains the default and is fully covered.

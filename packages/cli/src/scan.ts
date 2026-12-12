@@ -45,6 +45,9 @@ const SOURCE_EXTENSIONS = new Set([
   ".kt",
   ".rb",
   ".php",
+  ".cs",
+  ".rs",
+  ".swift",
 ]);
 const MAX_FILE_BYTES = 512 * 1024;
 

@@ -57,9 +57,11 @@ ComplyLoop downloads it once (2.50 GB) and runs it locally afterwards. You never
 choose a model. The agent's model verdicts are capped at `partial`; only a human can
 certify a document as fully evidenced.
 
-On a low-RAM machine, a lite model is available: 1.28 GB, faster, but weaker at document
-judgement. Install it with `complyloop model install qwen3-1.7b-instruct-q4_k_m` and pass
-`--local-model qwen3-1.7b-instruct-q4_k_m` to `docs`/`assist`.
+On a low-RAM machine, the 4B model can be slow. We tested the lighter Qwen3 1.7B
+Q4_K_M: it is 1.28 GB and faster, but on our fixture impact assessment it scored
+0/11 criteria vs 6/11 for the 4B, so it is not shipped as a supported judge. If
+the 4B is too slow, omit `--local-model` and use the deterministic lexical judge —
+it needs no weights and no network.
 
 The lower-level commands, once installed as a binary:
 
@@ -76,6 +78,11 @@ complyloop report           # full HTML/PDF report (EN + AR)
 plain-language fix, endpoints to review (AI-related and personal-data surfaces), documents
 to create or obtain, governance/process actions, and the top actions ranked by points and
 effort. It also writes the same plan as JSON for automation.
+
+Endpoint discovery covers Express/Fastify, Next.js App and Pages routers, FastAPI/Flask,
+Django `urls.py`, Spring, ASP.NET, Go routers, Rust (Axum/Actix), Rails, Laravel and Swift
+Vapor. Source scanning covers TypeScript/JavaScript, Python, Go, Java/Kotlin, Ruby, PHP,
+C#, Rust and Swift.
 
 `assist` is the lower-level conversational agent. It runs autonomously between explicit
 user questions, while keeping the same safety checkpoints as the guided onboarding:

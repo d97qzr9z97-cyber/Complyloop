@@ -106,13 +106,16 @@ The product is now usable by a small business without a compliance team:
 - **Endpoint inventory:** the scan now discovers application routes and flags
   the ones whose files carry AI or personal-data evidence, plus nearby auth /
   rate-limit signals. Supported shapes: Express/Fastify, Next.js App and Pages
-  routers, FastAPI/Flask, Django `urls.py`, Spring annotations, Go routers,
-  Rails `routes.rb`, Laravel `Route::`. Routes are SCOPE evidence; they never
-  reach `score()`.
-- **Local-model tiers:** default Qwen3 4B Instruct 2507 Q4_K_M (2.50 GB, best
-  document accuracy). Opt-in lite Qwen3 1.7B Instruct Q4_K_M (1.28 GB) is about
-  half the size and faster on low-RAM laptops, with lower judge accuracy. Both
-  are SHA-256 pinned; the deterministic scan/plan path needs neither.
+  routers, FastAPI/Flask, Django `urls.py`, Spring, ASP.NET, Go routers, Rust
+  (Axum/Actix), Rails, Laravel and Swift Vapor. Routes are SCOPE evidence; they
+  never reach `score()`. Source scanning covers TS/JS, Python, Go, Java/Kotlin,
+  Ruby, PHP, C#, Rust and Swift.
+- **Local model:** default Qwen3 4B Instruct 2507 Q4_K_M (2.50 GB) is the
+  smallest reliable document judge we tested. Qwen3 1.7B Q4_K_M (1.28 GB) was
+  evaluated and rejected for shipping: on the fixture impact assessment it
+  scored 0/11 criteria vs 6/11 for the 4B. Low-hardware users should omit
+  `--local-model` and use the deterministic lexical judge. The pinned 4B is
+  SHA-256 verified; the deterministic path needs no model.
 
 ### 0.1 Strategy — one product, local-first, zero network (revised 2026-07-29)
 
