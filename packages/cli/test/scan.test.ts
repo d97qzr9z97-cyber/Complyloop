@@ -239,3 +239,47 @@ describe("runScan — scan path validation (fail fast, §3 boundaries)", () => {
     expect(walked).toContain("app.ts");
   });
 });
+
+describe("runScan — application endpoint inventory", () => {
+  test("records routes with AI and personal-data flags from the same files", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "complyloop-endpoints-"));
+    await mkdir(join(dir, "src"), { recursive: true });
+    await writeFile(
+      join(dir, "src", "server.ts"),
+      [
+        "import OpenAI from 'openai';",
+        "const client = new OpenAI();",
+        "app.post('/api/chat', requireAuth, async (req, res) => {",
+        "  const r = await client.chat.completions.create({ model: 'gpt-4o-2024-08-06' });",
+        "  res.json(r);",
+        "});",
+        "app.get('/api/users/:id', (req, res) => res.json({ email: req.query.email }));",
+      ].join("\n"),
+    );
+    const { file } = await runScan({
+      scanPath: dir,
+      startedAt: STARTED_AT,
+      repoLabel: "endpoint-fixture",
+      includeContext: true,
+      engine: fakeEngine([fakeDetection({ filePath: "src/server.ts" })], ["src/server.ts"]),
+    });
+    const endpoints = file.discovered?.endpoints ?? [];
+    expect(endpoints.map((e) => `${e.method} ${e.route}`)).toEqual([
+      "POST /api/chat",
+      "GET /api/users/:id",
+    ]);
+    expect(endpoints[0]).toMatchObject({
+      framework: "express",
+      ai_related: true,
+      personal_data_related: true,
+      auth_signal: true,
+      rate_limit_signal: false,
+    });
+    expect(endpoints[0]?.line).toBe(3);
+    expect(endpoints[1]).toMatchObject({
+      framework: "express",
+      ai_related: true,
+      personal_data_related: true,
+    });
+  });
+});

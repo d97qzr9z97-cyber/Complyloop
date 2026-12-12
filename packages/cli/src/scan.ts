@@ -9,6 +9,7 @@ import {
 import {
   DETECTORS,
   discoverDocuments,
+  discoverEndpoints,
   discoverHttpAiUsage,
   discoverPersonalData,
   extractHeadings,
@@ -31,7 +32,20 @@ import {
  * the §4.1 findings file: control-mapped facts, no source beyond the optional
  * ≤120-char context line (strippable with --no-context). */
 
-const SOURCE_EXTENSIONS = new Set([".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".py"]);
+const SOURCE_EXTENSIONS = new Set([
+  ".ts",
+  ".tsx",
+  ".js",
+  ".jsx",
+  ".mjs",
+  ".cjs",
+  ".py",
+  ".go",
+  ".java",
+  ".kt",
+  ".rb",
+  ".php",
+]);
 const MAX_FILE_BYTES = 512 * 1024;
 
 /** Markdown is read separately from source: document discovery falls back to a
@@ -174,6 +188,10 @@ export async function runScan(opts: ScanCommandOptions): Promise<ScanCommandResu
   const personalData = discoverPersonalData(files);
   const docHeadings = await readDocHeadings(opts.scanPath, walked);
   const documents = discoverDocuments(walked, docHeadings);
+  const endpoints = discoverEndpoints(files, {
+    ...(ctx.aiFiles !== undefined && { aiFiles: ctx.aiFiles }),
+    personalDataPaths: personalData.signals.map((s) => s.path),
+  });
   const discovered = {
     personal_data: personalData.signals.map((s) => ({
       category: s.category,
@@ -183,6 +201,7 @@ export async function runScan(opts: ScanCommandOptions): Promise<ScanCommandResu
       ...(opts.includeContext && { context: s.context }),
     })),
     documents,
+    endpoints,
   };
 
   const file = FindingsFile.parse({

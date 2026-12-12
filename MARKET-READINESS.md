@@ -1,49 +1,53 @@
 # Market-Readiness Status
 
-_Last verified: 2026-12-11 (branch `feat/cli-ux-and-1.7-e2e`)_
+_Last verified: 2026-12-13 (branch `feat/smb-action-plan`)_
 
 ## Verdict
 
-**Open-source public-repo release: PUBLISHED — v0.1.0 (Apache-2.0, free).**
+**Open-source public-repo release: READY — v0.2.0 (Apache-2.0, free).**
 **Commercial "certified compliance product" positioning: still blocked** on a
 qualified compliance sign-off, which is a human/legal gate rather than a code
 defect.
 
 The CLI is functional, deterministic, installable as a 9-package npm set, and
-honest about its draft methodology. For a free open-source GitHub release the
-remaining items are optional npm publishing and the standard repository
-housekeeping; the framework packs must continue to carry the draft disclaimer
-until a qualified reviewer signs them off.
+honest about its draft methodology. It now includes an application-endpoint
+inventory and a prioritized **action plan** for small businesses. For a free
+open-source GitHub release the remaining items are optional npm publishing and
+the draft-pack disclaimer; the framework packs must continue to carry the draft
+disclaimer until a qualified reviewer signs them off.
 
 ## Verified evidence
 
 | Check | Result |
 |---|---|
 | `pnpm typecheck` | all 9 packages pass |
-| `pnpm test` | **573 passed, 2 skipped** (opt-in PDF + live-model tests) |
+| `pnpm test` | **594 passed, 2 skipped** (opt-in PDF + live-model tests) |
 | `pnpm build` | all packages compile |
 | `pnpm audit` | **0 vulnerabilities** |
 | `pnpm release:verify` | all 9 packages pack, install fresh, and run |
-| Packed `complyloop --version` | `0.1.0`, matches `package.json` |
+| Packed `complyloop --version` | `0.2.0`, matches `package.json` |
 | Packed `--help` | every command renders its help page |
-| Packed `scan` / `score` / `report` | all run on `e2e/fixtures/acme-fintech` |
+| Packed `scan` / `score` / `plan` / `report` | all run on `e2e/fixtures/acme-fintech` |
 | Packed knowledge base | loads the shipped review notes from `dist` |
 
-## Fixed in this pass
+## What this release adds
 
-- Per-command `--help`/`-h` for `scan`, `score`, `report`, `docs`, `scope`,
-  `assist`, and `model`; help text moved to `packages/cli/src/help.ts`.
-- Help discoverability in the brief and argv tests.
-- Packaged knowledge base: review notes now ship inside the CLI package and
-  resolve correctly from both `src/` and `dist/`; oversized single sources are
-  truncated with their citation instead of being dropped.
-- Release verification (`pnpm release:verify`) proving the 9-package
-  distribution, not just the CLI tarball.
-- Packaging metadata (`repository`, `bugs`) and tests for internal dependency
-  publishability and version consistency.
-- `RELEASE.md` with publish order, commands, and the human compliance gate.
-- `assist --pack`, `--risk-tier`, and `--client` are now actually passed
-  through; previously they were parsed and ignored.
+- **Application-endpoint inventory:** discovers routes from Express/Fastify,
+  Next.js App and Pages routers, FastAPI/Flask, Django `urls.py`, Spring, Go
+  routers, Rails and Laravel. Each endpoint records method, route, file/line,
+  and whether the same file carries AI or personal-data evidence, plus nearby
+  auth/rate-limit signals. Routes are scope evidence and never reach `score()`.
+- **`complyloop plan [findings]`:** writes `.complyloop/action-plan.md` and a
+  matching `.json` — a prioritized checklist of code issues with exact
+  file/line and a plain-language fix, endpoints to review, documents to create
+  or obtain, governance/process actions, and the top actions by points/gates/
+  effort. Works without a model.
+- **AI-assisted mode writes the plan:** the agent has a `write_action_plan`
+  tool and is instructed to produce the checklist before finishing.
+- **Lite local model:** `qwen3-1.7b-instruct-q4_k_m` (1.28 GB) is available via
+  `complyloop model install qwen3-1.7b-instruct-q4_k_m` for low-RAM machines.
+  The default remains Qwen3 4B (2.50 GB) for document-judging accuracy.
+- **Version:** all 9 packages bumped to `0.2.0`.
 
 ## Remaining blockers (not code)
 
@@ -54,8 +58,8 @@ until a qualified reviewer signs them off.
    open-source release the draft watermark and disclaimers stay in place.
 2. **Licence:** resolved — Apache-2.0 (`LICENSE`, `NOTICE`, and the `license`
    field in every publishable package).
-3. **Public visibility:** resolved — the GitHub repository is public and the
-   `v0.1.0` release is published.
+3. **Public visibility:** resolved — the GitHub repository is public; `v0.1.0`
+   is published and this branch prepares `v0.2.0`.
 4. **npm publishing (optional):** all 9 packages must be published for
    `npx @complyloop/cli`; this needs credentials and permission to publish the
    `@complyloop` scope (see `RELEASE.md`). Cloning the repo works without it.
@@ -69,6 +73,6 @@ until a qualified reviewer signs them off.
    Single-framework reports work today; this is a cross-sell gap, not a blocker
    for the open-source release.
 7. **Local-model path.** It is opt-in and skipped in CI because it needs the
-   2.50 GB weights. The deterministic no-model path is fully covered; run
-   `pnpm --filter @complyloop/cli test:live` on a machine with the model before
-   claiming the assisted path.
+   weights (2.50 GB default, 1.28 GB lite). The deterministic no-model path is
+   fully covered; run `pnpm --filter @complyloop/cli test:live` on a machine
+   with the model before claiming the assisted path.

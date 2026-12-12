@@ -39,6 +39,29 @@ Options:
   -h, --help      Show this help message
 `,
 
+  plan: `complyloop plan [findings] --pack <path> --out <file> --limit <n> --all --top <n> --plain
+
+Turn the score and scan into a prioritized action plan (to-do list): code fixes,
+endpoint reviews, documents to create/obtain, and process actions.
+
+Arguments:
+  findings    Path to the findings JSON file (default: .complyloop/findings.json)
+
+Options:
+  --pack          Framework pack path (default: SDAIA)
+  --intake        Path to the intake JSON file (answers)
+  --intake-def    Custom intake definition file
+  --documents     Path to the documents JSON file (confirmed held docs)
+  --risk-tier     Filter by risk tier: high, limited, or minimal
+  --client        Client name for the plan
+  --out           Markdown output path (default: .complyloop/action-plan.md)
+  --limit         Show at most N document/endpoint actions (default: 25)
+  --all           Show every action (no limit)
+  --top           Number of "do these first" items (default: 10)
+  --plain         Disable colored output
+  -h, --help      Show this help message
+`,
+
   report: `complyloop report [findings] --pack <path> --out <file> --format <fmt> --locale <lang> --plain
 
 Generate a full HTML/PDF report from a scan.
@@ -107,14 +130,19 @@ Options:
   -h, --help      Show this help message
 `,
 
-  model: `complyloop model <command>
+  model: `complyloop model <command> [alias]
 
 Manage the optional local model for AI-assisted assessment.
 
 Commands:
-  status      Show which models are installed and their sizes
-  install     Download the default model (2.50 GB)
-  remove      Delete the installed model to reclaim disk space
+  status [alias]      Show what is installed and what it costs
+  install [alias]     Download a model (default: 4B, 2.50 GB)
+  remove [alias]      Delete a model to reclaim disk space
+  path [alias]        Print the resolved weights path
+
+Aliases:
+  qwen3-4b-instruct-q4_k_m    Qwen3 4B Instruct 2507, best document accuracy (2.50 GB)
+  qwen3-1.7b-instruct-q4_k_m  Qwen3 1.7B Instruct lite, faster / less RAM (1.28 GB)
 
 Options:
   -h, --help    Show this help message

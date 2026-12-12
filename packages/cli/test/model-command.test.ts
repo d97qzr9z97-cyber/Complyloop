@@ -7,7 +7,8 @@ import { probeModel, humanBytes } from "../src/model/probe.js";
 import { describeModelState } from "../src/model/status.js";
 import { installModel, isPrebuiltPlatform, InstallAbortedError } from "../src/model/install.js";
 import { removeModel } from "../src/model/remove.js";
-import { PINNED_MODELS, DEFAULT_LOCAL_MODEL } from "../src/model/registry.js";
+import { runModelCommand } from "../src/model/command.js";
+import { PINNED_MODELS, DEFAULT_LOCAL_MODEL, LITE_LOCAL_MODEL } from "../src/model/registry.js";
 
 const MODEL = PINNED_MODELS[DEFAULT_LOCAL_MODEL]!;
 const tmp = () => mkdtemp(join(tmpdir(), "complyloop-model-cmd-"));
@@ -49,6 +50,32 @@ describe("probeModel — what this machine can do without downloading", () => {
     await probeModel(DEFAULT_LOCAL_MODEL, dir);
     const ms = Number(process.hrtime.bigint() - started) / 1e6;
     expect(ms).toBeLessThan(500);
+  });
+
+  test("the lite alias is a smaller, hash-pinned Apache-2.0 model", () => {
+    const lite = PINNED_MODELS[LITE_LOCAL_MODEL]!;
+    const full = PINNED_MODELS[DEFAULT_LOCAL_MODEL]!;
+    expect(lite.size).toBeLessThan(full.size);
+    expect(lite.sha256).toMatch(/^[a-f0-9]{64}$/);
+    expect(lite.license).toBe("apache-2.0");
+    expect(lite.quant).toBe("Q4_K_M");
+  });
+
+  test("status recommends the lite alias on the default model", () => {
+    const text = describeModelState(
+      {
+        runtime: "absent",
+        runtime_dir: "/tmp/rt",
+        weights: "absent",
+        model: MODEL,
+        cache_dir: "/tmp/cache",
+        ready: false,
+      },
+      8_000_000_000,
+    ).join("\n");
+    expect(text).toContain("Lighter option");
+    expect(text).toContain(LITE_LOCAL_MODEL);
+    expect(text).toContain("1.28 GB");
   });
 });
 
@@ -160,6 +187,36 @@ describe("installModel", () => {
         },
       }),
     ).rejects.toThrow(/without a model/);
+  });
+
+  test("installs the lite alias when explicitly requested", async () => {
+    const cache = await tmp();
+    const said: string[] = [];
+    const state = await installModel({
+      alias: LITE_LOCAL_MODEL,
+      cacheDir: cache,
+      notify: (m) => said.push(m),
+      isRuntimePresent: () => true,
+      resolveWeights: async (alias, cacheDir) => {
+        const model = PINNED_MODELS[alias]!;
+        await writeFile(join(cacheDir, model.file), "lite-weights", "utf-8");
+      },
+    });
+    expect(state.ready).toBe(true);
+    expect(state.model.id).toBe(LITE_LOCAL_MODEL);
+    expect(said.join("\n")).toContain("1.28 GB");
+    expect(said.join("\n")).toContain("Qwen3 1.7B");
+  });
+});
+
+describe("runModelCommand — alias handling", () => {
+  test("an unknown alias fails clearly and lists the real aliases", async () => {
+    const said: string[] = [];
+    await runModelCommand({ argv: ["install", "not-a-model"], out: (m) => said.push(m) });
+    expect(said.join("\n")).toContain("unknown model alias: not-a-model");
+    expect(said.join("\n")).toContain(DEFAULT_LOCAL_MODEL);
+    expect(said.join("\n")).toContain(LITE_LOCAL_MODEL);
+    process.exitCode = 0;
   });
 });
 

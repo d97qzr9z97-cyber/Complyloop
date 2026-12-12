@@ -11,9 +11,9 @@ before `npx @complyloop/cli` works, because the CLI depends on the other eight.
   `pnpm audit` all pass.
 - `pnpm release:verify` passes. It packs all 9 packages, installs the tarballs
   into a fresh project, checks every `--help` page, and runs the installed
-  `complyloop scan`, `score`, and `report` on the fixture. A single CLI tarball
-  alone is **not** installable before the sibling packages are published; this
-  script proves the complete set works.
+  `complyloop scan`, `score`, `plan`, and `report` on the fixture. A single CLI
+  tarball alone is **not** installable before the sibling packages are
+  published; this script proves the complete set works.
 - **Licence:** Apache-2.0 (`LICENSE` and `NOTICE`). Pricing is free/open
   source; there is no paid tier in this repository.
 - **Distribution:** the primary release is the public GitHub repository. npm

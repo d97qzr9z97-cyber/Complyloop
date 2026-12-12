@@ -377,6 +377,29 @@ describe("runAssist — conversational agent", () => {
     expect(draft).toMatch(/Impact assessment/i);
   });
 
+  test("writes the prioritized action plan for the user", async () => {
+    const dir = await copyFixture();
+    const planPath = join(dir, ".complyloop", "action-plan.md");
+    await runAssist({
+      scanPath: dir,
+      assessedAt: "2026-07-29T00:00:00.000Z",
+      client: "acme",
+      localModel: "scripted",
+      autonomous: true,
+      tty: false,
+      out: () => {},
+      chatClient: new ScriptedChatClient([
+        toolCall("write_action_plan", {}),
+        { finish: { summary: "Wrote the action plan." } },
+      ]),
+    });
+    expect(existsSync(planPath)).toBe(true);
+    const plan = await readFile(planPath, "utf-8");
+    expect(plan).toContain("Fix these code issues");
+    expect(plan).toContain("Review these endpoints");
+    expect(existsSync(join(dir, ".complyloop", "action-plan.json"))).toBe(true);
+  });
+
   test("record_document with holds:false marks the artifact open", async () => {
     const dir = await copyFixture();
     const documentsPath = join(dir, ".complyloop", "documents.json");

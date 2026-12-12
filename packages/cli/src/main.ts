@@ -6,6 +6,7 @@ import { basename, dirname, resolve } from "node:path";
 import { FindingsFile, FrameworkPack, type RiskTier, type Severity } from "@complyloop/shared";
 import { runScan } from "./scan.js";
 import { runScore, renderMultiTeaser, runScoreMulti } from "./score.js";
+import { runPlan } from "./plan.js";
 import { runReport } from "./report.js";
 import { isArtifactType, runDocs } from "./docs.js";
 import { documentsPathFor } from "./artifact-runner.js";
@@ -234,6 +235,68 @@ async function cmdScore(argv: string[]): Promise<void> {
   } else {
     console.log(teaser);
   }
+  console.log(`next: ${colorCmd("complyloop report")}  →  full HTML/PDF report`);
+}
+
+async function cmdPlan(argv: string[]): Promise<void> {
+  const { values, positionals } = parseArgs({
+    args: argv,
+    allowPositionals: true,
+    options: {
+      pack: { type: "string" },
+      intake: { type: "string" },
+      "intake-def": { type: "string" },
+      documents: { type: "string" },
+      "risk-tier": { type: "string" },
+      client: { type: "string" },
+      out: { type: "string" },
+      limit: { type: "string" },
+      top: { type: "string" },
+      all: { type: "boolean", default: false },
+      plain: { type: "boolean", default: false },
+    },
+  });
+  const findingsPath = resolveFindingsArgument(positionals[0]);
+  if (!fsExistsSync(findingsPath)) {
+    throw new Error(
+      `no findings file found at ${relativeOrSelf(findingsPath)}.\n` +
+        `Run ${colorCmd("complyloop scan .")} first, or pass a path: ${colorCmd("complyloop plan <findings.json>")}`,
+    );
+  }
+  const riskTier = values["risk-tier"];
+  if (riskTier !== undefined && !["high", "limited", "minimal"].includes(riskTier))
+    throw new Error(`invalid --risk-tier "${riskTier}"`);
+  const positive = (raw: string | undefined, name: string): number | undefined => {
+    if (raw === undefined) return undefined;
+    const n = Number(raw);
+    if (!Number.isInteger(n) || n < 1) throw new Error(`invalid --${name} "${raw}"`);
+    return n;
+  };
+  const limit = values.all ? "all" : positive(values.limit, "limit");
+  const top = positive(values.top, "top");
+  const documentsPath =
+    values.documents ??
+    (fsExistsSync(documentsPathFor(findingsPath)) ? documentsPathFor(findingsPath) : undefined);
+
+  const { outPath, jsonPath, assessment, findings } = await runPlan({
+    findingsPath,
+    ...(values.pack !== undefined && { packPath: values.pack }),
+    ...(values.intake !== undefined && { intakePath: values.intake }),
+    ...(values["intake-def"] !== undefined && { intakeDefPath: values["intake-def"] }),
+    ...(documentsPath !== undefined && { documentsPath }),
+    ...(riskTier !== undefined && { riskTier: riskTier as RiskTier }),
+    ...(values.client !== undefined && { client: values.client }),
+    ...(values.out !== undefined && { outPath: values.out }),
+    ...(limit !== undefined && { limit }),
+    ...(top !== undefined && { top }),
+    assessedAt: new Date().toISOString(),
+  });
+
+  const endpoints = findings.discovered?.endpoints?.length ?? 0;
+  console.log(
+    `action plan: ${relativeOrSelf(outPath)} — ${assessment.gap_plan.length} open gap(s), ${findings.findings.length} code issue(s), ${endpoints} endpoint(s)`,
+  );
+  console.log(`machine-readable: ${relativeOrSelf(jsonPath)}`);
   console.log(`next: ${colorCmd("complyloop report")}  →  full HTML/PDF report`);
 }
 
@@ -633,6 +696,7 @@ try {
     // Help printed; exit 0 naturally.
   } else if (command === "scan") await cmdScan(rest);
   else if (command === "score") await cmdScore(rest);
+  else if (command === "plan") await cmdPlan(rest);
   else if (command === "report") await cmdReport(rest);
   else if (command === "docs") await cmdDocs(rest);
   else if (command === "scope") await cmdScope(rest);
@@ -645,7 +709,7 @@ try {
     else throw new Error(`unknown model command: ${modelCommand}`);
   } else if (command === "--version" || command === "-v") console.log(cliVersion());
   else if (command === "--help" || command === "-h" || command === "help") {
-    console.log(renderUsage({ state: await briefState() }));
+    console.log(renderUsage({ state: await briefState(), version: cliVersion() }));
   } else if (command === undefined) {
     // No command: the primary, zero-knowledge entry point. Explains the two modes,
     // asks only yes/no, auto-downloads the model if needed, and drives the chosen
@@ -663,7 +727,7 @@ try {
     // which meant respecting someone's colour preference silently took away the
     // feature they came for. `--wizard` forces it.
     if (process.stdout.isTTY) await runWizard();
-    else console.log(renderUsage());
+    else console.log(renderUsage({ version: cliVersion() }));
   } else {
     // Exit non-zero. Printing help and exiting 0 tells a script that a
     // misspelled command succeeded.
@@ -675,7 +739,7 @@ try {
     } else {
       console.error(`unknown command: ${command}\n`);
     }
-    console.error(renderUsage());
+    console.error(renderUsage({ version: cliVersion() }));
     process.exitCode = 1;
   }
 } catch (err) {

@@ -13,6 +13,7 @@
 
 import { totalmem } from "node:os";
 import { humanBytes, type ModelState } from "./probe.js";
+import { DEFAULT_LOCAL_MODEL, LITE_LOCAL_MODEL, PINNED_MODELS } from "./registry.js";
 
 /** Below this, expect minutes per document rather than seconds. */
 const COMFORTABLE_RAM_BYTES = 16_000_000_000;
@@ -52,6 +53,14 @@ export function describeModelState(state: ModelState, ram: number = totalmem()):
         "runs here, but expect",
     );
     lines.push("minutes per document rather than seconds.");
+  }
+
+  if (state.model.id === DEFAULT_LOCAL_MODEL) {
+    const lite = PINNED_MODELS[LITE_LOCAL_MODEL]!;
+    lines.push("");
+    lines.push("Lighter option (about half the size, faster, lower document accuracy):");
+    lines.push(`  ${lite.name} · ${humanBytes(lite.size)} · ${lite.license}`);
+    lines.push(`  complyloop model install ${LITE_LOCAL_MODEL}`);
   }
 
   return lines;
