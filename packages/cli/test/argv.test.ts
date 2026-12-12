@@ -133,6 +133,14 @@ describe("argv: per-command help (--help and -h)", () => {
     expect(stdout).toContain("complyloop score");
   }, 30_000);
 
+  test("complyloop plan --help prints usage and exits 0", async () => {
+    const { code, stdout, stderr } = await runCommand(["plan", "--help"]);
+    expect(code).toBe(0);
+    expect(stderr).toBe("");
+    expect(stdout).toContain("complyloop plan");
+    expect(stdout).toContain("action plan");
+  }, 30_000);
+
   test("complyloop report --help prints usage and exits 0", async () => {
     const { code, stdout, stderr } = await runCommand(["report", "--help"]);
     expect(code).toBe(0);

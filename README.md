@@ -57,14 +57,25 @@ ComplyLoop downloads it once (2.50 GB) and runs it locally afterwards. You never
 choose a model. The agent's model verdicts are capped at `partial`; only a human can
 certify a document as fully evidenced.
 
+On a low-RAM machine, a lite model is available: 1.28 GB, faster, but weaker at document
+judgement. Install it with `complyloop model install qwen3-1.7b-instruct-q4_k_m` and pass
+`--local-model qwen3-1.7b-instruct-q4_k_m` to `docs`/`assist`.
+
 The lower-level commands, once installed as a binary:
 
 ```bash
 complyloop scan .           # writes .complyloop/findings.json — gitignore this
 complyloop score            # readiness scorecard
+complyloop plan             # prioritized to-do list: code, endpoints, documents, process
 complyloop docs <file...>   # read compliance documents against their rubric
 complyloop report           # full HTML/PDF report (EN + AR)
 ```
+
+`plan` is the small-business view: it reads the scan and the current score, then writes
+`.complyloop/action-plan.md` — a checklist of code issues with file/line locations and a
+plain-language fix, endpoints to review (AI-related and personal-data surfaces), documents
+to create or obtain, governance/process actions, and the top actions ranked by points and
+effort. It also writes the same plan as JSON for automation.
 
 `assist` is the lower-level conversational agent. It runs autonomously between explicit
 user questions, while keeping the same safety checkpoints as the guided onboarding:
@@ -92,7 +103,7 @@ tells you what it still needs, rather than reporting a zero it has not earned.
 | Package | What it does |
 |---|---|
 | `shared` | zod data contracts (PLAN §4) — everything hangs off these |
-| `detectors` | 8 GCC-specific detectors + AI, personal-data and document discovery |
+| `detectors` | 8 GCC-specific detectors + AI/HTTP-gateway, personal-data, document and endpoint/API-route inventory |
 | `frameworks/sdaia` | **75 cited controls** — all of Annexure C of the AI Ethics Principles |
 | `frameworks/pdpl-ksa` | **26 Article-cited controls** (PDPL Articles 4–41) |
 | `scoring` | pure deterministic `score()` — no clock, no LLM, no randomness |

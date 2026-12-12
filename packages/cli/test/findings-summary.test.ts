@@ -61,6 +61,19 @@ const baseFile = (): FindingsFile =>
           match: "impact-assessment.md",
         },
       ],
+      endpoints: [
+        {
+          method: "POST",
+          route: "/api/chat",
+          framework: "express",
+          path: "src/chat.ts",
+          line: 44,
+          ai_related: true,
+          personal_data_related: true,
+          auth_signal: false,
+          rate_limit_signal: false,
+        },
+      ],
     },
   });
 
@@ -74,6 +87,9 @@ describe("summarizeFindings", () => {
     expect(counts.findings_by_severity).toEqual({ high: 1, medium: 1 });
     expect(counts.personal_data_signals).toBe(1);
     expect(counts.document_candidates).toBe(1);
+    expect(counts.endpoints).toBe(1);
+    expect(counts.ai_endpoints).toBe(1);
+    expect(counts.personal_data_endpoints).toBe(1);
   });
 
   test("counts context lines from both findings and personal-data signals", () => {
@@ -99,6 +115,7 @@ describe("summarizeFindings", () => {
     const counts = summarizeFindings(file);
     expect(counts.personal_data_signals).toBe(0);
     expect(counts.document_candidates).toBe(0);
+    expect(counts.endpoints).toBe(0);
     expect(counts.context_lines).toBe(1); // only the finding context remains
   });
 });
@@ -112,6 +129,9 @@ describe("renderFindingsSummary", () => {
     expect(text).toContain("2 potential issue(s) linked to assessment requirements");
     expect(text).toContain("1 possible personal-information signal(s)");
     expect(text).toContain("1 possible governance document(s) found");
+    expect(text).toContain(
+      "1 application endpoint(s) discovered (1 AI-related, 1 personal-data-related)",
+    );
     expect(text).toContain("Source context: 2 line(s)");
   });
 

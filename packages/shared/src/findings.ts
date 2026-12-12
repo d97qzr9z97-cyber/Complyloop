@@ -94,6 +94,38 @@ export const DocumentCandidate = z.object({
 });
 export type DocumentCandidate = z.infer<typeof DocumentCandidate>;
 
+/** An application endpoint discovered from source. SCOPE evidence only: it
+ *  never reaches score(). `ai_related` and `personal_data_related` are set only
+ *  from other evidence in the same file, never from the route's name. The
+ *  auth/rate-limit flags are nearby-text hints that say "review this", not
+ *  "this endpoint is unprotected". */
+export const EndpointFramework = z.enum([
+  "express",
+  "nextjs-app",
+  "nextjs-pages",
+  "fastapi",
+  "flask",
+  "django",
+  "spring",
+  "go",
+  "rails",
+  "laravel",
+]);
+export type EndpointFramework = z.infer<typeof EndpointFramework>;
+
+export const DiscoveredEndpoint = z.object({
+  method: z.string().regex(/^[A-Z]+$/),
+  route: z.string().min(1),
+  framework: EndpointFramework,
+  path: z.string().min(1),
+  line: z.number().int().positive(),
+  ai_related: z.boolean().default(false),
+  personal_data_related: z.boolean().default(false),
+  auth_signal: z.boolean().default(false),
+  rate_limit_signal: z.boolean().default(false),
+});
+export type DiscoveredEndpoint = z.infer<typeof DiscoveredEndpoint>;
+
 export const Discovered = z.object({
   /** Evidence that personal data is processed. An EMPTY array is not evidence
    * of absence — PDPL applicability defaults to "applies" regardless (PDPL
@@ -102,6 +134,10 @@ export const Discovered = z.object({
   /** Documents of the right SHAPE. Says nothing about whether they are
    * adequate — that judgement is Phase 2 docanalysis (§6 2.1). */
   documents: z.array(DocumentCandidate).default([]),
+  /** Application endpoints (API routes/handlers). Scope evidence for the
+   * rotation plan: which surfaces are public, which touch AI or personal data.
+   * Optional so findings files written before endpoint discovery still parse. */
+  endpoints: z.array(DiscoveredEndpoint).default([]).optional(),
 });
 export type Discovered = z.infer<typeof Discovered>;
 

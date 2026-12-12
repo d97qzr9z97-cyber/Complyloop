@@ -15,6 +15,7 @@ import { artifactQuestions } from "@complyloop/intake";
 import { loadRubric } from "@complyloop/docanalysis";
 import { runScan } from "./scan.js";
 import { DEFAULT_PACK_PATH, runScore } from "./score.js";
+import { runPlan } from "./plan.js";
 import { runReport } from "./report.js";
 import { documentsPathFor, loadDocumentsIfPresent, saveDocuments } from "./artifact-runner.js";
 import { findingsSummary } from "./findings-summary.js";
@@ -753,6 +754,7 @@ function systemPrompt(_autonomous: boolean): string {
     `- Never call a document satisfied: record_document only records held/not-held declarations.\n` +
     `- In the document stage, call list_artifacts to understand the relevant evidence, then ask one simple multiple-choice question per document status. Do not ask the user to list filenames or explain documents in free text. Offer targeted drafts only for missing documents and ask before each document action.\n` +
     `- Do not call finish until the user has completed or declined the document stage. The CLI will ask before HTML generation.\n` +
+    `- Before finish, call write_action_plan and tell the user where the checklist is; summarize the top 3 actions in plain language.\n` +
     `- Every user question MUST use ask_user with 2-6 short multiple-choice options. Include a plain-language "I'm not sure" or "None of these" option whenever uncertainty or absence is a valid answer. The user may choose a number or type their own short answer. Never require them to explain a technical concept or type a file path.\n` +
     `- Ask only the next question needed to resolve the current uncertainty. Do not ask questions the scan, saved evidence, or earlier answers already resolve.\n` +
     `- After confirmation, use tools to score, draft, and summarize. Keep recommendations localized to the existing code and configuration.`
@@ -815,6 +817,11 @@ function buildTools(): Tool[] {
         properties: { artifact: { type: "string", enum: [...ARTIFACT_TYPES] } },
         required: ["artifact"],
       },
+    },
+    {
+      name: "write_action_plan",
+      description: "Write the prioritized action plan to .complyloop/action-plan.md and .json: code issues with file/line, endpoints to review, documents to create/obtain, process actions, and the top actions. Use before finishing so the user gets a checklist.",
+      parameters: { type: "object", properties: {} },
     },
     {
       name: "ask_user",
@@ -1214,6 +1221,25 @@ function createExecutor(
       }
       case "draft_document":
         return draft(String(call.arguments.artifact));
+      case "write_action_plan": {
+        const result = await runPlan({
+          findingsPath: ctx.findingsPath,
+          ...(ctx.packPath !== DEFAULT_PACK_PATH && { packPath: ctx.packPath }),
+          ...(ctx.riskTier !== undefined && { riskTier: ctx.riskTier }),
+          client: ctx.client,
+          assessedAt: ctx.assessedAt,
+          ...(existsSync(ctx.documentsPath) && { documentsPath: ctx.documentsPath }),
+        });
+        say(`📋 Action plan → ${result.outPath}`);
+        return JSON.stringify({
+          ok: true,
+          path: result.outPath,
+          json: result.jsonPath,
+          gaps: result.assessment.gap_plan.length,
+          code_findings: result.findings.findings.length,
+          endpoints: result.findings.discovered?.endpoints?.length ?? 0,
+        });
+      }
       case "ask_user":
         return askUser(String(call.arguments.question), call.arguments.options);
       case "search_knowledge": {

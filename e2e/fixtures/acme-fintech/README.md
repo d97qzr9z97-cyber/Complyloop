@@ -20,5 +20,6 @@ Seeded violations (all 8 detectors):
 | `src/config.ts` | inference region + endpoint outside the GCC | `data-residency-signal` |
 | `src/ui.ts` | user-facing decision text, no AI disclosure anywhere | `missing-disclosure` |
 | (repo-wide) | no tests exercising model outputs | `no-eval-tests` |
+| `src/api.ts` | one neutral Express status endpoint (endpoint inventory demo) | — |
 
 This fixture is synthetic. It must never contain real client data (PLAN.md §8.4).

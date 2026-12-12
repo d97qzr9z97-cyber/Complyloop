@@ -64,4 +64,50 @@ describe("FindingsFile", () => {
     (f as Record<string, unknown>)["complyloop_findings"] = "2.0";
     expect(FindingsFile.safeParse(f).success).toBe(false);
   });
+
+  test("accepts discovered endpoints and defaults their risk flags", () => {
+    const f = validFile() as Record<string, unknown>;
+    f["discovered"] = {
+      personal_data: [],
+      documents: [],
+      endpoints: [
+        {
+          method: "GET",
+          route: "/api/orders",
+          framework: "express",
+          path: "src/server.ts",
+          line: 12,
+        },
+      ],
+    };
+    const parsed = FindingsFile.parse(f);
+    const eps = parsed.discovered?.endpoints ?? [];
+    expect(eps).toHaveLength(1);
+    expect(eps[0]).toMatchObject({
+      method: "GET",
+      route: "/api/orders",
+      ai_related: false,
+      personal_data_related: false,
+      auth_signal: false,
+      rate_limit_signal: false,
+    });
+  });
+
+  test("rejects an endpoint method that is not uppercase", () => {
+    const f = validFile() as Record<string, unknown>;
+    f["discovered"] = {
+      personal_data: [],
+      documents: [],
+      endpoints: [
+        {
+          method: "get",
+          route: "/api/orders",
+          framework: "express",
+          path: "src/server.ts",
+          line: 12,
+        },
+      ],
+    };
+    expect(FindingsFile.safeParse(f).success).toBe(false);
+  });
 });

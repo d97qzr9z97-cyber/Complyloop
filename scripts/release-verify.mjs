@@ -86,7 +86,7 @@ async function main() {
     console.log(`   ${installedVersion}`);
 
     console.log("   checking per-command help in the packed build...");
-    for (const cmd of ["scan", "score", "report", "docs", "scope", "assist", "model"]) {
+    for (const cmd of ["scan", "score", "plan", "report", "docs", "scope", "assist", "model"]) {
       const help = run(bin, [cmd, "--help"], projectDir);
       if (!help.includes(`complyloop ${cmd}`))
         throw new Error(`packed help for \`${cmd}\` did not render`);
@@ -102,12 +102,14 @@ async function main() {
     if (!scan.includes("findings file:")) throw new Error("scan did not write a findings file");
     console.log("   scan wrote its findings file");
 
-    console.log("5. Running the installed `complyloop score` and `report`...");
+    console.log("5. Running the installed `complyloop score`, `plan`, and `report`...");
     const score = run(bin, ["score"], fixture);
     if (!score.includes("readiness")) throw new Error("score did not produce a readiness result");
+    const plan = run(bin, ["plan"], fixture);
+    if (!plan.includes("action plan:")) throw new Error("plan did not produce an action plan");
     const report = run(bin, ["report"], fixture);
     if (!report.includes("html:")) throw new Error("report did not write an HTML report");
-    console.log("   score and report both ran");
+    console.log("   score, plan, and report all ran");
 
     console.log("6. Loading the packaged knowledge base (review notes) from dist...");
     const knowledgeScript = `

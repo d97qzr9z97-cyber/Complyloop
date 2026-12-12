@@ -14,7 +14,7 @@ import { renderBrief, type BriefState } from "../brief/render.js";
 
 export { supportsColor };
 
-const VERSION = "v0.1";
+const VERSION = "v0.2";
 const TAGLINE = "AI governance evidence engine";
 
 const WORDMARK = [
@@ -60,7 +60,9 @@ export function printBrandHeader(opts: { tty?: boolean; version?: string } = {})
  *  DESIGN OWNER: the capability split and the grouped command table are new
  *  shapes. Content and structure are engine-side; the visual treatment is
  *  yours. */
-export function renderUsage(opts: { tty?: boolean; state?: BriefState } = {}): string {
+export function renderUsage(
+  opts: { tty?: boolean; state?: BriefState; version?: string } = {},
+): string {
   const tty = opts.tty ?? (supportsColor && !!process.stdout.isTTY);
   const paint = (f: (s: string) => string, s: string): string => (tty ? f(s) : s);
 
@@ -79,5 +81,5 @@ export function renderUsage(opts: { tty?: boolean; state?: BriefState } = {}): s
     return line;
   });
 
-  return [renderBrandHeader({ tty }), "", ...body, ""].join("\n");
+  return [renderBrandHeader({ tty, ...(opts.version !== undefined && { version: opts.version }) }), "", ...body, ""].join("\n");
 }

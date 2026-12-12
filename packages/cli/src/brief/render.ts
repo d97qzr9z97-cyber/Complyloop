@@ -35,6 +35,7 @@ export const COMMAND_LINES: readonly { group: string; commands: readonly Command
       { name: "scan", args: "[path]", summary: "find AI usage and evidence in a codebase" },
       { name: "scope", args: "[findings]", summary: "which frameworks apply, and why" },
       { name: "score", args: "[findings]", summary: "the readiness scorecard (repeat --pack for two frameworks)" },
+      { name: "plan", args: "[findings]", summary: "prioritized code, endpoint, document and process to-do list" },
       { name: "report", args: "[findings]", summary: "full HTML/PDF report (EN + AR)" },
       {
         name: "assist",

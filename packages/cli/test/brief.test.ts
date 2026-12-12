@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { readFileSync } from "node:fs";
 import { renderBrief, COMMAND_LINES, type BriefState } from "../src/brief/render.js";
 import { CAPABILITIES, MODEL_CEILING_NOTE } from "../src/brief/capabilities.js";
 import { renderUsage } from "../src/ui/brand.js";
@@ -72,7 +73,7 @@ describe("the command list", () => {
     // The old hand-maintained flag list drifted from the real parseArgs tables.
     // This is the same failure mode one level up: advertising a command that
     // does not exist is worse than not advertising it.
-    const dispatched = ["scan", "scope", "score", "report", "docs", "model", "assist", "wizard"];
+    const dispatched = ["scan", "scope", "score", "plan", "report", "docs", "model", "assist", "wizard"];
     for (const group of COMMAND_LINES) {
       for (const c of group.commands) {
         expect(dispatched, `${c.name} is advertised`).toContain(c.name.split(" ")[0]);
@@ -118,6 +119,10 @@ describe("renderUsage paints the brief without changing it", () => {
   });
 
   test("the wordmark and version rule still lead", () => {
-    expect(renderUsage({ tty: false })).toContain("ComplyLoop v0.1");
+    const pkg = JSON.parse(
+      readFileSync(new URL("../package.json", import.meta.url), "utf-8"),
+    ) as { version: string };
+    const majorMinor = `v${pkg.version.split(".").slice(0, 2).join(".")}`;
+    expect(renderUsage({ tty: false })).toContain(`ComplyLoop ${majorMinor}`);
   });
 });

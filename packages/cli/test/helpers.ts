@@ -46,7 +46,7 @@ export function fakeScanResult(detections: AiUsageDetection[]): ScanResult {
   };
 }
 
-export function fakeEngine(detections: AiUsageDetection[], walkedFiles = ["src/score.ts", "src/ui.ts", "src/config.ts", "README.md"]): Engine {
+export function fakeEngine(detections: AiUsageDetection[], walkedFiles = ["src/score.ts", "src/ui.ts", "src/config.ts", "src/api.ts", "README.md"]): Engine {
   return {
     scan: async () => fakeScanResult(detections),
     walk: async () => walkedFiles,

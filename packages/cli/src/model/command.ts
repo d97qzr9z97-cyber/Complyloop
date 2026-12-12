@@ -6,7 +6,12 @@
 
 import * as readline from "node:readline/promises";
 import { stdin as input, stdout as output } from "node:process";
-import { DEFAULT_LOCAL_MODEL } from "./registry.js";
+import {
+  DEFAULT_LOCAL_MODEL,
+  isPinnedModelAlias,
+  listPinnedModelAliases,
+  PINNED_MODELS,
+} from "./registry.js";
 import { probeModel } from "./probe.js";
 import { describeModelState } from "./status.js";
 import { installModel, InstallAbortedError } from "./install.js";
@@ -20,15 +25,28 @@ export interface ModelCommandOptions {
 }
 
 const SUBCOMMANDS = ["status", "install", "remove", "path"] as const;
+const FLAGS = new Set(["--yes", "-y", "--runtime"]);
+
+function aliases(): string {
+  return listPinnedModelAliases()
+    .map((alias) => `  ${alias} — ${PINNED_MODELS[alias]!.name}`)
+    .join("\n");
+}
 
 function usage(): string {
   return [
-    "complyloop model <command>",
+    "complyloop model <command> [alias] [--yes]",
     "",
-    "  status            what is installed, what it costs, what it unlocks",
-    "  install [--yes]   download the inference runtime and the pinned weights",
-    "  remove [--yes] [--runtime]   delete the weights (and optionally the runtime)",
-    "  path              print the resolved weights path, for scripting",
+    "  status [alias]            what is installed, what it costs, what it unlocks",
+    "  install [alias] [--yes]   download the inference runtime and the pinned weights",
+    "  remove [alias] [--yes] [--runtime]   delete the weights (and optionally the runtime)",
+    "  path [alias]              print the resolved weights path, for scripting",
+    "",
+    "Aliases:",
+    aliases(),
+    "",
+    `Default alias: ${DEFAULT_LOCAL_MODEL}`,
+    "The lite alias is about half the size and faster, with lower document accuracy.",
   ].join("\n");
 }
 
@@ -39,6 +57,15 @@ export async function runModelCommand(opts: ModelCommandOptions): Promise<void> 
   if (sub === undefined || !(SUBCOMMANDS as readonly string[]).includes(sub)) {
     if (sub !== undefined) out(`unknown: complyloop model ${sub}\n`);
     out(usage());
+    return;
+  }
+
+  const aliasArg = rest.find((arg) => !FLAGS.has(arg) && !arg.startsWith("-"));
+  const alias = aliasArg ?? DEFAULT_LOCAL_MODEL;
+  if (!isPinnedModelAlias(alias)) {
+    out(`unknown model alias: ${alias}\n`);
+    out(usage());
+    process.exitCode = 1;
     return;
   }
 
@@ -57,14 +84,14 @@ export async function runModelCommand(opts: ModelCommandOptions): Promise<void> 
   const confirm = yes ? undefined : askUser;
 
   if (sub === "status") {
-    out(describeModelState(await probeModel()).join("\n"));
+    out(describeModelState(await probeModel(alias)).join("\n"));
     return;
   }
 
   if (sub === "path") {
-    const state = await probeModel();
+    const state = await probeModel(alias);
     if (state.weights_path === undefined) {
-      out("no weights installed — run `complyloop model install`");
+      out(`no weights installed for ${alias} — run \`complyloop model install ${alias}\``);
       process.exitCode = 1;
       return;
     }
@@ -74,7 +101,7 @@ export async function runModelCommand(opts: ModelCommandOptions): Promise<void> 
 
   if (sub === "install") {
     try {
-      await installModel({ notify: out, ...(confirm !== undefined && { confirm }) });
+      await installModel({ alias, notify: out, ...(confirm !== undefined && { confirm }) });
     } catch (err) {
       if (err instanceof InstallAbortedError) {
         out(err.message);
@@ -86,6 +113,7 @@ export async function runModelCommand(opts: ModelCommandOptions): Promise<void> 
   }
 
   await removeModel({
+    alias,
     notify: out,
     includeRuntime: rest.includes("--runtime"),
     ...(confirm !== undefined && { confirm }),

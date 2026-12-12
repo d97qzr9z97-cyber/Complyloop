@@ -15,6 +15,9 @@ export interface FindingsSummaryCounts {
   findings_by_severity: Record<string, number>;
   personal_data_signals: number;
   document_candidates: number;
+  endpoints: number;
+  ai_endpoints: number;
+  personal_data_endpoints: number;
   context_lines: number;
   context_included: boolean;
 }
@@ -29,6 +32,7 @@ export function summarizeFindings(file: FindingsFile): FindingsSummaryCounts {
   const personalDataContexts = (file.discovered?.personal_data ?? []).filter(
     (s) => s.context !== undefined,
   ).length;
+  const endpoints = file.discovered?.endpoints ?? [];
 
   return {
     repo_label: file.scan.repo_label,
@@ -38,6 +42,9 @@ export function summarizeFindings(file: FindingsFile): FindingsSummaryCounts {
     findings_by_severity,
     personal_data_signals: file.discovered?.personal_data.length ?? 0,
     document_candidates: file.discovered?.documents.length ?? 0,
+    endpoints: endpoints.length,
+    ai_endpoints: endpoints.filter((e) => e.ai_related).length,
+    personal_data_endpoints: endpoints.filter((e) => e.personal_data_related).length,
     context_lines: file.scan.context_included ? findingContexts + personalDataContexts : 0,
     context_included: file.scan.context_included,
   };
@@ -67,6 +74,7 @@ export function renderFindingsSummary(counts: FindingsSummaryCounts): string {
     `  ${counts.findings} potential issue(s) linked to assessment requirements${severityPhrase(counts)}`,
     `  ${counts.personal_data_signals} possible personal-information signal(s)`,
     `  ${counts.document_candidates} possible governance document(s) found`,
+    `  ${counts.endpoints} application endpoint(s) discovered (${counts.ai_endpoints} AI-related, ${counts.personal_data_endpoints} personal-data-related)`,
     `  ${contextPhrase(counts)}`,
     "",
     "What stays private",
