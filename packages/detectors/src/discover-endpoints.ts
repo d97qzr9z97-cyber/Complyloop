@@ -23,9 +23,12 @@ export type EndpointFramework =
   | "flask"
   | "django"
   | "spring"
+  | "aspnet"
   | "go"
+  | "rust"
   | "rails"
-  | "laravel";
+  | "laravel"
+  | "swift";
 
 export interface DiscoveredEndpoint {
   method: string;
@@ -188,6 +191,45 @@ export function discoverEndpoints(
         /@RequestMapping\s*\(\s*(?:value\s*=\s*)?["']([^"']*)["'][^)]*method\s*=\s*RequestMethod\.(GET|POST|PUT|PATCH|DELETE)/g;
       for (const m of content.matchAll(request))
         add(file, "spring", m[2]!, m[1], lineAt(content, m.index));
+    }
+
+    if (ext === ".cs") {
+      // ASP.NET minimal APIs: app.MapGet("/x", ...)
+      const minimal =
+        /\b(?:app|endpoints|routeBuilder)\s*\.\s*Map(Get|Post|Put|Patch|Delete)\s*\(\s*"([^"]+)"/g;
+      for (const m of content.matchAll(minimal))
+        add(file, "aspnet", m[1]!, m[2], lineAt(content, m.index));
+      // Controller attributes: [HttpGet("/x")], [HttpPost], etc.
+      const attributes = /\[Http(Get|Post|Put|Patch|Delete)(?:\s*\(\s*"([^"]*)"\s*\))?\]/g;
+      for (const m of content.matchAll(attributes))
+        add(file, "aspnet", m[1]!, m[2] ?? "/", lineAt(content, m.index));
+    }
+
+    if (ext === ".rs") {
+      // Axum: .route("/x", get(handler))
+      const axum = /\.route\s*\(\s*"([^"]+)"\s*,\s*(get|post|put|patch|delete)\s*\(/g;
+      for (const m of content.matchAll(axum))
+        add(file, "rust", m[2]!, m[1], lineAt(content, m.index));
+      // Actix/Rocket: #[get("/x")]
+      const actix = /#\[(get|post|put|patch|delete)\s*\(\s*"([^"]+)"\s*\)\]/g;
+      for (const m of content.matchAll(actix))
+        add(file, "rust", m[1]!, m[2], lineAt(content, m.index));
+    }
+
+    if (ext === ".swift") {
+      // Vapor: app.get("api", "users", ":id") or app.on(.GET, "path")
+      const vapor =
+        /\b(?:app|routes|route)\s*\.\s*(get|post|put|patch|delete)\s*\(([^)]*)\)/g;
+      for (const m of content.matchAll(vapor)) {
+        const parts = [...m[2]!.matchAll(/"([^"]+)"/g)].map((x) => x[1]!);
+        if (parts.length > 0) add(file, "swift", m[1]!, `/${parts.join("/")}`, lineAt(content, m.index));
+      }
+      const vaporOn =
+        /\b(?:app|routes|route)\s*\.\s*on\s*\(\s*\.?(GET|POST|PUT|PATCH|DELETE)\s*,\s*([^)]*)\)/g;
+      for (const m of content.matchAll(vaporOn)) {
+        const parts = [...m[2]!.matchAll(/"([^"]+)"/g)].map((x) => x[1]!);
+        if (parts.length > 0) add(file, "swift", m[1]!, `/${parts.join("/")}`, lineAt(content, m.index));
+      }
     }
 
     if (ext === ".go") {

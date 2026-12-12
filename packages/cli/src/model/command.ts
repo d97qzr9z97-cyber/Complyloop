@@ -46,7 +46,6 @@ function usage(): string {
     aliases(),
     "",
     `Default alias: ${DEFAULT_LOCAL_MODEL}`,
-    "The lite alias is about half the size and faster, with lower document accuracy.",
   ].join("\n");
 }
 

@@ -170,6 +170,89 @@ describe("discoverEndpoints", () => {
     ]);
   });
 
+  test("finds ASP.NET minimal APIs and controller attributes", () => {
+    const files = [
+      f(
+        "src/Program.cs",
+        [
+          "var app = builder.Build();",
+          "app.MapGet(\"/api/orders\", () => Results.Ok());",
+          "app.MapPost(\"/api/chat\", (ChatRequest req) => Results.Ok(req));",
+        ].join("\n"),
+      ),
+      f(
+        "src/Controllers/UsersController.cs",
+        [
+          "[ApiController]",
+          "[Route(\"api/[controller]\")]",
+          "public class UsersController : ControllerBase {",
+          "  [HttpGet(\"/api/users/{id}\")]",
+          "  public IActionResult Get(string id) => Ok();",
+          "  [HttpPost]",
+          "  public IActionResult Create() => Ok();",
+          "}",
+        ].join("\n"),
+      ),
+    ];
+    const endpoints = discoverEndpoints(files, { personalDataPaths: ["src/Program.cs"] });
+    expect(endpoints.map((e) => `${e.framework} ${e.method} ${e.route}`)).toEqual([
+      "aspnet GET /api/users/{id}",
+      "aspnet POST /",
+      "aspnet GET /api/orders",
+      "aspnet POST /api/chat",
+    ]);
+    expect(endpoints[3]?.personal_data_related).toBe(true);
+    expect(endpoints[0]?.personal_data_related).toBe(false);
+  });
+
+  test("finds Rust Axum and Actix routes", () => {
+    const files = [
+      f(
+        "src/main.rs",
+        [
+          "let app = Router::new()",
+          "    .route(\"/api/orders\", get(list_orders))",
+          "    .route(\"/api/chat\", post(chat));",
+        ].join("\n"),
+      ),
+      f(
+        "src/actix.rs",
+        [
+          "#[get(\"/health\")]",
+          "async fn health() -> impl Responder { \"ok\" }",
+          "#[post(\"/api/orders\")]",
+          "async fn create() -> impl Responder { \"ok\" }",
+        ].join("\n"),
+      ),
+    ];
+    const endpoints = discoverEndpoints(files);
+    expect(endpoints.map((e) => `${e.framework} ${e.method} ${e.route}`)).toEqual([
+      "rust GET /health",
+      "rust POST /api/orders",
+      "rust GET /api/orders",
+      "rust POST /api/chat",
+    ]);
+  });
+
+  test("finds Swift Vapor routes", () => {
+    const files = [
+      f(
+        "Sources/App/routes.swift",
+        [
+          "app.get(\"api\", \"orders\", use: listOrders)",
+          "app.post(\"api\", \"chat\", use: chat)",
+          "app.on(.GET, \"health\", use: health)",
+        ].join("\n"),
+      ),
+    ];
+    const endpoints = discoverEndpoints(files);
+    expect(endpoints.map((e) => `${e.framework} ${e.method} ${e.route}`)).toEqual([
+      "swift GET /api/orders",
+      "swift POST /api/chat",
+      "swift GET /health",
+    ]);
+  });
+
   test("deduplicates the same route reported by a broad and a narrow pattern", () => {
     const files = [f("src/index.ts", "app.get('/x', handler);\napp.get('/x', handler);\n")];
     expect(discoverEndpoints(files)).toHaveLength(2); // different lines, same route

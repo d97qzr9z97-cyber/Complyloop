@@ -141,8 +141,7 @@ Commands:
   path [alias]        Print the resolved weights path
 
 Aliases:
-  qwen3-4b-instruct-q4_k_m    Qwen3 4B Instruct 2507, best document accuracy (2.50 GB)
-  qwen3-1.7b-instruct-q4_k_m  Qwen3 1.7B Instruct lite, faster / less RAM (1.28 GB)
+  qwen3-4b-instruct-q4_k_m    Qwen3 4B Instruct 2507, our smallest reliable document judge (2.50 GB)
 
 Options:
   -h, --help    Show this help message
