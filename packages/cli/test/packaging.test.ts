@@ -35,8 +35,8 @@ function publishedPackages(): { name: string; path: string; json: Record<string,
 describe("every published package is installable by a stranger", () => {
   const pkgs = publishedPackages();
 
-  test("there are nine of them, all @complyloop-scoped", () => {
-    expect(pkgs).toHaveLength(9);
+  test("there are twelve of them, all @complyloop-scoped", () => {
+    expect(pkgs).toHaveLength(12);
     for (const p of pkgs) expect(p.name.startsWith("@complyloop/")).toBe(true);
   });
 
@@ -71,7 +71,10 @@ describe("every published package is installable by a stranger", () => {
     expect(filesOf("@complyloop/docanalysis")).toContain("rubrics");
     expect(filesOf("@complyloop/report")).toContain("i18n");
     expect(filesOf("@complyloop/framework-sdaia")).toContain("controls");
+    expect(filesOf("@complyloop/framework-sdaia-genai")).toContain("controls");
     expect(filesOf("@complyloop/framework-pdpl-ksa")).toContain("controls");
+    expect(filesOf("@complyloop/framework-pdpl-ir")).toContain("controls");
+    expect(filesOf("@complyloop/framework-ndmo")).toContain("controls");
   });
 });
 
@@ -136,7 +139,10 @@ function getWorkspacePackage(pkgName: string): { path: string; json: any } {
     "@complyloop/docanalysis": "docanalysis",
     "@complyloop/report": "report",
     "@complyloop/framework-sdaia": "frameworks/sdaia",
+    "@complyloop/framework-sdaia-genai": "frameworks/sdaia-genai",
     "@complyloop/framework-pdpl-ksa": "frameworks/pdpl-ksa",
+    "@complyloop/framework-pdpl-ir": "frameworks/pdpl-ir",
+    "@complyloop/framework-ndmo": "frameworks/ndmo",
     "@complyloop/cli": "cli",
   };
   const dir = pkgMap[pkgName];

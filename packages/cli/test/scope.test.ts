@@ -84,6 +84,55 @@ describe("proposeScope — applicability", () => {
     expect(pdpl.needs_confirmation).toBe(false);
   });
 
+  test("generative-AI systems make the GenAI guidelines EVIDENCED and name the system", () => {
+    const withLlm = findings({
+      systems: [
+        {
+          id: "sys-1",
+          label: "support assistant",
+          kind: "llm_api",
+          frameworks_detected: ["openai"],
+          entry_points: ["src/chat.ts"],
+        },
+      ],
+    });
+    const genai = proposeScope(withLlm, frameworks()).frameworks.find((f) => f.id === "sdaia-genai")!;
+    expect(genai.applies).toBe(true);
+    expect(genai.basis).toBe("evidenced");
+    expect(genai.reason).toContain("support assistant");
+    expect(genai.needs_confirmation).toBe(true);
+  });
+
+  test("a scan with no GenAI still proposes the guidelines — it cannot prove absence", () => {
+    const genai = proposeScope(findings(), frameworks()).frameworks.find((f) => f.id === "sdaia-genai")!;
+    expect(genai.applies).toBe(true);
+    expect(genai.basis).toBe("no_signals_found");
+    expect(genai.reason).toContain("cannot prove its absence");
+  });
+
+  test("the NDMO standards are proposed until a human confirms government data", () => {
+    const ndmo = proposeScope(findings(), frameworks()).frameworks.find((f) => f.id === "ndmo")!;
+    expect(ndmo.applies).toBe(true);
+    expect(ndmo.basis).toBe("no_signals_found");
+    expect(ndmo.reason).toContain("government data");
+    expect(ndmo.needs_confirmation).toBe(true);
+  });
+
+  test("a human 'no' can remove the NDMO standards from scope", () => {
+    const ndmo = proposeScope(findings(), frameworks({ ndmo: false })).frameworks.find(
+      (f) => f.id === "ndmo",
+    )!;
+    expect(ndmo.applies).toBe(false);
+    expect(ndmo.needs_confirmation).toBe(false);
+  });
+
+  test("a human 'no' can remove the GenAI guidelines from scope", () => {
+    const denied = proposeScope(findings(), frameworks({ "sdaia-genai": false }));
+    const genai = denied.frameworks.find((f) => f.id === "sdaia-genai")!;
+    expect(genai.applies).toBe(false);
+    expect(genai.needs_confirmation).toBe(false);
+  });
+
   test("dropping PDPL from scope drops its documents and questions from the needs list", () => {
     const both = proposeScope(findings(), frameworks({ "pdpl-ksa": true }));
     const sdaiaOnly = proposeScope(findings(), frameworks({ "pdpl-ksa": false }));

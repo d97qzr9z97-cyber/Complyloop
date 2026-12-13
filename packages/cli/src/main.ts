@@ -7,6 +7,7 @@ import { FindingsFile, FrameworkPack, type RiskTier, type Severity } from "@comp
 import { runScan } from "./scan.js";
 import { runScore, renderMultiTeaser, runScoreMulti } from "./score.js";
 import { runPlan } from "./plan.js";
+import { runCertify } from "./certify.js";
 import { runReport } from "./report.js";
 import { isArtifactType, runDocs } from "./docs.js";
 import { documentsPathFor } from "./artifact-runner.js";
@@ -300,8 +301,33 @@ async function cmdPlan(argv: string[]): Promise<void> {
   console.log(`next: ${colorCmd("complyloop report")}  →  full HTML/PDF report`);
 }
 
-async function cmdReport(argv: string[]): Promise<void> {
-  // node:util parseArgs has no `--no-x` negation, so flags are explicit.
+/** `complyloop certify` — the external path, not a score. It reads a findings
+ * file when one exists to size the system, then prints the authority-by-
+ * authority roadmap. Never errors on a missing scan: the roadmap is useful
+ * before the first command. */
+async function cmdCertify(argv: string[]): Promise<void> {
+  const { values, positionals } = parseArgs({
+    args: argv,
+    allowPositionals: true,
+    options: {
+      json: { type: "boolean", default: false },
+      client: { type: "string" },
+      plain: { type: "boolean", default: false },
+    },
+  });
+  const findingsPath = positionals[0] ?? resolve(process.cwd(), ".complyloop", "findings.json");
+  if (!values.json) {
+    const ux = parseUx(values);
+    if (ux.tty) printBrandHeader({ tty: ux.tty });
+  }
+  const { report, text } = await runCertify({
+    findingsPath,
+    ...(values.client !== undefined && { client: values.client }),
+  });
+  console.log(values.json ? JSON.stringify(report, null, 2) : text);
+}
+
+async function cmdReport(argv: string[]): Promise<void> {  // node:util parseArgs has no `--no-x` negation, so flags are explicit.
   const { values, positionals } = parseArgs({
     args: argv,
     allowPositionals: true,
@@ -697,6 +723,7 @@ try {
   } else if (command === "scan") await cmdScan(rest);
   else if (command === "score") await cmdScore(rest);
   else if (command === "plan") await cmdPlan(rest);
+  else if (command === "certify") await cmdCertify(rest);
   else if (command === "report") await cmdReport(rest);
   else if (command === "docs") await cmdDocs(rest);
   else if (command === "scope") await cmdScope(rest);

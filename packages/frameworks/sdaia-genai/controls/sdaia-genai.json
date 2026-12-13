@@ -1,0 +1,567 @@
+{
+  "framework": "sdaia-genai",
+  "pack_version": "2025.1",
+  "name_en": "SDAIA Generative AI Guidelines (2025) — Appendix 2 checklist, 12 questions across legal, data, training, disclosure and output controls",
+  "pillars": [
+    "legal_ethical",
+    "data_processing",
+    "training",
+    "disclosure",
+    "outputs"
+  ],
+  "status": "draft",
+  "controls": [
+    {
+      "id": "SDAIA-GEN-01",
+      "framework": "sdaia-genai",
+      "pack_version": "2025.1",
+      "pillar": "legal_ethical",
+      "third_party_binding": true,
+      "title_en": "generative artificial intelligence tool adheres to the Kingdom's current regulations and policies, the Personal Data...",
+      "requirement_en": "generative artificial intelligence tool adheres to the Kingdom's current regulations and policies, the Personal Data Protection Law, and the AI Ethics Principles.",
+      "citation": {
+        "doc": "SDAIA Generative AI Guidelines for Government (May 2025) — SDAIA-P116E v1",
+        "section": "Appendix 2: Checklist for Utilizing Generative Artificial Intelligence Tools — Legal and Ethical Compliance, item 1",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Files/GenAIGuidelinesForGovernmentENCompressed.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "ai-governance-policy"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 9,
+      "gate": true,
+      "effort_days": 3,
+      "remediation_type": "document",
+      "remediation_en": "Evidence the SDAIA GenAI checklist item GEN.1: generative artificial intelligence tool adheres to the Kingdom's current regulations and policies, the Personal Data Protection Law, and the AI Ethics Principles.",
+      "action_en": "Adopt a GenAI acceptable-use policy that names the KSA regulations, PDPL and the SDAIA AI Ethics Principles, and verify the tool against them before first use and on renewal.",
+      "artifact_en": "an approved GenAI acceptable-use policy naming the permitted tools, users and data",
+      "acceptance_en": "the artifact is approved by its owner, dated within the current review cycle, and names the tool, the data scope and the responsible role; retained as third-party evidence",
+      "owner_role": "legal",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-GEN-02",
+      "framework": "sdaia-genai",
+      "pack_version": "2025.1",
+      "pillar": "data_processing",
+      "third_party_binding": true,
+      "title_en": "The use of government data in generative artificial intelligence tools is consistent with the entity's policies,...",
+      "requirement_en": "The use of government data in generative artificial intelligence tools is consistent with the entity's policies, including privacy, data classification, data sharing, and relevant terms and conditions.",
+      "citation": {
+        "doc": "SDAIA Generative AI Guidelines for Government (May 2025) — SDAIA-P116E v1",
+        "section": "Appendix 2: Checklist for Utilizing Generative Artificial Intelligence Tools — Data Processing and Policies, item 2",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Files/GenAIGuidelinesForGovernmentENCompressed.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 2,
+      "remediation_type": "document",
+      "remediation_en": "Evidence the SDAIA GenAI checklist item GEN.2: The use of government data in generative artificial intelligence tools is consistent with the entity's policies, including privacy, data classification, data sharing, and relevant terms and conditions.",
+      "action_en": "Classify the data the tool may receive and align its use with the entity's privacy, data-classification, data-sharing and terms-of-use policies; exclude restricted data from prompts.",
+      "artifact_en": "a data-classification and processing record covering the GenAI tool",
+      "acceptance_en": "the artifact is approved by its owner, dated within the current review cycle, and names the tool, the data scope and the responsible role; retained as third-party evidence",
+      "owner_role": "privacy",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-GEN-03",
+      "framework": "sdaia-genai",
+      "pack_version": "2025.1",
+      "pillar": "data_processing",
+      "third_party_binding": true,
+      "title_en": "establishing and adhering to standards and controls for the use of generative artificial intelligence tools in...",
+      "requirement_en": "establishing and adhering to standards and controls for the use of generative artificial intelligence tools in contracts and procurement.",
+      "citation": {
+        "doc": "SDAIA Generative AI Guidelines for Government (May 2025) — SDAIA-P116E v1",
+        "section": "Appendix 2: Checklist for Utilizing Generative Artificial Intelligence Tools — Data Processing and Policies, item 3",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Files/GenAIGuidelinesForGovernmentENCompressed.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "vendor-register"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 3,
+      "remediation_type": "process",
+      "remediation_en": "Evidence the SDAIA GenAI checklist item GEN.3: establishing and adhering to standards and controls for the use of generative artificial intelligence tools in contracts and procurement.",
+      "action_en": "Add GenAI data-handling, confidentiality, training and audit clauses to contracts and procurement terms, and check vendor evidence against them.",
+      "artifact_en": "a vendor/contract register showing the GenAI clauses and the evidence checked",
+      "acceptance_en": "the artifact is approved by its owner, dated within the current review cycle, and names the tool, the data scope and the responsible role; retained as third-party evidence",
+      "owner_role": "legal",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-GEN-04",
+      "framework": "sdaia-genai",
+      "pack_version": "2025.1",
+      "pillar": "training",
+      "third_party_binding": false,
+      "title_en": "Employees undergo continuous training courses aimed at enhancing awareness of both the potential benefits and risks...",
+      "requirement_en": "Employees undergo continuous training courses aimed at enhancing awareness of both the potential benefits and risks associated with using generative artificial intelligence tools.",
+      "citation": {
+        "doc": "SDAIA Generative AI Guidelines for Government (May 2025) — SDAIA-P116E v1",
+        "section": "Appendix 2: Checklist for Utilizing Generative Artificial Intelligence Tools — Training and Education, item 4",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Files/GenAIGuidelinesForGovernmentENCompressed.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "training-record"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 2,
+      "remediation_type": "process",
+      "remediation_en": "Evidence the SDAIA GenAI checklist item GEN.4: Employees undergo continuous training courses aimed at enhancing awareness of both the potential benefits and risks associated with using generative artificial intelligence tools.",
+      "action_en": "Run recurring awareness training on GenAI benefits, limits and risks, and keep attendance and completion records.",
+      "artifact_en": "a training record with the course, date, attendees and completion",
+      "acceptance_en": "the artifact is approved by its owner, dated within the current review cycle, and names the tool, the data scope and the responsible role",
+      "owner_role": "people",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-GEN-05",
+      "framework": "sdaia-genai",
+      "pack_version": "2025.1",
+      "pillar": "training",
+      "third_party_binding": false,
+      "title_en": "Employees undergo training to review and comprehend policies and procedures for using tools related to data...",
+      "requirement_en": "Employees undergo training to review and comprehend policies and procedures for using tools related to data collection, processing, and protection, enabling them to make informed recommendations.",
+      "citation": {
+        "doc": "SDAIA Generative AI Guidelines for Government (May 2025) — SDAIA-P116E v1",
+        "section": "Appendix 2: Checklist for Utilizing Generative Artificial Intelligence Tools — Training and Education, item 5",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Files/GenAIGuidelinesForGovernmentENCompressed.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "training-record"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 1,
+      "remediation_type": "process",
+      "remediation_en": "Evidence the SDAIA GenAI checklist item GEN.5: Employees undergo training to review and comprehend policies and procedures for using tools related to data collection, processing, and protection, enabling them to make informed recommendations.",
+      "action_en": "Train staff on the GenAI policies and on data collection, processing and protection so they can make informed recommendations.",
+      "artifact_en": "a training record with the course, date, attendees and completion",
+      "acceptance_en": "the artifact is approved by its owner, dated within the current review cycle, and names the tool, the data scope and the responsible role",
+      "owner_role": "people",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-GEN-06",
+      "framework": "sdaia-genai",
+      "pack_version": "2025.1",
+      "pillar": "training",
+      "third_party_binding": false,
+      "title_en": "Employees undergo training courses covering the technical aspects of generative artificial intelligence tools to...",
+      "requirement_en": "Employees undergo training courses covering the technical aspects of generative artificial intelligence tools to enhance workflow efficiency.",
+      "citation": {
+        "doc": "SDAIA Generative AI Guidelines for Government (May 2025) — SDAIA-P116E v1",
+        "section": "Appendix 2: Checklist for Utilizing Generative Artificial Intelligence Tools — Training and Education, item 6",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Files/GenAIGuidelinesForGovernmentENCompressed.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "training-record"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 1,
+      "remediation_type": "process",
+      "remediation_en": "Evidence the SDAIA GenAI checklist item GEN.6: Employees undergo training courses covering the technical aspects of generative artificial intelligence tools to enhance workflow efficiency.",
+      "action_en": "Provide practical training on the tools in use (prompting, verification, data handling) to improve safe workflow efficiency.",
+      "artifact_en": "a training record with the course, date, attendees and completion",
+      "acceptance_en": "the artifact is approved by its owner, dated within the current review cycle, and names the tool, the data scope and the responsible role",
+      "owner_role": "people",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-GEN-07",
+      "framework": "sdaia-genai",
+      "pack_version": "2025.1",
+      "pillar": "disclosure",
+      "third_party_binding": true,
+      "title_en": "Limit the utilization of the generative artificial intelligence tool within the government entity to authorized...",
+      "requirement_en": "Limit the utilization of the generative artificial intelligence tool within the government entity to authorized personnel.",
+      "citation": {
+        "doc": "SDAIA Generative AI Guidelines for Government (May 2025) — SDAIA-P116E v1",
+        "section": "Appendix 2: Checklist for Utilizing Generative Artificial Intelligence Tools — Disclosure, item 7",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Files/GenAIGuidelinesForGovernmentENCompressed.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "ai-governance-policy"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 1,
+      "remediation_type": "process",
+      "remediation_en": "Evidence the SDAIA GenAI checklist item GEN.7: Limit the utilization of the generative artificial intelligence tool within the government entity to authorized personnel.",
+      "action_en": "Restrict GenAI tool access to named, authorized personnel through an allow-list and role-based access, and review the list periodically.",
+      "artifact_en": "an approved GenAI acceptable-use policy naming the permitted tools, users and data",
+      "acceptance_en": "the artifact is approved by its owner, dated within the current review cycle, and names the tool, the data scope and the responsible role; retained as third-party evidence",
+      "owner_role": "security",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-GEN-08",
+      "framework": "sdaia-genai",
+      "pack_version": "2025.1",
+      "pillar": "disclosure",
+      "third_party_binding": false,
+      "title_en": "Detailed records of employee use of the tool are kept to evaluate its impact on workflow.",
+      "requirement_en": "Detailed records of employee use of the tool are kept to evaluate its impact on workflow.",
+      "citation": {
+        "doc": "SDAIA Generative AI Guidelines for Government (May 2025) — SDAIA-P116E v1",
+        "section": "Appendix 2: Checklist for Utilizing Generative Artificial Intelligence Tools — Disclosure, item 8",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Files/GenAIGuidelinesForGovernmentENCompressed.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 1,
+      "remediation_type": "document",
+      "remediation_en": "Evidence the SDAIA GenAI checklist item GEN.8: Detailed records of employee use of the tool are kept to evaluate its impact on workflow.",
+      "action_en": "Keep a usage register (user, date, tool, purpose) sufficient to evaluate workflow impact, and review it on a set cadence.",
+      "artifact_en": "a data-classification and processing record covering the GenAI tool",
+      "acceptance_en": "the artifact is approved by its owner, dated within the current review cycle, and names the tool, the data scope and the responsible role",
+      "owner_role": "governance",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-GEN-09",
+      "framework": "sdaia-genai",
+      "pack_version": "2025.1",
+      "pillar": "outputs",
+      "third_party_binding": false,
+      "title_en": "Users leveraging generative artificial intelligence tools acknowledge that the output generated by the tools may be...",
+      "requirement_en": "Users leveraging generative artificial intelligence tools acknowledge that the output generated by the tools may be subject to inaccuracy, contain outdated information, be biased, or have misleading content.",
+      "citation": {
+        "doc": "SDAIA Generative AI Guidelines for Government (May 2025) — SDAIA-P116E v1",
+        "section": "Appendix 2: Checklist for Utilizing Generative Artificial Intelligence Tools — Outputs, item 9",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Files/GenAIGuidelinesForGovernmentENCompressed.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "disclosure-notice"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 1,
+      "remediation_type": "document",
+      "remediation_en": "Evidence the SDAIA GenAI checklist item GEN.9: Users leveraging generative artificial intelligence tools acknowledge that the output generated by the tools may be subject to inaccuracy, contain outdated information, be biased, or have misleading content.",
+      "action_en": "Require users to acknowledge that GenAI output can be inaccurate, outdated, biased or misleading before they rely on it.",
+      "artifact_en": "a user-facing notice or acknowledgement covering the GenAI limits",
+      "acceptance_en": "the artifact is approved by its owner, dated within the current review cycle, and names the tool, the data scope and the responsible role",
+      "owner_role": "governance",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-GEN-10",
+      "framework": "sdaia-genai",
+      "pack_version": "2025.1",
+      "pillar": "outputs",
+      "third_party_binding": false,
+      "title_en": "Users consistently verify the validity and accuracy of these outputs, particularly when preparing official reports...",
+      "requirement_en": "Users consistently verify the validity and accuracy of these outputs, particularly when preparing official reports and legal documents.",
+      "citation": {
+        "doc": "SDAIA Generative AI Guidelines for Government (May 2025) — SDAIA-P116E v1",
+        "section": "Appendix 2: Checklist for Utilizing Generative Artificial Intelligence Tools — Outputs, item 10",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Files/GenAIGuidelinesForGovernmentENCompressed.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "human-oversight-procedure"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 2,
+      "remediation_type": "process",
+      "remediation_en": "Evidence the SDAIA GenAI checklist item GEN.10: Users consistently verify the validity and accuracy of these outputs, particularly when preparing official reports and legal documents.",
+      "action_en": "Require human verification of outputs used in official reports and legal documents, with the reviewer and date recorded.",
+      "artifact_en": "a documented output-verification procedure with a named reviewer",
+      "acceptance_en": "the artifact is approved by its owner, dated within the current review cycle, and names the tool, the data scope and the responsible role",
+      "owner_role": "product",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-GEN-11",
+      "framework": "sdaia-genai",
+      "pack_version": "2025.1",
+      "pillar": "outputs",
+      "third_party_binding": false,
+      "title_en": "Users are notified that the results may not adhere to intellectual property protection regulations and understand...",
+      "requirement_en": "Users are notified that the results may not adhere to intellectual property protection regulations and understand the necessity for continuous verification.",
+      "citation": {
+        "doc": "SDAIA Generative AI Guidelines for Government (May 2025) — SDAIA-P116E v1",
+        "section": "Appendix 2: Checklist for Utilizing Generative Artificial Intelligence Tools — Outputs, item 11",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Files/GenAIGuidelinesForGovernmentENCompressed.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "disclosure-notice"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 1,
+      "remediation_type": "document",
+      "remediation_en": "Evidence the SDAIA GenAI checklist item GEN.11: Users are notified that the results may not adhere to intellectual property protection regulations and understand the necessity for continuous verification.",
+      "action_en": "Notify users that GenAI output may not be protected by intellectual-property rules and must be verified before use.",
+      "artifact_en": "a user-facing notice or acknowledgement covering the GenAI limits",
+      "acceptance_en": "the artifact is approved by its owner, dated within the current review cycle, and names the tool, the data scope and the responsible role",
+      "owner_role": "legal",
+      "status": "draft"
+    },
+    {
+      "id": "SDAIA-GEN-12",
+      "framework": "sdaia-genai",
+      "pack_version": "2025.1",
+      "pillar": "outputs",
+      "third_party_binding": false,
+      "title_en": "Verify the accuracy of the generated code before using and executing it.",
+      "requirement_en": "Verify the accuracy of the generated code before using and executing it.",
+      "citation": {
+        "doc": "SDAIA Generative AI Guidelines for Government (May 2025) — SDAIA-P116E v1",
+        "section": "Appendix 2: Checklist for Utilizing Generative Artificial Intelligence Tools — Outputs, item 12",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Files/GenAIGuidelinesForGovernmentENCompressed.pdf",
+        "retrieved": "2026-07-19"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "testing-record"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 1,
+      "remediation_type": "process",
+      "remediation_en": "Evidence the SDAIA GenAI checklist item GEN.12: Verify the accuracy of the generated code before using and executing it.",
+      "action_en": "Verify AI-generated code (review, tests, dependency and security checks) before executing or shipping it.",
+      "artifact_en": "a verification record (review, test run or security check) for the generated code",
+      "acceptance_en": "the artifact is approved by its owner, dated within the current review cycle, and names the tool, the data scope and the responsible role",
+      "owner_role": "engineering",
+      "status": "draft"
+    }
+  ]
+}

@@ -16,7 +16,10 @@ const PACKAGES = [
   { name: "@complyloop/shared", dir: "shared" },
   { name: "@complyloop/detectors", dir: "detectors" },
   { name: "@complyloop/framework-sdaia", dir: "frameworks/sdaia" },
+  { name: "@complyloop/framework-sdaia-genai", dir: "frameworks/sdaia-genai" },
   { name: "@complyloop/framework-pdpl-ksa", dir: "frameworks/pdpl-ksa" },
+  { name: "@complyloop/framework-pdpl-ir", dir: "frameworks/pdpl-ir" },
+  { name: "@complyloop/framework-ndmo", dir: "frameworks/ndmo" },
   { name: "@complyloop/scoring", dir: "scoring" },
   { name: "@complyloop/intake", dir: "intake" },
   { name: "@complyloop/docanalysis", dir: "docanalysis" },
@@ -49,7 +52,7 @@ async function main() {
     await mkdir(tarballsDir, { recursive: true });
     await mkdir(projectDir, { recursive: true });
 
-    console.log("1. Packing all 9 publishable packages...");
+    console.log(`1. Packing all ${PACKAGES.length} publishable packages...`);
     for (const pkg of PACKAGES) {
       console.log(`   packing ${pkg.name}...`);
       run("pnpm", ["pack", "--pack-destination", tarballsDir], join(ROOT, "packages", pkg.dir));
@@ -86,7 +89,7 @@ async function main() {
     console.log(`   ${installedVersion}`);
 
     console.log("   checking per-command help in the packed build...");
-    for (const cmd of ["scan", "score", "plan", "report", "docs", "scope", "assist", "model"]) {
+    for (const cmd of ["scan", "score", "plan", "certify", "report", "docs", "scope", "assist", "model"]) {
       const help = run(bin, [cmd, "--help"], projectDir);
       if (!help.includes(`complyloop ${cmd}`))
         throw new Error(`packed help for \`${cmd}\` did not render`);
@@ -102,14 +105,17 @@ async function main() {
     if (!scan.includes("findings file:")) throw new Error("scan did not write a findings file");
     console.log("   scan wrote its findings file");
 
-    console.log("5. Running the installed `complyloop score`, `plan`, and `report`...");
+    console.log("5. Running the installed `complyloop score`, `plan`, `certify`, and `report`...");
     const score = run(bin, ["score"], fixture);
     if (!score.includes("readiness")) throw new Error("score did not produce a readiness result");
     const plan = run(bin, ["plan"], fixture);
     if (!plan.includes("action plan:")) throw new Error("plan did not produce an action plan");
+    const certify = JSON.parse(run(bin, ["certify", "--json"], fixture));
+    if (!Array.isArray(certify.steps) || certify.steps.length < 8)
+      throw new Error("certify did not produce the external roadmap");
     const report = run(bin, ["report"], fixture);
     if (!report.includes("html:")) throw new Error("report did not write an HTML report");
-    console.log("   score, plan, and report all ran");
+    console.log("   score, plan, certify, and report all ran");
 
     console.log("6. Loading the packaged knowledge base (review notes) from dist...");
     const knowledgeScript = `
@@ -134,7 +140,7 @@ async function main() {
     if (!knowledge.includes("KNOWLEDGE_OK")) throw new Error("packaged knowledge check failed");
     console.log("   packaged knowledge base loaded the review notes");
 
-    console.log("\n=== Release verification PASSED: all 9 packages pack, install, and run ===");
+    console.log(`\n=== Release verification PASSED: all ${PACKAGES.length} packages pack, install, and run ===`);
   } finally {
     await rm(tempRoot, { recursive: true, force: true });
   }

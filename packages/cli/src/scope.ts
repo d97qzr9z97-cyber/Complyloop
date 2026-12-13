@@ -63,7 +63,11 @@ export interface ScopeProposal {
 }
 
 /** How a framework's applicability is established. */
-export type AppliesWhen = "always" | "processes_personal_data";
+export type AppliesWhen =
+  | "always"
+  | "processes_personal_data"
+  | "uses_generative_ai"
+  | "handles_government_data";
 
 export interface ScopeFrameworkInput {
   id: string;
@@ -92,6 +96,23 @@ function describeEvidence(categories: PersonalDataCategory[]): string {
   return `${named.slice(0, -1).join(", ")}, and ${named.at(-1)}`;
 }
 
+/** Generative-AI systems in the scan. `kind` is the strongest signal (the
+ * engine classifies LLM/agent SDKs), but a detected framework name is also
+ * accepted so a mis-kinded system does not silently drop GenAI scope. This is
+ * evidence FOR applying the guidelines, never evidence against: the caller
+ * still proposes the framework when this returns nothing. */
+const GENAI_FRAMEWORK_HINT =
+  /openai|anthropic|gemini|google-ai|langchain|llamaindex|llama|mistral|cohere|bedrock|vertex|azure-openai|huggingface|transformers|ollama|vllm|genai/i;
+
+function generativeSystems(findings: FindingsFile): string[] {
+  const labels: string[] = [];
+  for (const s of findings.systems) {
+    if (s.kind === "llm_api" || s.kind === "agent") labels.push(s.label);
+    else if (s.frameworks_detected.some((f) => GENAI_FRAMEWORK_HINT.test(f))) labels.push(s.label);
+  }
+  return [...new Set(labels)];
+}
+
 export function proposeScope(
   findings: FindingsFile,
   frameworks: ScopeFrameworkInput[],
@@ -109,6 +130,39 @@ export function proposeScope(
         reason: "Applies to any AI system built or used in the Kingdom.",
         evidence_categories: [],
         needs_confirmation: false,
+      };
+    }
+    if (f.applies_when === "uses_generative_ai") {
+      const systems = generativeSystems(findings);
+      const basis: ScopeBasis = systems.length > 0 ? "evidenced" : "no_signals_found";
+      const shown = systems.slice(0, 3).join(", ");
+      const reason =
+        systems.length > 0
+          ? `The scan detected generative-AI system(s): ${shown}${systems.length > 3 ? ", …" : ""}, so the GenAI guidelines are proposed.`
+          : "The scan found no generative-AI system, but a scan cannot prove its absence — proposed until you confirm otherwise.";
+      return {
+        id: f.id,
+        label: f.label,
+        applies: f.confirmed ?? true,
+        basis,
+        reason,
+        evidence_categories: [],
+        needs_confirmation: f.confirmed === undefined,
+      };
+    }
+    if (f.applies_when === "handles_government_data") {
+      // No scanner can tell government data from any other data: the fact lives
+      // in a contract, not a file. Proposed fail-closed and confirmed by a
+      // human, exactly like the GenAI branch above.
+      return {
+        id: f.id,
+        label: f.label,
+        applies: f.confirmed ?? true,
+        basis: "no_signals_found" as const,
+        reason:
+          "The NDMO standards bind public entities and business partners handling government data. The scan cannot see a data-sharing agreement, so this is proposed until you confirm whether you hold government data.",
+        evidence_categories: [],
+        needs_confirmation: f.confirmed === undefined,
       };
     }
     // Fail closed: `applies` stays true in every branch below. Absence of

@@ -14,7 +14,7 @@ import { renderBrief, type BriefState } from "../brief/render.js";
 
 export { supportsColor };
 
-const VERSION = "v0.2";
+const VERSION = "v0.3";
 const TAGLINE = "AI governance evidence engine";
 
 const WORDMARK = [
