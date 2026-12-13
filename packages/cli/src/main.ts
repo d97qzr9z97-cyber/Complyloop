@@ -8,6 +8,7 @@ import { runScan } from "./scan.js";
 import { runScore, renderMultiTeaser, runScoreMulti } from "./score.js";
 import { runPlan } from "./plan.js";
 import { runCertify } from "./certify.js";
+import { runEvidenceCommand, renderEvidence } from "./evidence-command.js";
 import { runReport } from "./report.js";
 import { isArtifactType, runDocs } from "./docs.js";
 import { documentsPathFor } from "./artifact-runner.js";
@@ -103,6 +104,14 @@ interface UxOptions {
 function parseUx(values: { plain?: boolean }): UxOptions {
   const plain = values.plain === true;
   return { plain, tty: !plain && supportsColor && !!process.stdout.isTTY };
+}
+
+/** `--pack` accepts a shipped framework id or a path. Resolved through the
+ * same registry the wizard uses, so `--pack cbuae-ai` is a real instruction
+ * and not a docs-only shorthand. */
+async function resolvePackArg(ref: string): Promise<string> {
+  const { resolvePackReference } = await import("./score.js");
+  return resolvePackReference(ref);
 }
 
 async function loadPack(packPath?: string): Promise<FrameworkPack> {
@@ -202,7 +211,8 @@ async function cmdScore(argv: string[]): Promise<void> {
   // Output is DATA plus the path to the JSON — the two-gauge terminal panel and
   // the report layout are the reserved visual surface (CLAUDE.md), so they are
   // not rendered here.
-  const packPaths = values.pack;
+  const packPaths =
+    values.pack === undefined ? undefined : await Promise.all(values.pack.map(resolvePackArg));
   if (packPaths !== undefined && packPaths.length > 1) {
     const { multi, packs, outPath, warnings } = await runScoreMulti({
       findingsPath,
@@ -279,9 +289,10 @@ async function cmdPlan(argv: string[]): Promise<void> {
     values.documents ??
     (fsExistsSync(documentsPathFor(findingsPath)) ? documentsPathFor(findingsPath) : undefined);
 
+  const packPath = values.pack === undefined ? undefined : await resolvePackArg(values.pack);
   const { outPath, jsonPath, assessment, findings } = await runPlan({
     findingsPath,
-    ...(values.pack !== undefined && { packPath: values.pack }),
+    ...(packPath !== undefined && { packPath }),
     ...(values.intake !== undefined && { intakePath: values.intake }),
     ...(values["intake-def"] !== undefined && { intakeDefPath: values["intake-def"] }),
     ...(documentsPath !== undefined && { documentsPath }),
@@ -325,6 +336,44 @@ async function cmdCertify(argv: string[]): Promise<void> {
     ...(values.client !== undefined && { client: values.client }),
   });
   console.log(values.json ? JSON.stringify(report, null, 2) : text);
+}
+
+async function cmdEvidence(argv: string[]): Promise<void> {
+  const { values, positionals } = parseArgs({
+    args: argv,
+    allowPositionals: true,
+    options: {
+      pack: { type: "string" },
+      client: { type: "string" },
+      out: { type: "string" },
+      control: { type: "string", multiple: true },
+      plain: { type: "boolean", default: false },
+    },
+  });
+  const ux = parseUx(values);
+  if (ux.tty) printBrandHeader({ tty: ux.tty });
+
+  // Optional positional findings path; the conventional file is used when it
+  // exists so `complyloop evidence` after a scan carries the real facts.
+  const conventional = resolve(process.cwd(), ".complyloop", "findings.json");
+  const findingsPath =
+    positionals[0] !== undefined ? resolve(positionals[0]) : fsExistsSync(conventional) ? conventional : undefined;
+  if (findingsPath !== undefined && !fsExistsSync(findingsPath))
+    throw new Error(`findings file does not exist: ${relativeOrSelf(findingsPath)}`);
+
+  const packPath = values.pack === undefined ? undefined : await resolvePackArg(values.pack);
+  const outDir = resolve(values.out ?? resolve(process.cwd(), ".complyloop", "evidence"));
+  const result = await runEvidenceCommand({
+    ...(packPath !== undefined && { packPath }),
+    ...(values.client !== undefined && { client: values.client }),
+    ...(findingsPath !== undefined && { findingsPath }),
+    ...(values.control !== undefined && { controlIds: values.control }),
+    outDir,
+    generatedAt: new Date().toISOString(),
+    toolVersion: cliVersion(),
+  });
+  console.log(renderEvidence(result));
+  console.log(`next: ${colorCmd("complyloop docs " + relativeOrSelf(outDir))}  →  read the drafts back against their rubric`);
 }
 
 async function cmdReport(argv: string[]): Promise<void> {  // node:util parseArgs has no `--no-x` negation, so flags are explicit.
@@ -373,9 +422,10 @@ async function cmdReport(argv: string[]): Promise<void> {  // node:util parseArg
   console.log(findingsSummary(findingsFile));
   console.log("");
 
+  const packPath = values.pack === undefined ? undefined : await resolvePackArg(values.pack);
   const { assessment, packStatus, htmlPath, pdfPath } = await runReport({
     findingsPath,
-    ...(values.pack !== undefined && { packPath: values.pack }),
+    ...(packPath !== undefined && { packPath }),
     ...(values.intake !== undefined && { intakePath: values.intake }),
     ...(values["intake-def"] !== undefined && { intakeDefPath: values["intake-def"] }),
     ...(documentsPath !== undefined && { documentsPath }),
@@ -418,6 +468,7 @@ async function cmdAssist(argv: string[]): Promise<void> {
     throw new Error(`invalid --risk-tier "${riskTier}"`);
   const ux = parseUx(values);
   if (ux.tty) printBrandHeader({ tty: ux.tty });
+  const packPath = values.pack === undefined ? undefined : await resolvePackArg(values.pack);
 
   // `--watch` is a continuous loop: re-scan and re-enter the agent on repo
   // changes. It must be autonomous (no interactive prompts), so it requires a
@@ -434,7 +485,7 @@ async function cmdAssist(argv: string[]): Promise<void> {
           resume,
           tty: false,
           large: values.large === true,
-          ...(values.pack !== undefined && { packPath: values.pack }),
+          ...(packPath !== undefined && { packPath }),
           ...(riskTier !== undefined && { riskTier: riskTier as RiskTier }),
           ...(values.client !== undefined && { client: values.client }),
         }),
@@ -471,7 +522,7 @@ async function cmdAssist(argv: string[]): Promise<void> {
         resume: values.resume === true,
         tty: ux.tty,
         large: values.large === true,
-        ...(values.pack !== undefined && { packPath: values.pack }),
+        ...(packPath !== undefined && { packPath }),
         ...(riskTier !== undefined && { riskTier: riskTier as RiskTier }),
         ...(values.client !== undefined && { client: values.client }),
         ...(rl !== undefined && { rl }),
@@ -724,6 +775,7 @@ try {
   else if (command === "score") await cmdScore(rest);
   else if (command === "plan") await cmdPlan(rest);
   else if (command === "certify") await cmdCertify(rest);
+  else if (command === "evidence") await cmdEvidence(rest);
   else if (command === "report") await cmdReport(rest);
   else if (command === "docs") await cmdDocs(rest);
   else if (command === "scope") await cmdScope(rest);

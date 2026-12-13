@@ -277,9 +277,9 @@ export const CERTIFY_GAPS: readonly CertifyGap[] = [
     id: "uae-cbuae",
     title: "UAE / CBUAE requirements",
     authority: "Central Bank of the UAE and UAE regulators",
-    why_it_matters: "If you serve UAE customers, a separate UAE stack applies. The repo archives Federal Decree-Law 6/2025, but no CBUAE AI pack ships yet.",
+    why_it_matters: "If you serve UAE customers, a separate UAE stack applies. The CBUAE AI pack now ships (23 paragraph-cited controls from the in-force 2021 Enabling Technologies guidelines), but it is not part of the Saudi path and UAE PDPL is not scored.",
     status: "outside-scope",
-    how_to_close: "Treat the UAE as a separate jurisdiction. The CBUAE AI guidance note (Feb 2026) and UAE PDPL are the next pack candidates; they are not part of this Saudi release.",
+    how_to_close: "Treat the UAE as a separate jurisdiction: score the CBUAE pack with `complyloop score --pack cbuae-ai` when the product serves UAE-licensed financial institutions, then take UAE PDPL separately. Both are outside this Saudi release.",
     official_url: "https://www.centralbank.ae",
   },
 ];
@@ -352,7 +352,9 @@ export function buildCertifyReport(findings: FindingsFileT | undefined): Certify
       "complyloop scope",
       "complyloop score --pack <sdaia-genai>",
       "complyloop score --pack <ndmo>",
+      "complyloop score --pack <cbuae-ai>",
       "complyloop plan",
+      "complyloop evidence",
       "complyloop report",
     ],
   };

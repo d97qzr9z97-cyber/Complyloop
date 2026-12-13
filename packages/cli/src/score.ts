@@ -16,6 +16,7 @@ import { AnswersFile, IntakeDefinition, PDPL_KSA_INTAKE_DEF_PATH, resolveAnswers
 import { PACK_PATH as PDPL_KSA_PACK_PATH } from "@complyloop/framework-pdpl-ksa";
 import { PACK_PATH as PDPL_IR_PACK_PATH } from "@complyloop/framework-pdpl-ir";
 import { PACK_PATH as NDMO_PACK_PATH } from "@complyloop/framework-ndmo";
+import { PACK_PATH as CBUAE_AI_PACK_PATH } from "@complyloop/framework-cbuae-ai";
 import { PACK_PATH as SDAIA_PACK_PATH } from "@complyloop/framework-sdaia";
 import { PACK_PATH as SDAIA_GENAI_PACK_PATH } from "@complyloop/framework-sdaia-genai";
 import { detectorFindings, profileFromFindings } from "./evidence.js";
@@ -58,7 +59,8 @@ export interface FrameworkChoice {
     | "always"
     | "processes_personal_data"
     | "uses_generative_ai"
-    | "handles_government_data";
+    | "handles_government_data"
+    | "operates_in_uae";
 }
 
 export const KNOWN_FRAMEWORKS: readonly FrameworkChoice[] = [
@@ -106,6 +108,15 @@ export const KNOWN_FRAMEWORKS: readonly FrameworkChoice[] = [
     // data (Standards §3). No scan can evidence it, so it is proposed for human
     // confirmation.
     appliesWhen: "handles_government_data",
+  },
+  {
+    id: "cbuae-ai",
+    label: "CBUAE AI Guidelines (UAE, 2021)",
+    packPath: CBUAE_AI_PACK_PATH,
+    // Binds UAE-licensed financial institutions. A Saudi-first scan gets no
+    // prompt unless it carries a UAE signal; `--pack cbuae-ai` selects it
+    // explicitly for anyone serving UAE customers.
+    appliesWhen: "operates_in_uae",
   },
 ];
 
@@ -502,4 +513,11 @@ export function renderMultiTeaser(multi: MultiAssessment, packs: FrameworkPack[]
     });
   }
   return lines.join("\n");
+}
+
+/** Resolve a `--pack` reference: a shipped framework id (`cbuae-ai`) or a path
+ * to any pack JSON. Ids keep the certify/help instructions honest — they name
+ * packs without asking the user to know the workspace layout. */
+export function resolvePackReference(ref: string): string {
+  return KNOWN_FRAMEWORKS.find((f) => f.id === ref)?.packPath ?? ref;
 }

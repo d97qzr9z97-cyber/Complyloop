@@ -37,6 +37,7 @@ export const COMMAND_LINES: readonly { group: string; commands: readonly Command
       { name: "score", args: "[findings]", summary: "the readiness scorecard (repeat --pack for two frameworks)" },
       { name: "plan", args: "[findings]", summary: "prioritized code, endpoint, document and process to-do list" },
       { name: "certify", args: "[findings]", summary: "the full path to operate/certify in Saudi Arabia, and what is external" },
+      { name: "evidence", args: "[findings]", summary: "draft the documents a framework needs, from its artifact rubrics" },
       { name: "report", args: "[findings]", summary: "full HTML/PDF report (EN + AR)" },
       {
         name: "assist",

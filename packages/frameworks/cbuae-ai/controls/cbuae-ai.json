@@ -1,0 +1,1055 @@
+{
+  "framework": "cbuae-ai",
+  "pack_version": "2021.1",
+  "name_en": "CBUAE Guidelines for Adopting Enabling Technologies — Big Data Analytics and AI (2021), 23 paragraph-cited controls across materiality, governance, design, monitoring, ethics and customer protection",
+  "pillars": [
+    "materiality",
+    "governance",
+    "design",
+    "management_monitoring",
+    "ethics",
+    "customer_protection"
+  ],
+  "status": "draft",
+  "controls": [
+    {
+      "id": "CBUAE-MAT-01",
+      "framework": "cbuae-ai",
+      "pack_version": "2021.1",
+      "pillar": "materiality",
+      "title_en": "Clause 3.92 — Materiality assessment for every AI application",
+      "requirement_en": "Assess each Big Data Analytics and AI Application to determine its materiality and the associated risks before it is used.",
+      "citation": {
+        "doc": "CBUAE Guidelines for Financial Institutions Adopting Enabling Technologies (issued 15 Nov 2021, in force), Section 3 — Big Data Analytics and Artificial Intelligence (AI)",
+        "section": "Section 3 — Big Data Analytics and Artificial Intelligence (AI), paragraph 3.92",
+        "url": "https://rulebook.centralbank.ae/sites/default/files/en_net_file_store/CBUAE_EN_2413_VER1.pdf",
+        "retrieved": "2026-12-13"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "impact-assessment"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 2,
+      "remediation_type": "document",
+      "remediation_en": "Evidence CBUAE clause 3.92: Materiality assessment for every AI application.",
+      "action_en": "Run and record a materiality assessment per AI application, and use the result to set the depth of every later control.",
+      "artifact_en": "a materiality assessment per AI application with its risk rating and rationale",
+      "acceptance_en": "every AI application in the inventory has a dated materiality assessment, and the rating drives the depth of its design and monitoring evidence",
+      "owner_role": "governance",
+      "status": "draft"
+    },
+    {
+      "id": "CBUAE-MAT-02",
+      "framework": "cbuae-ai",
+      "pack_version": "2021.1",
+      "pillar": "materiality",
+      "title_en": "Clause 3.93 — What the materiality assessment must consider",
+      "requirement_en": "The materiality assessment must consider: (a) the purpose of the Application and its role in the Institution's decision-making; (b) the criticality and inherent risk profile of the activity, including whether it is critical to business continuity or to obligations to Customers; and (c) the likelihood that the activity is disrupted and the impact of any such disruption.",
+      "citation": {
+        "doc": "CBUAE Guidelines for Financial Institutions Adopting Enabling Technologies (issued 15 Nov 2021, in force), Section 3 — Big Data Analytics and Artificial Intelligence (AI)",
+        "section": "Section 3 — Big Data Analytics and Artificial Intelligence (AI), paragraph 3.93",
+        "url": "https://rulebook.centralbank.ae/sites/default/files/en_net_file_store/CBUAE_EN_2413_VER1.pdf",
+        "retrieved": "2026-12-13"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "impact-assessment"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 2,
+      "remediation_type": "document",
+      "remediation_en": "Evidence CBUAE clause 3.93: What the materiality assessment must consider.",
+      "action_en": "Record all three considerations — purpose, activity criticality and disruption impact — in the assessment rather than a single risk score.",
+      "artifact_en": "a materiality assessment covering purpose, activity criticality and disruption likelihood/impact per application",
+      "acceptance_en": "each assessment answers all three required considerations and the resulting rating is traceable to them",
+      "owner_role": "governance",
+      "status": "draft"
+    },
+    {
+      "id": "CBUAE-GOV-01",
+      "framework": "cbuae-ai",
+      "pack_version": "2021.1",
+      "pillar": "governance",
+      "title_en": "Clause 3.94 — Approved, documented AI governance framework",
+      "requirement_en": "Establish an approved and documented governance framework for effective decision-making and proper management and control of risks from Big Data Analytics and AI. It must: (a) require an assessment of whether the Application is suitable for BDA/AI and define decision criteria; (b) set policies, procedures and controls for design, development, monitoring, review and use; (c) ensure validation before launch and ongoing training, calibration and review of reliability, fairness, accuracy and relevance; (d) maintain a transparent enterprise-wide record of Applications and their underlying mechanics; (e) assess, monitor, report and mitigate associated risks; (f) document and justify material decisions; and (g) cover every stage of the model lifecycle, including design, development, deployment, review, update and discontinuation.",
+      "citation": {
+        "doc": "CBUAE Guidelines for Financial Institutions Adopting Enabling Technologies (issued 15 Nov 2021, in force), Section 3 — Big Data Analytics and Artificial Intelligence (AI)",
+        "section": "Section 3 — Big Data Analytics and Artificial Intelligence (AI), paragraph 3.94",
+        "url": "https://rulebook.centralbank.ae/sites/default/files/en_net_file_store/CBUAE_EN_2413_VER1.pdf",
+        "retrieved": "2026-12-13"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "ai-governance-policy"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": true,
+      "effort_days": 5,
+      "remediation_type": "document",
+      "remediation_en": "Evidence CBUAE clause 3.94: Approved, documented AI governance framework.",
+      "action_en": "Write and approve the AI governance framework with all seven elements (a)-(g), and point each element at the artifact that proves it operates.",
+      "artifact_en": "an approved AI governance framework mapping each of elements (a)-(g) to a named procedure and record",
+      "acceptance_en": "the framework is board- or committee-approved and dated, all seven elements are present, and each points to a live record rather than a statement of intent",
+      "owner_role": "governance",
+      "status": "draft"
+    },
+    {
+      "id": "CBUAE-GOV-02",
+      "framework": "cbuae-ai",
+      "pack_version": "2021.1",
+      "pillar": "governance",
+      "title_en": "Clause 3.95 — Governing Body and Senior Management accountability",
+      "requirement_en": "The Governing Body and Senior Management are accountable for outcomes and decisions arising from BDA/AI, including Applications that decide on the Institution's behalf. They must ensure: (a) every member of Staff working on or using an Application has appropriate assigned accountability and understands it; and (b) technical specialists with the right technology and application-specific skills form part of the team actively developing and implementing the Application.",
+      "citation": {
+        "doc": "CBUAE Guidelines for Financial Institutions Adopting Enabling Technologies (issued 15 Nov 2021, in force), Section 3 — Big Data Analytics and Artificial Intelligence (AI)",
+        "section": "Section 3 — Big Data Analytics and Artificial Intelligence (AI), paragraph 3.95",
+        "url": "https://rulebook.centralbank.ae/sites/default/files/en_net_file_store/CBUAE_EN_2413_VER1.pdf",
+        "retrieved": "2026-12-13"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "ai-governance-policy"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 3,
+      "remediation_type": "document",
+      "remediation_en": "Evidence CBUAE clause 3.95: Governing Body and Senior Management accountability.",
+      "action_en": "Assign named accountability for each AI application and staff the delivery team with the technology and domain specialists the clause requires.",
+      "artifact_en": "an accountability matrix naming an owner per AI application, plus team composition evidence",
+      "acceptance_en": "every application has a named accountable owner, and the team record shows both technology and application-specific specialists",
+      "owner_role": "leadership",
+      "status": "draft"
+    },
+    {
+      "id": "CBUAE-GOV-03",
+      "framework": "cbuae-ai",
+      "pack_version": "2021.1",
+      "pillar": "governance",
+      "title_en": "Clause 3.96 — Outsourced AI remains controllable and auditable",
+      "requirement_en": "When Outsourcing to an Outsourcing Service Provider, ensure that access to information is adequately controlled, monitored, reviewed and audited by the Institution's internal control functions and by regulators or their agents, including supervisory reviews by the Supervisory Authority.",
+      "citation": {
+        "doc": "CBUAE Guidelines for Financial Institutions Adopting Enabling Technologies (issued 15 Nov 2021, in force), Section 3 — Big Data Analytics and Artificial Intelligence (AI)",
+        "section": "Section 3 — Big Data Analytics and Artificial Intelligence (AI), paragraph 3.96",
+        "url": "https://rulebook.centralbank.ae/sites/default/files/en_net_file_store/CBUAE_EN_2413_VER1.pdf",
+        "retrieved": "2026-12-13"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "vendor-register"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 3,
+      "remediation_type": "document",
+      "remediation_en": "Evidence CBUAE clause 3.96: Outsourced AI remains controllable and auditable.",
+      "action_en": "Put regulator and internal-audit access rights into every outsourced AI contract and verify they work in practice.",
+      "artifact_en": "outsourcing contracts and access records showing internal-control and regulator access",
+      "acceptance_en": "each material outsourced AI service has a contract clause and a tested access path for internal audit and the supervisor",
+      "owner_role": "governance",
+      "status": "draft"
+    },
+    {
+      "id": "CBUAE-GOV-04",
+      "framework": "cbuae-ai",
+      "pack_version": "2021.1",
+      "pillar": "governance",
+      "title_en": "Clause 3.97 — Auditability, records and five-year retention",
+      "requirement_en": "BDA/AI Applications, including models developed by an Outsourcing Service Provider, must be auditable. Maintain ongoing, up-to-date: (a) audit logs and traceability of decisions and outcomes; (b) design documentation; (c) records of each model version including its code; (d) archived original Datasets used to develop, re-train or calibrate; (e) tracked outcomes and performance; and (f) retention of this information for at least five years, or as prescribed by law.",
+      "citation": {
+        "doc": "CBUAE Guidelines for Financial Institutions Adopting Enabling Technologies (issued 15 Nov 2021, in force), Section 3 — Big Data Analytics and Artificial Intelligence (AI)",
+        "section": "Section 3 — Big Data Analytics and Artificial Intelligence (AI), paragraph 3.97",
+        "url": "https://rulebook.centralbank.ae/sites/default/files/en_net_file_store/CBUAE_EN_2413_VER1.pdf",
+        "retrieved": "2026-12-13"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 5,
+      "remediation_type": "process",
+      "remediation_en": "Evidence CBUAE clause 3.97: Auditability, records and five-year retention.",
+      "action_en": "Keep the audit-log, design, version, dataset and performance records together, and enforce a five-year retention rule rather than an ad-hoc archive.",
+      "artifact_en": "an auditability record set covering logs, design, versions, datasets and performance, with retention configured",
+      "acceptance_en": "all six record types exist for each material application, retention is set to at least five years, and a sample decision can be traced end to end",
+      "owner_role": "security",
+      "status": "draft"
+    },
+    {
+      "id": "CBUAE-DES-01",
+      "framework": "cbuae-ai",
+      "pack_version": "2021.1",
+      "pillar": "design",
+      "title_en": "Clause 3.98 — Reliability, transparency and technical clarity",
+      "requirement_en": "Ensure models are reliable, transparent and explainable, commensurate with materiality, considering: (a) reliability — measures that keep material Applications accurate and predictable and within applicable data-protection and cyber-security rules; (b) transparency — being transparent about how BDA/AI is used and, where appropriate, how it functions; and (c) technical clarity — making processes and decisions interpretable and explainable, at a depth appropriate to the purpose and materiality, to avoid black-box models.",
+      "citation": {
+        "doc": "CBUAE Guidelines for Financial Institutions Adopting Enabling Technologies (issued 15 Nov 2021, in force), Section 3 — Big Data Analytics and Artificial Intelligence (AI)",
+        "section": "Section 3 — Big Data Analytics and Artificial Intelligence (AI), paragraph 3.98",
+        "url": "https://rulebook.centralbank.ae/sites/default/files/en_net_file_store/CBUAE_EN_2413_VER1.pdf",
+        "retrieved": "2026-12-13"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "testing-record"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 4,
+      "remediation_type": "document",
+      "remediation_en": "Evidence CBUAE clause 3.98: Reliability, transparency and technical clarity.",
+      "action_en": "Document the reliability, transparency and explainability measures for each material model at a depth matched to its materiality rating.",
+      "artifact_en": "a model design note recording reliability measures, transparency approach and explanation depth per material model",
+      "acceptance_en": "each material model has all three elements documented, and the explanation depth is justified by the materiality assessment",
+      "owner_role": "data_science",
+      "status": "draft"
+    },
+    {
+      "id": "CBUAE-DES-02",
+      "framework": "cbuae-ai",
+      "pack_version": "2021.1",
+      "pillar": "design",
+      "title_en": "Clause 3.99 — Data governance for the model's inputs",
+      "requirement_en": "Adopt an effective Data governance framework so that Data used by a material BDA/AI model is accurate, complete, consistent, secure and timely. The framework must document the extent to which the Data meets the Institution's quality requirements, any quality gaps, and the steps the Institution will take to resolve those gaps over time.",
+      "citation": {
+        "doc": "CBUAE Guidelines for Financial Institutions Adopting Enabling Technologies (issued 15 Nov 2021, in force), Section 3 — Big Data Analytics and Artificial Intelligence (AI)",
+        "section": "Section 3 — Big Data Analytics and Artificial Intelligence (AI), paragraph 3.99",
+        "url": "https://rulebook.centralbank.ae/sites/default/files/en_net_file_store/CBUAE_EN_2413_VER1.pdf",
+        "retrieved": "2026-12-13"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 3,
+      "remediation_type": "document",
+      "remediation_en": "Evidence CBUAE clause 3.99: Data governance for the model's inputs.",
+      "action_en": "Record data-quality requirements, the measured position against them, and a dated remediation plan for every material model input.",
+      "artifact_en": "a data-governance record with quality requirements, gap assessment and remediation plan per model input",
+      "acceptance_en": "each material model names its input datasets, measures them against stated quality requirements, and tracks every gap to a dated action",
+      "owner_role": "data_science",
+      "status": "draft"
+    },
+    {
+      "id": "CBUAE-DES-03",
+      "framework": "cbuae-ai",
+      "pack_version": "2021.1",
+      "pillar": "design",
+      "title_en": "Clause 3.100 — Representative training data",
+      "requirement_en": "Make regular efforts to ensure the Data used to train a material BDA/AI model is representative — that the Data and inferences drawn from it are relevant to the Application — and produces predictable, reliable outcomes that meet the stated objectives.",
+      "citation": {
+        "doc": "CBUAE Guidelines for Financial Institutions Adopting Enabling Technologies (issued 15 Nov 2021, in force), Section 3 — Big Data Analytics and Artificial Intelligence (AI)",
+        "section": "Section 3 — Big Data Analytics and Artificial Intelligence (AI), paragraph 3.100",
+        "url": "https://rulebook.centralbank.ae/sites/default/files/en_net_file_store/CBUAE_EN_2413_VER1.pdf",
+        "retrieved": "2026-12-13"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "testing-record"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 3,
+      "remediation_type": "process",
+      "remediation_en": "Evidence CBUAE clause 3.100: Representative training data.",
+      "action_en": "Test training data for representativeness against the population the model serves, and repeat the test when the data or population changes.",
+      "artifact_en": "a representativeness test record per material model with the comparison population and result",
+      "acceptance_en": "each material model has a dated representativeness test, the reference population is stated, and a re-test is triggered by a material data change",
+      "owner_role": "data_science",
+      "status": "draft"
+    },
+    {
+      "id": "CBUAE-DES-04",
+      "framework": "cbuae-ai",
+      "pack_version": "2021.1",
+      "pillar": "design",
+      "title_en": "Clause 3.101 — Prompt suspension of a material application",
+      "requirement_en": "Be able to promptly suspend material BDA/AI Applications at the Institution's discretion, for example on a high cyber threat, an information-security breach or a malfunctioning model.",
+      "citation": {
+        "doc": "CBUAE Guidelines for Financial Institutions Adopting Enabling Technologies (issued 15 Nov 2021, in force), Section 3 — Big Data Analytics and Artificial Intelligence (AI)",
+        "section": "Section 3 — Big Data Analytics and Artificial Intelligence (AI), paragraph 3.101",
+        "url": "https://rulebook.centralbank.ae/sites/default/files/en_net_file_store/CBUAE_EN_2413_VER1.pdf",
+        "retrieved": "2026-12-13"
+      },
+      "evidence_source": "scan",
+      "satisfied_by": {
+        "detectors": [
+          "no-kill-switch"
+        ],
+        "intake_questions": [],
+        "artifact_types": [
+          "human-oversight-procedure"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 3,
+      "remediation_type": "code",
+      "remediation_en": "Evidence CBUAE clause 3.101: Prompt suspension of a material application.",
+      "action_en": "Ship a kill switch that a named role can exercise without a deployment, and test it on a schedule.",
+      "artifact_en": "a suspension procedure plus a kill-switch test record with the elapsed time and the authorising role",
+      "acceptance_en": "a named role can suspend each material application, a test record shows it was exercised, and the result is reviewed by the accountable owner",
+      "owner_role": "engineering",
+      "status": "draft"
+    },
+    {
+      "id": "CBUAE-DES-05",
+      "framework": "cbuae-ai",
+      "pack_version": "2021.1",
+      "pillar": "design",
+      "title_en": "Clause 3.102 — Independent validation before deployment",
+      "requirement_en": "Where relevant, conduct rigorous, independent validation and testing of material trained BDA/AI models before deployment to ensure their accuracy, appropriateness and reliability, and review the model to identify unintuitive or false causal relationships. Validation may be performed by an independent function within the Institution or by an external organisation.",
+      "citation": {
+        "doc": "CBUAE Guidelines for Financial Institutions Adopting Enabling Technologies (issued 15 Nov 2021, in force), Section 3 — Big Data Analytics and Artificial Intelligence (AI)",
+        "section": "Section 3 — Big Data Analytics and Artificial Intelligence (AI), paragraph 3.102",
+        "url": "https://rulebook.centralbank.ae/sites/default/files/en_net_file_store/CBUAE_EN_2413_VER1.pdf",
+        "retrieved": "2026-12-13"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "testing-record"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": true,
+      "effort_days": 5,
+      "remediation_type": "document",
+      "remediation_en": "Evidence CBUAE clause 3.102: Independent validation before deployment.",
+      "action_en": "Commission an independent validation before go-live, and record who performed it, what was tested and what causal relationships were checked.",
+      "artifact_en": "an independent validation report per material model, produced outside the build team",
+      "acceptance_en": "each material model has a pre-deployment validation signed by a function independent of its developers, and false or unintuitive causal links are explicitly addressed",
+      "owner_role": "data_science",
+      "status": "draft"
+    },
+    {
+      "id": "CBUAE-DES-06",
+      "framework": "cbuae-ai",
+      "pack_version": "2021.1",
+      "pillar": "design",
+      "title_en": "Clause 3.103 — Design documentation content",
+      "requirement_en": "Maintain design documentation for each material BDA/AI model covering, where applicable: (a) input Data source and description; (b) data-quality checks and transformations; (c) reasons and justifications for design and development choices; (d) methodology or numerical analyses and calculations; (e) results and expected outcomes; (f) quantitative evaluation and testing metrics used to judge soundness; (g) model usage and implementation; (h) form and frequency of validation, monitoring and review; and (i) assumptions or limitations, with justifications.",
+      "citation": {
+        "doc": "CBUAE Guidelines for Financial Institutions Adopting Enabling Technologies (issued 15 Nov 2021, in force), Section 3 — Big Data Analytics and Artificial Intelligence (AI)",
+        "section": "Section 3 — Big Data Analytics and Artificial Intelligence (AI), paragraph 3.103",
+        "url": "https://rulebook.centralbank.ae/sites/default/files/en_net_file_store/CBUAE_EN_2413_VER1.pdf",
+        "retrieved": "2026-12-13"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "ai-system-inventory"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 3,
+      "gate": false,
+      "effort_days": 3,
+      "remediation_type": "document",
+      "remediation_en": "Evidence CBUAE clause 3.103: Design documentation content.",
+      "action_en": "Use the nine-item clause as the design-document template so nothing is silently omitted.",
+      "artifact_en": "a design document per material model following the nine clause items, linked from the inventory",
+      "acceptance_en": "every material model's design document covers all nine items, with assumptions and limitations stated rather than implied",
+      "owner_role": "data_science",
+      "status": "draft"
+    },
+    {
+      "id": "CBUAE-DES-07",
+      "framework": "cbuae-ai",
+      "pack_version": "2021.1",
+      "pillar": "design",
+      "title_en": "Clause 3.104 — Code confidentiality and integrity",
+      "requirement_en": "Introduce controls that keep the code used in a material BDA/AI Application confidential and intact, so that only authorised persons can access or alter it.",
+      "citation": {
+        "doc": "CBUAE Guidelines for Financial Institutions Adopting Enabling Technologies (issued 15 Nov 2021, in force), Section 3 — Big Data Analytics and Artificial Intelligence (AI)",
+        "section": "Section 3 — Big Data Analytics and Artificial Intelligence (AI), paragraph 3.104",
+        "url": "https://rulebook.centralbank.ae/sites/default/files/en_net_file_store/CBUAE_EN_2413_VER1.pdf",
+        "retrieved": "2026-12-13"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 3,
+      "gate": false,
+      "effort_days": 2,
+      "remediation_type": "process",
+      "remediation_en": "Evidence CBUAE clause 3.104: Code confidentiality and integrity.",
+      "action_en": "Restrict model code to named roles, require review for changes, and show the access record.",
+      "artifact_en": "an access-control record for model code with authorised roles and change history",
+      "acceptance_en": "model repositories grant write access only to named roles, every change is reviewed, and the access list is reviewed on a set cadence",
+      "owner_role": "security",
+      "status": "draft"
+    },
+    {
+      "id": "CBUAE-DES-08",
+      "framework": "cbuae-ai",
+      "pack_version": "2021.1",
+      "pillar": "design",
+      "title_en": "Clause 3.105 — Identify and control the unique AI risks",
+      "requirement_en": "Identify and monitor the unique risks arising from use of a material BDA/AI Application, and establish appropriate controls to mitigate them.",
+      "citation": {
+        "doc": "CBUAE Guidelines for Financial Institutions Adopting Enabling Technologies (issued 15 Nov 2021, in force), Section 3 — Big Data Analytics and Artificial Intelligence (AI)",
+        "section": "Section 3 — Big Data Analytics and Artificial Intelligence (AI), paragraph 3.105",
+        "url": "https://rulebook.centralbank.ae/sites/default/files/en_net_file_store/CBUAE_EN_2413_VER1.pdf",
+        "retrieved": "2026-12-13"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "impact-assessment"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 3,
+      "remediation_type": "document",
+      "remediation_en": "Evidence CBUAE clause 3.105: Identify and control the unique AI risks.",
+      "action_en": "Keep an AI-specific risk register per material application, separate from generic IT risk, with a control and owner per risk.",
+      "artifact_en": "an AI risk register per material application with unique risks, controls and owners",
+      "acceptance_en": "each material application has AI-specific risks recorded, a control mapped to each, and the register is reviewed when the model changes",
+      "owner_role": "governance",
+      "status": "draft"
+    },
+    {
+      "id": "CBUAE-MON-01",
+      "framework": "cbuae-ai",
+      "pack_version": "2021.1",
+      "pillar": "management_monitoring",
+      "title_en": "Clause 3.106 — Ongoing review of reliability, fairness, accuracy and relevance",
+      "requirement_en": "Establish an approved and documented framework to review the reliability, fairness, accuracy and relevance of algorithms, models and Data before deployment and periodically afterwards, verifying that models behave as designed. It must cover, where relevant: (a) review types and frequencies, including continuous monitoring, re-training, calibration and validation; (b) scenarios and criteria that trigger re-training, calibration, re-development or discontinuation, such as a significant change in input Data or external/economic conditions; (c) review of outcomes for fairness or unintentional bias, for example through false-positive and false-negative rates; and (d) continuity or contingency measures such as human intervention or conventional non-AI processes.",
+      "citation": {
+        "doc": "CBUAE Guidelines for Financial Institutions Adopting Enabling Technologies (issued 15 Nov 2021, in force), Section 3 — Big Data Analytics and Artificial Intelligence (AI)",
+        "section": "Section 3 — Big Data Analytics and Artificial Intelligence (AI), paragraph 3.106",
+        "url": "https://rulebook.centralbank.ae/sites/default/files/en_net_file_store/CBUAE_EN_2413_VER1.pdf",
+        "retrieved": "2026-12-13"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "testing-record"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 4,
+      "remediation_type": "document",
+      "remediation_en": "Evidence CBUAE clause 3.106: Ongoing review of reliability, fairness, accuracy and relevance.",
+      "action_en": "Approve a monitoring framework with all four elements, and put the review calendar and trigger criteria in it.",
+      "artifact_en": "an approved monitoring framework with review frequencies, trigger criteria, fairness metrics and contingency measures",
+      "acceptance_en": "all four elements are present and dated, the calendar is followed, and a trigger event is shown to have produced the required action",
+      "owner_role": "data_science",
+      "status": "draft"
+    },
+    {
+      "id": "CBUAE-MON-02",
+      "framework": "cbuae-ai",
+      "pack_version": "2021.1",
+      "pillar": "management_monitoring",
+      "title_en": "Clause 3.107 — Detect, correct and report model errors",
+      "requirement_en": "When use of a material model results in a technical or model-related error or failure: (a) be able to swiftly detect the error; (b) have a process to review and rectify it in a timely manner, which may include notifying another function; and (c) report the error to relevant stakeholders if material.",
+      "citation": {
+        "doc": "CBUAE Guidelines for Financial Institutions Adopting Enabling Technologies (issued 15 Nov 2021, in force), Section 3 — Big Data Analytics and Artificial Intelligence (AI)",
+        "section": "Section 3 — Big Data Analytics and Artificial Intelligence (AI), paragraph 3.107",
+        "url": "https://rulebook.centralbank.ae/sites/default/files/en_net_file_store/CBUAE_EN_2413_VER1.pdf",
+        "retrieved": "2026-12-13"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "incident-register"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 3,
+      "remediation_type": "process",
+      "remediation_en": "Evidence CBUAE clause 3.107: Detect, correct and report model errors.",
+      "action_en": "Wire model-error detection into the incident process, name the reviewing function, and define what counts as material enough to report.",
+      "artifact_en": "an incident procedure covering detection, correction and stakeholder reporting, with model-error records",
+      "acceptance_en": "the procedure names a detection method, a correcting function and a materiality test, and the register shows an exercised model-error case",
+      "owner_role": "operations",
+      "status": "draft"
+    },
+    {
+      "id": "CBUAE-MON-03",
+      "framework": "cbuae-ai",
+      "pack_version": "2021.1",
+      "pillar": "management_monitoring",
+      "title_en": "Clause 3.108 — Model versioning records",
+      "requirement_en": "Maintain a robust versioning system and record each version of a material model, including where applicable: (a) new Data used; (b) revisions to documentation; (c) revisions to the algorithm; (d) changes in variable selection or names; and (e) the expected outcome of the newly calibrated, re-trained or re-developed model.",
+      "citation": {
+        "doc": "CBUAE Guidelines for Financial Institutions Adopting Enabling Technologies (issued 15 Nov 2021, in force), Section 3 — Big Data Analytics and Artificial Intelligence (AI)",
+        "section": "Section 3 — Big Data Analytics and Artificial Intelligence (AI), paragraph 3.108",
+        "url": "https://rulebook.centralbank.ae/sites/default/files/en_net_file_store/CBUAE_EN_2413_VER1.pdf",
+        "retrieved": "2026-12-13"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "ai-system-inventory"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 3,
+      "gate": false,
+      "effort_days": 2,
+      "remediation_type": "process",
+      "remediation_en": "Evidence CBUAE clause 3.108: Model versioning records.",
+      "action_en": "Version models with all five fields, and make the record retrievable alongside the audit log.",
+      "artifact_en": "a version register per material model with the five clause fields",
+      "acceptance_en": "every production version has a retrievable record covering data, documentation, algorithm, variables and expected outcome",
+      "owner_role": "engineering",
+      "status": "draft"
+    },
+    {
+      "id": "CBUAE-ETH-01",
+      "framework": "cbuae-ai",
+      "pack_version": "2021.1",
+      "pillar": "ethics",
+      "title_en": "Clause 3.109 — Fair, objective and explainable outcomes",
+      "requirement_en": "Ensure BDA/AI Applications promote fair treatment, produce objective, consistent, ethical and fair outcomes, and align with the Institution's ethical standards, values and code of conduct. They must: (a) comply with anti-discrimination and other applicable laws; (b) use representative inputs and Data tested for selection bias; (c) consider whether human-in-the-loop review is needed to detect and mitigate bias; (d) preserve the possibility of manual intervention to mitigate or reverse irresponsible or erroneous decisions; (e) preserve the possibility of modification by the Institution; and (f) be explainable.",
+      "citation": {
+        "doc": "CBUAE Guidelines for Financial Institutions Adopting Enabling Technologies (issued 15 Nov 2021, in force), Section 3 — Big Data Analytics and Artificial Intelligence (AI)",
+        "section": "Section 3 — Big Data Analytics and Artificial Intelligence (AI), paragraph 3.109",
+        "url": "https://rulebook.centralbank.ae/sites/default/files/en_net_file_store/CBUAE_EN_2413_VER1.pdf",
+        "retrieved": "2026-12-13"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "impact-assessment"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 4,
+      "remediation_type": "document",
+      "remediation_en": "Evidence CBUAE clause 3.109: Fair, objective and explainable outcomes.",
+      "action_en": "Prove each of (a)-(f) for every material application, including a tested human-override path.",
+      "artifact_en": "a fairness and ethics assessment covering all six clause elements per material application",
+      "acceptance_en": "all six elements are evidenced, selection-bias testing is recorded, and a human-override test shows a decision can be reversed",
+      "owner_role": "legal",
+      "status": "draft"
+    },
+    {
+      "id": "CBUAE-ETH-02",
+      "framework": "cbuae-ai",
+      "pack_version": "2021.1",
+      "pillar": "ethics",
+      "title_en": "Clause 3.110 — Define what fairness means for the model",
+      "requirement_en": "Consider the fairness of a BDA/AI model by understanding the biases and noise affecting its decisions, and define what it means for that model to be fair.",
+      "citation": {
+        "doc": "CBUAE Guidelines for Financial Institutions Adopting Enabling Technologies (issued 15 Nov 2021, in force), Section 3 — Big Data Analytics and Artificial Intelligence (AI)",
+        "section": "Section 3 — Big Data Analytics and Artificial Intelligence (AI), paragraph 3.110",
+        "url": "https://rulebook.centralbank.ae/sites/default/files/en_net_file_store/CBUAE_EN_2413_VER1.pdf",
+        "retrieved": "2026-12-13"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "ai-governance-policy"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 3,
+      "remediation_type": "document",
+      "remediation_en": "Evidence CBUAE clause 3.110: Define what fairness means for the model.",
+      "action_en": "Write a model-specific fairness definition and the metrics that measure it.",
+      "artifact_en": "a fairness definition and metric set per material model",
+      "acceptance_en": "each material model has an explicit fairness definition with metrics, and results are reported against it",
+      "owner_role": "data_science",
+      "status": "draft"
+    },
+    {
+      "id": "CBUAE-ETH-03",
+      "framework": "cbuae-ai",
+      "pack_version": "2021.1",
+      "pillar": "ethics",
+      "title_en": "Clause 3.111 — Assess impact on individuals and groups",
+      "requirement_en": "Consider and assess the impact that BDA/AI models may have on individuals or groups of individuals, to ensure they are not systematically disadvantaged unless the decisions suggested by the models have a clearly documented justification, and take steps to minimise unintentional or undeclared bias.",
+      "citation": {
+        "doc": "CBUAE Guidelines for Financial Institutions Adopting Enabling Technologies (issued 15 Nov 2021, in force), Section 3 — Big Data Analytics and Artificial Intelligence (AI)",
+        "section": "Section 3 — Big Data Analytics and Artificial Intelligence (AI), paragraph 3.111",
+        "url": "https://rulebook.centralbank.ae/sites/default/files/en_net_file_store/CBUAE_EN_2413_VER1.pdf",
+        "retrieved": "2026-12-13"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "impact-assessment"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 3,
+      "remediation_type": "document",
+      "remediation_en": "Evidence CBUAE clause 3.111: Assess impact on individuals and groups.",
+      "action_en": "Assess group impact per material model, and record the justification wherever a disadvantage is accepted.",
+      "artifact_en": "an individual and group impact assessment per material model, with justifications and mitigation",
+      "acceptance_en": "each material model has a dated impact assessment, any systematic disadvantage is justified in writing, and mitigation actions have owners",
+      "owner_role": "governance",
+      "status": "draft"
+    },
+    {
+      "id": "CBUAE-CUS-01",
+      "framework": "cbuae-ai",
+      "pack_version": "2021.1",
+      "pillar": "customer_protection",
+      "title_en": "Clause 3.112 — Plain-language disclosure to customers",
+      "requirement_en": "Be transparent with Customers about the use of BDA/AI through conduct and accurate, understandable, accessible plain-language disclosure. Specifically: (a) inform Customers of products or services that use BDA/AI and the associated risks and limitations before providing the service, or each time they interact with it; (b) explain how to use the Application and keep instructions easily accessible; and (c) give clear explanations of the types of Data, variables and decision-making process on request, without exposing intellectual property, proprietary source code or internal process detail.",
+      "citation": {
+        "doc": "CBUAE Guidelines for Financial Institutions Adopting Enabling Technologies (issued 15 Nov 2021, in force), Section 3 — Big Data Analytics and Artificial Intelligence (AI)",
+        "section": "Section 3 — Big Data Analytics and Artificial Intelligence (AI), paragraph 3.112",
+        "url": "https://rulebook.centralbank.ae/sites/default/files/en_net_file_store/CBUAE_EN_2413_VER1.pdf",
+        "retrieved": "2026-12-13"
+      },
+      "evidence_source": "scan",
+      "satisfied_by": {
+        "detectors": [
+          "missing-disclosure"
+        ],
+        "intake_questions": [],
+        "artifact_types": [
+          "disclosure-notice"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 3,
+      "remediation_type": "document",
+      "remediation_en": "Evidence CBUAE clause 3.112: Plain-language disclosure to customers.",
+      "action_en": "Publish a plain-language AI disclosure on every customer-facing surface, and keep an on-request explanation route that does not expose source code.",
+      "artifact_en": "a published AI disclosure with risks, limitations, usage instructions and an explanation-request route",
+      "acceptance_en": "the disclosure is reachable from every customer-facing AI surface, names the risks and limitations, and request handling is recorded",
+      "owner_role": "product",
+      "status": "draft"
+    },
+    {
+      "id": "CBUAE-CUS-02",
+      "framework": "cbuae-ai",
+      "pack_version": "2021.1",
+      "pillar": "customer_protection",
+      "title_en": "Clause 3.113 — Customer acceptance of AI risks",
+      "requirement_en": "Obtain each Customer's acceptance of the risks associated with the use of BDA/AI before providing the service.",
+      "citation": {
+        "doc": "CBUAE Guidelines for Financial Institutions Adopting Enabling Technologies (issued 15 Nov 2021, in force), Section 3 — Big Data Analytics and Artificial Intelligence (AI)",
+        "section": "Section 3 — Big Data Analytics and Artificial Intelligence (AI), paragraph 3.113",
+        "url": "https://rulebook.centralbank.ae/sites/default/files/en_net_file_store/CBUAE_EN_2413_VER1.pdf",
+        "retrieved": "2026-12-13"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "disclosure-notice"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 2,
+      "remediation_type": "process",
+      "remediation_en": "Evidence CBUAE clause 3.113: Customer acceptance of AI risks.",
+      "action_en": "Capture explicit risk acceptance at onboarding for every AI-enabled service, and keep it linked to the service version.",
+      "artifact_en": "a recorded customer acceptance per service, linked to the disclosure version",
+      "acceptance_en": "each AI-enabled service has a stored acceptance record tied to the disclosure the customer saw, and the version is dated",
+      "owner_role": "product",
+      "status": "draft"
+    },
+    {
+      "id": "CBUAE-CUS-03",
+      "framework": "cbuae-ai",
+      "pack_version": "2021.1",
+      "pillar": "customer_protection",
+      "title_en": "Clause 3.114 — Inquiries and decision-review requests",
+      "requirement_en": "Put in place a mechanism for Customers to raise inquiries about BDA/AI Applications and to request reviews of decisions made by those Applications.",
+      "citation": {
+        "doc": "CBUAE Guidelines for Financial Institutions Adopting Enabling Technologies (issued 15 Nov 2021, in force), Section 3 — Big Data Analytics and Artificial Intelligence (AI)",
+        "section": "Section 3 — Big Data Analytics and Artificial Intelligence (AI), paragraph 3.114",
+        "url": "https://rulebook.centralbank.ae/sites/default/files/en_net_file_store/CBUAE_EN_2413_VER1.pdf",
+        "retrieved": "2026-12-13"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "human-oversight-procedure"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 3,
+      "remediation_type": "process",
+      "remediation_en": "Evidence CBUAE clause 3.114: Inquiries and decision-review requests.",
+      "action_en": "Publish an inquiry and decision-review route, staff it with a named team, and track every request to outcome.",
+      "artifact_en": "a customer inquiry and decision-review procedure with a request log and named reviewers",
+      "acceptance_en": "the route is published, every request is logged to outcome, and a sampled review shows a human reconsidered the decision",
+      "owner_role": "operations",
+      "status": "draft"
+    }
+  ]
+}
