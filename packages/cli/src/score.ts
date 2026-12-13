@@ -17,6 +17,7 @@ import { PACK_PATH as PDPL_KSA_PACK_PATH } from "@complyloop/framework-pdpl-ksa"
 import { PACK_PATH as PDPL_IR_PACK_PATH } from "@complyloop/framework-pdpl-ir";
 import { PACK_PATH as NDMO_PACK_PATH } from "@complyloop/framework-ndmo";
 import { PACK_PATH as CBUAE_AI_PACK_PATH } from "@complyloop/framework-cbuae-ai";
+import { PACK_PATH as EU_AI_ACT_PACK_PATH } from "@complyloop/framework-eu-ai-act";
 import { PACK_PATH as SDAIA_PACK_PATH } from "@complyloop/framework-sdaia";
 import { PACK_PATH as SDAIA_GENAI_PACK_PATH } from "@complyloop/framework-sdaia-genai";
 import { detectorFindings, profileFromFindings } from "./evidence.js";
@@ -60,7 +61,8 @@ export interface FrameworkChoice {
     | "processes_personal_data"
     | "uses_generative_ai"
     | "handles_government_data"
-    | "operates_in_uae";
+    | "operates_in_uae"
+    | "operates_in_eu";
 }
 
 export const KNOWN_FRAMEWORKS: readonly FrameworkChoice[] = [
@@ -117,6 +119,15 @@ export const KNOWN_FRAMEWORKS: readonly FrameworkChoice[] = [
     // prompt unless it carries a UAE signal; `--pack cbuae-ai` selects it
     // explicitly for anyone serving UAE customers.
     appliesWhen: "operates_in_uae",
+  },
+  {
+    id: "eu-ai-act",
+    label: "EU AI Act (Regulation 2024/1689)",
+    packPath: EU_AI_ACT_PACK_PATH,
+    // Binds providers and deployers placing systems on the EU market, wherever
+    // they are established. Not proposed for a scan with no EU signal; select
+    // explicitly with `--pack eu-ai-act` when selling into the EU.
+    appliesWhen: "operates_in_eu",
   },
 ];
 

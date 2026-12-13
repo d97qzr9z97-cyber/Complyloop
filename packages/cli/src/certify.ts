@@ -274,6 +274,15 @@ export const CERTIFY_GAPS: readonly CertifyGap[] = [
     official_url: "https://www.iso.org/standard/81230.html",
   },
   {
+    id: "eu-ai-act-market",
+    title: "EU AI Act market access",
+    authority: "European Commission / national market-surveillance authorities",
+    why_it_matters: "The EU AI Act pack ships (32 article-cited controls) for products placed on the EU market, but EU market access itself — conformity assessment with a notified body where required, CE marking, EU database registration and an EU authorised representative for third-country providers — is a separate process this tool does not perform.",
+    status: "outside-scope",
+    how_to_close: "If you sell into the EU, score the pack with `complyloop score --pack eu-ai-act`, then engage a notified body for the Annex VII route where it applies and appoint an EU authorised representative if you are established outside the Union.",
+    official_url: "http://data.europa.eu/eli/reg/2024/1689/oj",
+  },
+  {
     id: "uae-cbuae",
     title: "UAE / CBUAE requirements",
     authority: "Central Bank of the UAE and UAE regulators",
@@ -353,6 +362,7 @@ export function buildCertifyReport(findings: FindingsFileT | undefined): Certify
       "complyloop score --pack <sdaia-genai>",
       "complyloop score --pack <ndmo>",
       "complyloop score --pack <cbuae-ai>",
+      "complyloop score --pack <eu-ai-act>",
       "complyloop plan",
       "complyloop evidence",
       "complyloop report",

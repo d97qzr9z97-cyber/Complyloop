@@ -47,7 +47,7 @@ branch `feat/cli-ux-and-1.7-e2e` was merged to `main`, the public default branch
 > data and i18n string *contents*, not its look. See CLAUDE.md.
 
 Run `pnpm install`, then **`pnpm test && pnpm typecheck` before AND after every
-change** — 14 packages, ~661 tests, all must stay green (1 PDF test is opt-in via
+change** — 15 packages, ~672 tests, all must stay green (1 PDF test is opt-in via
 `RUN_PDF_TESTS=1`). Node ≥20, pnpm 9 via corepack. `MODEL.md` covers which model
 tier to build with.
 
@@ -497,7 +497,7 @@ relitigated, and so a reviewer can see they were chosen, not defaulted):
 
 **Still open — these genuinely need a human, and no delegation covers them:**
 
-- **Human compliance review of all six packs** → `status: reviewed`, watermark
+- **Human compliance review of all seven packs** → `status: reviewed`, watermark
   off. **Blocking for any real client.** A self-audit can verify faithfulness
   to the sources (done) but cannot bless the judgement calls. Focus areas in §9.
 - **The control→artifact mapping** — authored here, named in no source
@@ -699,7 +699,7 @@ complyloop/
 │   ├── cli/                    # `complyloop` CLI — the only client-side artifact
 │   ├── detectors/              # GCC-specific detectors layered on the scan engine
 │   ├── frameworks/             # framework packs (SDAIA, SDAIA-GenAI, PDPL-KSA,
-│   │                           #  PDPL-IR, NDMO, CBUAE; PDPL-UAE and EUAIA not built)
+│   │                           #  PDPL-IR, NDMO, CBUAE, EU AI Act; PDPL-UAE not built)
 │   ├── scoring/                # scoring engine: weights, gates, zones, roll-up
 │   ├── intake/                 # artifact-first questionnaire + answer ingestion
 │   ├── docanalysis/            # uploaded-document classification & rubric scoring
@@ -1040,7 +1040,7 @@ Web UI in EN + AR. No self-serve billing yet — invoicing is manual.
   `missing-disclosure`); the rest are document-evidenced. Buyer: smaller UAE FIs
   (exchange houses, finance companies, insurtechs). The Feb-2026 guidance note is
   still unarchived — if obtained it can add or supersede controls.
-- **3.2 PDPL-UAE pack — BLOCKED on source (2026-12-13).** Heavy overlap with
+- **3.2 PDPL-UAE pack — BLOCKED on source (2026-12-14).** Heavy overlap with
   PDPL-KSA; the plan is to factor shared controls into a `pdpl-common` base with
   per-jurisdiction overlays. Not built because uaelegislation.gov.ae refused the
   request (HTTP 403) and no official English text is archived in this repo. A pack
@@ -1049,12 +1049,15 @@ Web UI in EN + AR. No self-serve billing yet — invoicing is manual.
   — the cross-sell screen. **ENGINE DONE (2026-11-05)** — see §9: `scoreMulti()`
   and `complyloop score --pack a --pack b` produce `MultiAssessment` (per-framework
   scores + one deduplicated action plan). Only the renderer is outstanding.
-- **3.4 EU AI Act pack — BLOCKED on source (2026-12-13).** Lowest priority: most
-  crowded space; exists mainly to serve GCC companies selling into the EU. EUR-Lex
-  returned a bot challenge (HTTP 202 with an empty body) for both the HTML and PDF
-  of Regulation (EU) 2024/1689, so the official text is not archived and no pack can
-  ship without unauthorised secondary sources. Retrieve the OJ text, then seed the
-  pack from it and systima-ai's article mappings.
+- **3.4 EU AI Act pack — BUILT 2026-12-14** (`packages/frameworks/eu-ai-act`,
+  32 article-cited controls). EUR-Lex's web front end returns a bot challenge (HTTP
+  202, empty body), but the EU Publications Office cellar resource
+  (`publications.europa.eu/resource/celex/32024R1689`) serves the official OJ PDF
+  and XHTML, which are archived under `knowledge/sources/eu/`. Coverage: AI
+  literacy, prohibited practices, high-risk requirements, provider/deployer duties,
+  Article 50 transparency, GPAI (incl. systemic risk) and post-market monitoring /
+  incident reporting. Not covered: harmonised standards, implementing-act templates
+  and national implementing law — stated in the pack gap notes.
 - **3.5 Continuous regulatory watch:** a recurring job that checks source URLs for
   document changes and opens a "pack update needed" issue. The Saudi AI law
   (expected ~2027) lands as `sdaia-ai-law@vX` — a new pack, not a rewrite.

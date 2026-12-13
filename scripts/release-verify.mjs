@@ -21,6 +21,7 @@ const PACKAGES = [
   { name: "@complyloop/framework-pdpl-ir", dir: "frameworks/pdpl-ir" },
   { name: "@complyloop/framework-ndmo", dir: "frameworks/ndmo" },
   { name: "@complyloop/framework-cbuae-ai", dir: "frameworks/cbuae-ai" },
+  { name: "@complyloop/framework-eu-ai-act", dir: "frameworks/eu-ai-act" },
   { name: "@complyloop/generator", dir: "generator" },
   { name: "@complyloop/scoring", dir: "scoring" },
   { name: "@complyloop/intake", dir: "intake" },

@@ -1,15 +1,15 @@
 # Market-Readiness Status
 
-_Last verified: 2026-12-13 (branch `feat/cbuae-and-evidence-generator`)_
+_Last verified: 2026-12-14 (branch `feat/eu-ai-act-pack`)_
 
 ## Verdict
 
-**Open-source public-repo release: READY — v0.4.0 (Apache-2.0, free).**
+**Open-source public-repo release: READY — v0.5.0 (Apache-2.0, free).**
 **Commercial "certified compliance product" positioning: still blocked** on a
 qualified compliance sign-off, which is a human/legal gate rather than a code
 defect.
 
-The CLI is functional, deterministic, installable as a 14-package npm set, and
+The CLI is functional, deterministic, installable as a 15-package npm set, and
 honest about its draft methodology. It now includes an application-endpoint
 inventory and a prioritized **action plan** for small businesses. For a free
 open-source GitHub release the remaining items are optional npm publishing and
@@ -20,12 +20,12 @@ disclaimer until a qualified reviewer signs them off.
 
 | Check | Result |
 |---|---|
-| `pnpm typecheck` | all 14 packages pass |
-| `pnpm test` | **661 passed, 2 skipped** (opt-in PDF + live-model tests) |
+| `pnpm typecheck` | all 15 packages pass |
+| `pnpm test` | **672 passed, 2 skipped** (opt-in PDF + live-model tests) |
 | `pnpm build` | all packages compile |
 | `pnpm audit` | **0 vulnerabilities** |
-| `pnpm release:verify` | all 14 packages pack, install fresh, and run |
-| Packed `complyloop --version` | `0.4.0`, matches `package.json` |
+| `pnpm release:verify` | all 15 packages pack, install fresh, and run |
+| Packed `complyloop --version` | `0.5.0`, matches `package.json` |
 | Packed `--help` | every command renders its help page |
 | Packed `scan` / `score` / `plan` / `certify` / `evidence` / `report` | all run on `e2e/fixtures/acme-fintech` |
 | Packed knowledge base | loads the shipped review notes from `dist` |
@@ -69,21 +69,25 @@ disclaimer until a qualified reviewer signs them off.
   rubrics, with cited controls, a reviewer checklist and a blank approver block.
   Deterministic and zero-network. The model-driven revision loop and the authored
   Arabic version remain open and are recorded as such.
-- **Version:** all 14 packages bumped to `0.4.0`.
+- **EU AI Act pack:** `eu-ai-act`, 32 article-cited controls from the archived
+  Official Journal text of Regulation (EU) 2024/1689. EUR-Lex's front end blocks
+  automated retrieval, but the EU Publications Office cellar resource serves the
+  official PDF and XHTML, now archived under `knowledge/sources/eu/`.
+- **Version:** all 15 packages bumped to `0.5.0`.
 
 ## Remaining blockers (not code)
 
 1. **Qualified compliance sign-off (only if claiming certification).** All
-   six packs are `status: "draft"`: SDAIA (75 controls), SDAIA GenAI (12),
-   PDPL-KSA (26), PDPL-IR (22), NDMO (20) and CBUAE-AI (23), including the
-   control→artifact mapping. A qualified reviewer must sign off before `status: "reviewed"`. Do
+   seven packs are `status: "draft"`: SDAIA (75 controls), SDAIA GenAI (12),
+   PDPL-KSA (26), PDPL-IR (22), NDMO (20), CBUAE-AI (23) and EU-AI-ACT (32),
+   including the control→artifact mapping. A qualified reviewer must sign off before `status: "reviewed"`. Do
    not flip it as a code change. For the open-source release the draft watermark
    and disclaimers stay in place.
 2. **Licence:** resolved — Apache-2.0 (`LICENSE`, `NOTICE`, and the `license`
    field in every publishable package).
 3. **Public visibility:** resolved — the GitHub repository is public; `v0.1.0`,
-   `v0.2.0`, `v0.2.1` and `v0.3.0` are published and this branch prepares `v0.4.0`.
-4. **npm publishing (optional):** all 14 packages must be published for
+   `v0.2.0`, `v0.2.1`, `v0.3.0` and `v0.4.0` are published and this branch prepares `v0.5.0`.
+4. **npm publishing (optional):** all 15 packages must be published for
    `npx @complyloop/cli`; this needs credentials and permission to publish the
    `@complyloop` scope (see `RELEASE.md`). Cloning the repo works without it.
 5. **Regulatory source redistribution:** `knowledge/sources/` archives the
