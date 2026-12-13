@@ -176,6 +176,46 @@ describe("proposeScope — applicability", () => {
     expect(cbuae.applies).toBe(false);
   });
 
+  test("the EU AI Act stays unproposed for a scan with no EU signal", () => {
+    const eu = proposeScope(findings(), frameworks()).frameworks.find((f) => f.id === "eu-ai-act")!;
+    expect(eu.applies).toBe(false);
+    expect(eu.basis).toBe("no_signals_found");
+    expect(eu.reason).toContain("--pack eu-ai-act");
+  });
+
+  test("an EU endpoint evidences the EU AI Act", () => {
+    const euFindings = findings({
+      discovered: {
+        personal_data: [],
+        documents: [],
+        endpoints: [
+          {
+            method: "POST",
+            route: "/v1/chat",
+            framework: "express",
+            path: "src/server.ts",
+            line: 3,
+            ai_related: true,
+            personal_data_related: false,
+            auth_signal: false,
+            rate_limit_signal: false,
+          },
+        ],
+      },
+      scan: {
+        tool_version: "0.4.0",
+        started_at: "2026-07-25T00:00:00.000Z",
+        repo_label: "acme-eu-west",
+        file_count: 10,
+        context_included: false,
+        detectors_run: [],
+      },
+    });
+    const eu = proposeScope(euFindings, frameworks()).frameworks.find((f) => f.id === "eu-ai-act")!;
+    expect(eu.applies).toBe(true);
+    expect(eu.basis).toBe("evidenced");
+  });
+
   test("a human 'no' can remove the GenAI guidelines from scope", () => {
     const denied = proposeScope(findings(), frameworks({ "sdaia-genai": false }));
     const genai = denied.frameworks.find((f) => f.id === "sdaia-genai")!;

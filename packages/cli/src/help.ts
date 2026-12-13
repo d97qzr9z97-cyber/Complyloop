@@ -29,7 +29,8 @@ Arguments:
   findings    Path to the findings JSON file (default: .complyloop/findings.json)
 
 Options:
-  --pack          Shipped pack id (sdaia, sdaia-genai, pdpl-ksa, pdpl-ir, ndmo, cbuae-ai)
+  --pack          Shipped pack id (sdaia, sdaia-genai, pdpl-ksa, pdpl-ir, ndmo,
+                  cbuae-ai, eu-ai-act) or a path
                   or a path; repeat for multi-framework scoring
   --intake        Path to the intake JSON file (answers)
   --intake-def    Custom intake definition file

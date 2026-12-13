@@ -119,6 +119,7 @@ tells you what it still needs, rather than reporting a zero it has not earned.
 | `frameworks/pdpl-ir` | **22 Article-cited controls** — the PDPL Implementing Regulations |
 | `frameworks/ndmo` | **20 specification-cited controls** — NDMO data classification + PDP domains |
 | `frameworks/cbuae-ai` | **23 paragraph-cited controls** — CBUAE Big Data Analytics & AI guidelines (UAE, in force) |
+| `frameworks/eu-ai-act` | **32 article-cited controls** — Regulation (EU) 2024/1689, from prohibited practices to GPAI and incident reporting |
 | `scoring` | pure deterministic `score()` — no clock, no LLM, no randomness |
 | `intake` | artifact-first questionnaire (~9 questions, not 58) |
 | `docanalysis` | document adequacy: classify → rubric → per-control verdict with quoted spans |
@@ -133,17 +134,17 @@ together.
 ## Status, honestly
 
 Phase 1 is complete and green. The source is released under **Apache-2.0**
-(see [LICENSE](LICENSE) and [NOTICE](NOTICE)). **All six framework packs are
+(see [LICENSE](LICENSE) and [NOTICE](NOTICE)). **All seven framework packs are
 `status: draft`** and every report they produce carries a "methodology DRAFT"
 watermark — they have not been signed off by a qualified compliance reviewer,
 which is blocking for any real client. See PLAN §0.6.
 
 Not published to npm yet. Not yet built: the model-driven draft→revise loop and
 the parallel authored Arabic version of the evidence generator (§6 2.2), the web
-platform (§6 2.4), and the PDPL-UAE / EU AI Act packs. The CBUAE pack ships from
-the in-force 2021 Enabling Technologies guidelines. Sector-regulator packs
-(SAMA/CMA/CITC/MOH/NHIC) are named as gaps rather than invented; `complyloop
-certify` states that explicitly.
+platform (§6 2.4), and the PDPL-UAE pack. The CBUAE pack ships from the in-force
+2021 Enabling Technologies guidelines; the EU AI Act pack ships from the archived
+Official Journal text. Sector-regulator packs (SAMA/CMA/CITC/MOH/NHIC) are named
+as gaps rather than invented; `complyloop certify` states that explicitly.
 
 For an investor-safe walkthrough, see
 [`knowledge/review/investor-demo.md`](knowledge/review/investor-demo.md) and the
@@ -169,14 +170,14 @@ pnpm test        # all packages
 pnpm typecheck
 pnpm build       # compile every package to dist/
 pnpm schemas:export                              # JSON Schemas from the zod contracts
-pnpm release:verify                              # pack all 14 packages, install them fresh, run the CLI
+pnpm release:verify                              # pack all 15 packages, install them fresh, run the CLI
 pnpm --filter @complyloop/docanalysis eval       # judge accuracy against the graded corpus
 ```
 
 Release/publishing steps and the human compliance gate are in
 [RELEASE.md](RELEASE.md). `pnpm release:verify` is the gate that proves the
 multi-package install works; a single CLI tarball is not installable until the
-thirteen support packages are published.
+fourteen support packages are published.
 
 `pnpm test && pnpm typecheck` must be green before **and** after every change — all 14
 packages. One PDF test is opt-in behind `RUN_PDF_TESTS=1` to avoid a 300 MB Chromium

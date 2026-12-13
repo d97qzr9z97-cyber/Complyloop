@@ -68,7 +68,8 @@ export type AppliesWhen =
   | "processes_personal_data"
   | "uses_generative_ai"
   | "handles_government_data"
-  | "operates_in_uae";
+  | "operates_in_uae"
+  | "operates_in_eu";
 
 export interface ScopeFrameworkInput {
   id: string;
@@ -120,6 +121,21 @@ function uaeSignals(findings: FindingsFile): string[] {
   return [...new Set(candidates.filter((c) => UAE_HINT.test(c)))];
 }
 
+/** Signals that the product is placed on the EU market. Kept narrow on
+ * purpose: a false positive would push a GCC-only product into a foreign
+ * regulatory regime, so the pack needs evidence before it is proposed. */
+const EU_HINT =
+  /(^|[^a-z])(eu|europe|european union|gdpr|eu-west|eu-central|europe-west|ireland|frankfurt|amsterdam|paris|madrid|milan|warsaw)([^a-z]|$)/i;
+
+function euSignals(findings: FindingsFile): string[] {
+  const candidates = [
+    findings.scan.repo_label,
+    ...findings.systems.flatMap((s) => [s.label, ...s.entry_points]),
+    ...(findings.discovered?.endpoints ?? []).map((e) => e.path),
+  ];
+  return [...new Set(candidates.filter((c) => EU_HINT.test(c)))];
+}
+
 function generativeSystems(findings: FindingsFile): string[] {
   const labels: string[] = [];
   for (const s of findings.systems) {
@@ -164,6 +180,22 @@ export function proposeScope(
         reason,
         evidence_categories: [],
         needs_confirmation: f.confirmed === undefined,
+      };
+    }
+    if (f.applies_when === "operates_in_eu") {
+      const signals = euSignals(findings);
+      const shown = signals.slice(0, 3).join(", ");
+      return {
+        id: f.id,
+        label: f.label,
+        applies: f.confirmed ?? signals.length > 0,
+        basis: signals.length > 0 ? ("evidenced" as const) : ("no_signals_found" as const),
+        reason:
+          signals.length > 0
+            ? `The scan found EU signal(s): ${shown}${signals.length > 3 ? ", …" : ""}, so the EU AI Act is proposed.`
+            : "This scan shows no EU signal, so the EU AI Act is not proposed. Select it explicitly with `complyloop score --pack eu-ai-act` if you place the system on the EU market.",
+        evidence_categories: [],
+        needs_confirmation: false,
       };
     }
     if (f.applies_when === "operates_in_uae") {

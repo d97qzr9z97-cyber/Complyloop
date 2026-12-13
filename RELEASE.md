@@ -1,6 +1,6 @@
 # Release Process
 
-ComplyLoop ships as **14 publishable npm packages**. All 14 must be published
+ComplyLoop ships as **15 publishable npm packages**. All 15 must be published
 before `npx @complyloop/cli` works, because the CLI depends on the other eight.
 
 ## Preconditions
@@ -9,7 +9,7 @@ before `npx @complyloop/cli` works, because the CLI depends on the other eight.
 - `npm login` with publish rights to the `@complyloop` scope.
 - `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm test` and
   `pnpm audit` all pass.
-- `pnpm release:verify` passes. It packs all 14 packages, installs the tarballs
+- `pnpm release:verify` passes. It packs all 15 packages, installs the tarballs
   into a fresh project, checks every `--help` page, and runs the installed
   `complyloop scan`, `score`, `plan`, and `report` on the fixture. A single CLI
   tarball alone is **not** installable before the sibling packages are
@@ -44,8 +44,8 @@ done
 ```
 
 `framework-sdaia`, `framework-sdaia-genai`, `framework-pdpl-ksa`,
-`framework-pdpl-ir`, `framework-ndmo` and `framework-cbuae-ai` live under
-`packages/frameworks/`;
+`framework-pdpl-ir`, `framework-ndmo`, `framework-cbuae-ai` and
+`framework-eu-ai-act` live under `packages/frameworks/`;
 the filter names above are the package names, not directory names.
 
 ## Verify the published set
@@ -55,14 +55,14 @@ npx @complyloop/cli --version
 npx @complyloop/cli scan .
 ```
 
-If the install reports 404s for `@complyloop/*`, one or more of the thirteen
+If the install reports 404s for `@complyloop/*`, one or more of the fourteen
 support packages was not published, or was published with
 `publishConfig.access` not set to `public`.
 
 ## Human compliance gate
 
-All six framework packs (SDAIA, SDAIA-GenAI, PDPL-KSA, PDPL-IR, NDMO, CBUAE-AI)
-are
+All seven framework packs (SDAIA, SDAIA-GenAI, PDPL-KSA, PDPL-IR, NDMO,
+CBUAE-AI, EU-AI-ACT) are
 `status: "draft"` in their control data. They must
 remain `draft` until a qualified compliance reviewer has reviewed and signed
 off the methodology and the control→artifact mapping. **Do not change
