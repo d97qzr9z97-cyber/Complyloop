@@ -126,6 +126,56 @@ describe("proposeScope — applicability", () => {
     expect(ndmo.needs_confirmation).toBe(false);
   });
 
+  test("the CBUAE pack stays unproposed for a Saudi-only scan", () => {
+    const cbuae = proposeScope(findings(), frameworks()).frameworks.find((f) => f.id === "cbuae-ai")!;
+    expect(cbuae.applies).toBe(false);
+    expect(cbuae.basis).toBe("no_signals_found");
+    expect(cbuae.needs_confirmation).toBe(false);
+    expect(cbuae.reason).toContain("--pack cbuae-ai");
+  });
+
+  test("a UAE signal in the repo label evidences the CBUAE pack", () => {
+    const uae = findings({
+      scan: {
+        tool_version: "0.3.1",
+        started_at: "2026-07-25T00:00:00.000Z",
+        repo_label: "acme-dubai",
+        file_count: 10,
+        context_included: false,
+        detectors_run: [],
+      },
+    });
+    const cbuae = proposeScope(uae, frameworks()).frameworks.find((f) => f.id === "cbuae-ai")!;
+    expect(cbuae.applies).toBe(true);
+    expect(cbuae.basis).toBe("evidenced");
+    expect(cbuae.reason).toContain("acme-dubai");
+    expect(cbuae.needs_confirmation).toBe(false);
+  });
+
+  test("an explicit human 'yes' can add the CBUAE pack with no scan signal", () => {
+    const cbuae = proposeScope(findings(), frameworks({ "cbuae-ai": true })).frameworks.find(
+      (f) => f.id === "cbuae-ai",
+    )!;
+    expect(cbuae.applies).toBe(true);
+  });
+
+  test("a human 'no' removes the CBUAE pack", () => {
+    const uae = findings({
+      scan: {
+        tool_version: "0.3.1",
+        started_at: "2026-07-25T00:00:00.000Z",
+        repo_label: "acme-dubai",
+        file_count: 10,
+        context_included: false,
+        detectors_run: [],
+      },
+    });
+    const cbuae = proposeScope(uae, frameworks({ "cbuae-ai": false })).frameworks.find(
+      (f) => f.id === "cbuae-ai",
+    )!;
+    expect(cbuae.applies).toBe(false);
+  });
+
   test("a human 'no' can remove the GenAI guidelines from scope", () => {
     const denied = proposeScope(findings(), frameworks({ "sdaia-genai": false }));
     const genai = denied.frameworks.find((f) => f.id === "sdaia-genai")!;

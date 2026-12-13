@@ -35,8 +35,8 @@ function publishedPackages(): { name: string; path: string; json: Record<string,
 describe("every published package is installable by a stranger", () => {
   const pkgs = publishedPackages();
 
-  test("there are twelve of them, all @complyloop-scoped", () => {
-    expect(pkgs).toHaveLength(12);
+  test("there are fourteen of them, all @complyloop-scoped", () => {
+    expect(pkgs).toHaveLength(14);
     for (const p of pkgs) expect(p.name.startsWith("@complyloop/")).toBe(true);
   });
 
@@ -75,6 +75,7 @@ describe("every published package is installable by a stranger", () => {
     expect(filesOf("@complyloop/framework-pdpl-ksa")).toContain("controls");
     expect(filesOf("@complyloop/framework-pdpl-ir")).toContain("controls");
     expect(filesOf("@complyloop/framework-ndmo")).toContain("controls");
+    expect(filesOf("@complyloop/framework-cbuae-ai")).toContain("controls");
   });
 });
 
@@ -143,6 +144,8 @@ function getWorkspacePackage(pkgName: string): { path: string; json: any } {
     "@complyloop/framework-pdpl-ksa": "frameworks/pdpl-ksa",
     "@complyloop/framework-pdpl-ir": "frameworks/pdpl-ir",
     "@complyloop/framework-ndmo": "frameworks/ndmo",
+    "@complyloop/framework-cbuae-ai": "frameworks/cbuae-ai",
+    "@complyloop/generator": "generator",
     "@complyloop/cli": "cli",
   };
   const dir = pkgMap[pkgName];

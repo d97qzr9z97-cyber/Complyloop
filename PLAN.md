@@ -47,7 +47,7 @@ branch `feat/cli-ux-and-1.7-e2e` was merged to `main`, the public default branch
 > data and i18n string *contents*, not its look. See CLAUDE.md.
 
 Run `pnpm install`, then **`pnpm test && pnpm typecheck` before AND after every
-change** — 12 packages, ~635 tests, all must stay green (1 PDF test is opt-in via
+change** — 14 packages, ~658 tests, all must stay green (1 PDF test is opt-in via
 `RUN_PDF_TESTS=1`). Node ≥20, pnpm 9 via corepack. `MODEL.md` covers which model
 tier to build with.
 
@@ -497,7 +497,7 @@ relitigated, and so a reviewer can see they were chosen, not defaulted):
 
 **Still open — these genuinely need a human, and no delegation covers them:**
 
-- **Human compliance review of all five packs** → `status: reviewed`, watermark
+- **Human compliance review of all six packs** → `status: reviewed`, watermark
   off. **Blocking for any real client.** A self-audit can verify faithfulness
   to the sources (done) but cannot bless the judgement calls. Focus areas in §9.
 - **The control→artifact mapping** — authored here, named in no source
@@ -698,7 +698,7 @@ complyloop/
 │   ├── cli/                    # `complyloop` CLI — the only client-side artifact
 │   ├── detectors/              # GCC-specific detectors layered on the scan engine
 │   ├── frameworks/             # framework packs (SDAIA, SDAIA-GenAI, PDPL-KSA,
-│   │                           #  PDPL-IR, NDMO, CBUAE, PDPL-UAE, EUAIA)
+│   │                           #  PDPL-IR, NDMO, CBUAE; PDPL-UAE and EUAIA not built)
 │   ├── scoring/                # scoring engine: weights, gates, zones, roll-up
 │   ├── intake/                 # artifact-first questionnaire + answer ingestion
 │   ├── docanalysis/            # uploaded-document classification & rubric scoring
@@ -981,7 +981,17 @@ $25–60k engagement product.
   criterion citing the pack controls it encodes, all `status: draft` pending the
   §9 review.
 
-### 2.2 Evidence generator (`packages/generator`)
+### 2.2 Evidence generator (`packages/generator`) — **BUILT IN PART 2026-12-13**
+
+**As built:** a deterministic, zero-network draft generator. For each artifact
+type the selected pack requires it writes one Markdown DRAFT from the shipped
+artifact rubric's outline, with the controls the artifact closes, their citations
+quoted verbatim, a reviewer checklist, scan facts when a findings file is
+supplied, and a blank named-approver block. `complyloop evidence` exposes it.
+**Still open:** the model-driven draft→self-check→revise loop (needs an LLM) and
+the parallel authored Arabic version (needs a bilingual reviewer). The drafts are
+templates an owner completes; the plan above describes a generator that writes
+more of the prose itself. Do not describe the open half as done.
 
 - For each open `document` control: draft the artifact from its template outline +
   client facts (scan findings, intake answers) → self-check against the generation
@@ -1018,10 +1028,13 @@ Web UI in EN + AR. No self-serve billing yet — invoicing is manual.
 **Goal:** prove the framework-pack abstraction: adding a framework = authoring a pack
 + (maybe) a few detectors, with zero engine changes.
 
-- **3.1 CBUAE pack** from §2.2 sources: model-risk-management controls, board
-  accountability, third-party AI register. New detectors likely needed:
-  model-validation artifacts, champion/challenger patterns. Buyer: smaller UAE FIs
-  (exchange houses, finance companies, insurtechs).
+- **3.1 CBUAE pack — BUILT 2026-12-13** (`packages/frameworks/cbuae-ai`, 23
+  paragraph-cited controls from the 2021 Enabling Technologies guidelines:
+  materiality, governance, design, management/monitoring, ethics, customer
+  protection). Two controls map to shipped detectors (`no-kill-switch`,
+  `missing-disclosure`); the rest are document-evidenced. Buyer: smaller UAE FIs
+  (exchange houses, finance companies, insurtechs). The Feb-2026 guidance note is
+  still unarchived — if obtained it can add or supersede controls.
 - **3.2 PDPL-UAE pack** — heavy overlap with PDPL-KSA; factor shared controls into a
   `pdpl-common` base with per-jurisdiction overlays.
 - **3.3 Multi-framework reporting:** one scan, N scores ("71 CBUAE / 38 EU AI Act")
@@ -1058,7 +1071,7 @@ Web UI in EN + AR. No self-serve billing yet — invoicing is manual.
 ## 9. Suggested milestone order (checklist)
 
 - [x] 5A.2 Verify CBUAE deadline against primary text — DONE July 2026, see §2.2 (Art. 184: one year from entry into force ≈ mid-Sept 2026; law has no AI provisions — AI obligations are in the Feb 2026 guidance note)
-- [ ] 5A.1 CBUAE guidance-note checklist (parallel, non-blocking)
+- [x] 5A.1 CBUAE checklist — DONE 2026-12-13: shipped as the `cbuae-ai` pack (23 paragraph-cited controls, §3 3.92–3.114 of the in-force 2021 Enabling Technologies guidelines). The Feb-2026 note named in §2.2 was never retrievable; the pack cites the rulebook text that exists.
 - [x] 1.0 Monorepo + schemas + CI — DONE July 2026; pushed to private repo github.com/d97qzr9z97-cyber/Complyloop, CI green (pnpm workspace; §4 contracts as zod in `packages/shared` with 21 tests + JSON Schema export; 10-control cited SDAIA stub pack validating in `packages/frameworks/sdaia`; seeded-violation fixture skeleton; GitHub Actions CI)
 - [x] 1.1 Scanner decision — DONE July 2026: WRAP `@systima/comply` (full engine confirmed Apache 2.0 incl. scanners, call-chain tracer, classifier, 39-framework JSON knowledge file; no proprietary fencing). See `knowledge/notes/scanner-decision.md`
 - [x] 1.3a SDAIA sources archived + extraction notes — DONE (archive complete 2026-12-13; two founder-only items remain below): AI Ethics Principles (2025) PDF archived at `knowledge/sources/sdaia/ai-ethics-principles-v2.pdf`; document structure mapped (7 principles × 4 lifecycle stages: Plan and Design / Prepare Input Data / Build and Validate / Deploy and Monitor, + AI Risks 4-tier classification + Roles and Responsibilities); all 10 stub-pack citations replaced with verified section references. Also archived (see `knowledge/sources/sdaia/SOURCES.md`): AI Adoption Framework, Gen-AI Guidelines (government + public), PDPL official English text, PDPL controllers/processors guide. PDPL Implementing Regulations and the NDMO Standards were later downloaded, archived and shipped as `pdpl-ir` and `ndmo` packs. Remaining: the official self-assessment questionnaire (requires platform registration — founder task) and sector-regulator rulebooks

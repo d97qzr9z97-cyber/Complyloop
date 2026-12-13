@@ -67,7 +67,8 @@ export type AppliesWhen =
   | "always"
   | "processes_personal_data"
   | "uses_generative_ai"
-  | "handles_government_data";
+  | "handles_government_data"
+  | "operates_in_uae";
 
 export interface ScopeFrameworkInput {
   id: string;
@@ -103,6 +104,21 @@ function describeEvidence(categories: PersonalDataCategory[]): string {
  * still proposes the framework when this returns nothing. */
 const GENAI_FRAMEWORK_HINT =
   /openai|anthropic|gemini|google-ai|langchain|llamaindex|llama|mistral|cohere|bedrock|vertex|azure-openai|huggingface|transformers|ollama|vllm|genai/i;
+
+/** Signals that the repository serves the UAE rather than (only) Saudi Arabia.
+ * Deliberately narrow: a false positive would push a Saudi product into a
+ * foreign licensing framework, so the pack stays unproposed without one. */
+const UAE_HINT =
+  /(^|[^a-z])(uae|dubai|abu[ -]?dhabi|sharjah|emirates|me-central-1|centralbank\.ae)([^a-z]|$)/i;
+
+function uaeSignals(findings: FindingsFile): string[] {
+  const candidates = [
+    findings.scan.repo_label,
+    ...findings.systems.flatMap((s) => [s.label, ...s.entry_points]),
+    ...(findings.discovered?.endpoints ?? []).map((e) => e.path),
+  ];
+  return [...new Set(candidates.filter((c) => UAE_HINT.test(c)))];
+}
 
 function generativeSystems(findings: FindingsFile): string[] {
   const labels: string[] = [];
@@ -148,6 +164,22 @@ export function proposeScope(
         reason,
         evidence_categories: [],
         needs_confirmation: f.confirmed === undefined,
+      };
+    }
+    if (f.applies_when === "operates_in_uae") {
+      const signals = uaeSignals(findings);
+      const shown = signals.slice(0, 3).join(", ");
+      return {
+        id: f.id,
+        label: f.label,
+        applies: f.confirmed ?? signals.length > 0,
+        basis: signals.length > 0 ? ("evidenced" as const) : ("no_signals_found" as const),
+        reason:
+          signals.length > 0
+            ? `The scan found UAE signal(s): ${shown}${signals.length > 3 ? ", …" : ""}, so the CBUAE AI guidelines are proposed.`
+            : "This scan shows no UAE signal, so the CBUAE pack is not proposed. Select it explicitly with `complyloop score --pack cbuae-ai` if you serve UAE customers.",
+        evidence_categories: [],
+        needs_confirmation: false,
       };
     }
     if (f.applies_when === "handles_government_data") {

@@ -29,7 +29,8 @@ Arguments:
   findings    Path to the findings JSON file (default: .complyloop/findings.json)
 
 Options:
-  --pack          Framework pack path (repeat for multi-framework scoring)
+  --pack          Shipped pack id (sdaia, sdaia-genai, pdpl-ksa, pdpl-ir, ndmo, cbuae-ai)
+                  or a path; repeat for multi-framework scoring
   --intake        Path to the intake JSON file (answers)
   --intake-def    Custom intake definition file
   --documents     Path to the documents JSON file (confirmed held docs)
@@ -48,7 +49,7 @@ Arguments:
   findings    Path to the findings JSON file (default: .complyloop/findings.json)
 
 Options:
-  --pack          Framework pack path (default: SDAIA)
+  --pack          Shipped pack id or a path (default: SDAIA)
   --intake        Path to the intake JSON file (answers)
   --intake-def    Custom intake definition file
   --documents     Path to the documents JSON file (confirmed held docs)
@@ -78,6 +79,25 @@ Options:
   -h, --help  Show this help message
 `,
 
+  evidence: `complyloop evidence [findings] --pack <path> --client <name> --out <dir> --control <id> --plain
+
+Draft the documents a framework needs, from its artifact rubrics.
+
+Write one DRAFT per artifact the selected pack requires. Each draft names the
+controls it closes, quotes their citations, lists the sections to complete and
+carries a blank approval block — a named person must approve it before it
+counts as evidence. No model is used and nothing leaves the machine.
+
+Options:
+  --pack          Shipped pack id or a path (default: SDAIA)
+  --client        Client name written into each draft
+  --out           Output directory (default: .complyloop/evidence)
+  --control       Limit drafting to one control id (repeatable)
+  --plain         No banner or color
+
+Output: <out>/<artifact>.md per artifact, plus <out>/index.json.
+Example: complyloop evidence --pack pdpl-ir --client "Acme"`,
+
   report: `complyloop report [findings] --pack <path> --out <file> --format <fmt> --locale <lang> --plain
 
 Generate a full HTML/PDF report from a scan.
@@ -86,7 +106,8 @@ Arguments:
   findings    Path to the findings JSON file (default: .complyloop/findings.json)
 
 Options:
-  --pack          Framework pack path
+  --pack          Shipped pack id or a path
+  --pack=<id>     e.g. cbuae-ai, pdpl-ir, ndmo
   --intake        Path to the intake JSON file
   --intake-def    Custom intake definition file
   --documents     Path to the documents JSON file

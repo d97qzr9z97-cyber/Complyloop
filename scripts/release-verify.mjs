@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Release verification: pack all 9 publishable packages, install them into a
+// Release verification: pack all publishable packages, install them into a
 // fresh project, and prove the installed CLI runs. This is the check that
 // catches the distribution failure a unit test cannot see: the CLI tarball
-// depends on sibling packages, so installing it alone 404s until all 9 are
+// depends on sibling packages, so installing it alone 404s until they are
 // published. Run: `pnpm release:verify`.
 
 import { execFileSync } from "node:child_process";
@@ -20,6 +20,8 @@ const PACKAGES = [
   { name: "@complyloop/framework-pdpl-ksa", dir: "frameworks/pdpl-ksa" },
   { name: "@complyloop/framework-pdpl-ir", dir: "frameworks/pdpl-ir" },
   { name: "@complyloop/framework-ndmo", dir: "frameworks/ndmo" },
+  { name: "@complyloop/framework-cbuae-ai", dir: "frameworks/cbuae-ai" },
+  { name: "@complyloop/generator", dir: "generator" },
   { name: "@complyloop/scoring", dir: "scoring" },
   { name: "@complyloop/intake", dir: "intake" },
   { name: "@complyloop/docanalysis", dir: "docanalysis" },
@@ -89,7 +91,7 @@ async function main() {
     console.log(`   ${installedVersion}`);
 
     console.log("   checking per-command help in the packed build...");
-    for (const cmd of ["scan", "score", "plan", "certify", "report", "docs", "scope", "assist", "model"]) {
+    for (const cmd of ["scan", "score", "plan", "certify", "evidence", "report", "docs", "scope", "assist", "model"]) {
       const help = run(bin, [cmd, "--help"], projectDir);
       if (!help.includes(`complyloop ${cmd}`))
         throw new Error(`packed help for \`${cmd}\` did not render`);
@@ -105,7 +107,7 @@ async function main() {
     if (!scan.includes("findings file:")) throw new Error("scan did not write a findings file");
     console.log("   scan wrote its findings file");
 
-    console.log("5. Running the installed `complyloop score`, `plan`, `certify`, and `report`...");
+    console.log("5. Running the installed `complyloop score`, `plan`, `certify`, `evidence`, and `report`...");
     const score = run(bin, ["score"], fixture);
     if (!score.includes("readiness")) throw new Error("score did not produce a readiness result");
     const plan = run(bin, ["plan"], fixture);
@@ -113,9 +115,15 @@ async function main() {
     const certify = JSON.parse(run(bin, ["certify", "--json"], fixture));
     if (!Array.isArray(certify.steps) || certify.steps.length < 8)
       throw new Error("certify did not produce the external roadmap");
+    // A shipped pack must be scoreable by id, and the generator must draft from
+    // the shipped rubrics — both are distribution-visible surfaces.
+    const cbuae = run(bin, ["score", "--pack", "cbuae-ai", "--plain"], fixture);
+    if (!cbuae.includes("cbuae-ai@")) throw new Error("--pack cbuae-ai did not score by id");
+    const evidence = run(bin, ["evidence", "--pack", "pdpl-ir", "--plain"], fixture);
+    if (!evidence.includes("DRAFT")) throw new Error("evidence did not mark its drafts");
     const report = run(bin, ["report"], fixture);
     if (!report.includes("html:")) throw new Error("report did not write an HTML report");
-    console.log("   score, plan, certify, and report all ran");
+    console.log("   score, plan, certify, evidence, and report all ran");
 
     console.log("6. Loading the packaged knowledge base (review notes) from dist...");
     const knowledgeScript = `
