@@ -21,7 +21,7 @@ disclaimer until a qualified reviewer signs them off.
 | Check | Result |
 |---|---|
 | `pnpm typecheck` | all 14 packages pass |
-| `pnpm test` | **658 passed, 2 skipped** (opt-in PDF + live-model tests) |
+| `pnpm test` | **661 passed, 2 skipped** (opt-in PDF + live-model tests) |
 | `pnpm build` | all packages compile |
 | `pnpm audit` | **0 vulnerabilities** |
 | `pnpm release:verify` | all 14 packages pack, install fresh, and run |

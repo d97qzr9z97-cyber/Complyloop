@@ -1,9 +1,13 @@
 # CBUAE Provisional Scoping Checklist
 
 **Status:** research note only; not a CBUAE rulebook, supervisory interpretation,
-or compliance checklist
+or compliance checklist. The AI pack it scoped now ships — see
+`packages/frameworks/cbuae-ai` (23 paragraph-cited controls from the in-force 2021
+Enabling Technologies guidelines). This worksheet remains the map of the law's
+perimeter anchors, not the control source.
 
-**Source:** `knowledge/sources/cbuae/federal-decree-law-6-2025-central-bank.pdf`
+**Sources:** `knowledge/sources/cbuae/federal-decree-law-6-2025-central-bank.pdf`
+and `knowledge/sources/cbuae/enabling-technologies-guidelines-2021.pdf`
 
 ## What the Archived Law Supports
 
@@ -40,6 +44,6 @@ document only as a scoping worksheet.
 
 ## Demo Position
 
-The investor demo may show that ComplyLoop can turn a jurisdictional source
-into a versioned evidence checklist. It must not show a CBUAE score or claim that
-this provisional checklist is a CBUAE-approved assessment.
+The investor demo may show a `cbuae-ai` readiness score, marked methodology DRAFT
+exactly like every other pack. It must never present that score, or this
+worksheet, as a CBUAE-approved assessment.

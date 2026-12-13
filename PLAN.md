@@ -47,7 +47,7 @@ branch `feat/cli-ux-and-1.7-e2e` was merged to `main`, the public default branch
 > data and i18n string *contents*, not its look. See CLAUDE.md.
 
 Run `pnpm install`, then **`pnpm test && pnpm typecheck` before AND after every
-change** — 14 packages, ~658 tests, all must stay green (1 PDF test is opt-in via
+change** — 14 packages, ~661 tests, all must stay green (1 PDF test is opt-in via
 `RUN_PDF_TESTS=1`). Node ≥20, pnpm 9 via corepack. `MODEL.md` covers which model
 tier to build with.
 
@@ -640,7 +640,8 @@ the pack schema must make adding it cheap.
 
 | Source | What it provides | Where |
 |---|---|---|
-| **CBUAE Guidance on AI** (Feb 2026 guidance note) | Controls for all licensed UAE financial institutions: governance, model risk management, oversight, third-party AI. The spine of the CBUAE pack. | `https://www.centralbank.ae` → rulebook (`rulebook.centralbank.ae`) |
+| **CBUAE Guidance on AI** (Feb 2026 guidance note) | Controls for all licensed UAE financial institutions: governance, model risk management, oversight, third-party AI. Named as the intended spine — **not retrieved** (no archived copy after repeated attempts). | `https://www.centralbank.ae` → rulebook (`rulebook.centralbank.ae`) |
+| **CBUAE Enabling Technologies guidelines** (15 Nov 2021, in force) | Section 3, Big Data Analytics and AI, paragraphs 3.92–3.114: materiality, governance, design, management/monitoring, ethics and customer protection. **Shipped** as the `cbuae-ai` pack. | https://rulebook.centralbank.ae/sites/default/files/en_net_file_store/CBUAE_EN_2413_VER1.pdf |
 | **UAE PDPL** (Federal Decree-Law 45/2021) + Executive Regulations | Personal-data controls. | UAE Legislation portal / `https://u.ae` |
 | **UAE Charter for the Development & Use of AI** + national AI Ethics Principles | National AI principles the self-assessment tools grade against. | `https://ai.gov.ae` |
 | **UAE AI Ethics Self-Assessment Tool** (AI Office + Digital Dubai variant, beta) | Voluntary, non-binding questionnaire scoring fairness/accountability/transparency/explainability. Mirror its question structure in the UAE intake, exactly as with SDAIA's tool. | `https://ai.gov.ae/aiethics-self-assessment/`, `https://www.digitaldubai.ae/self-assessment` |
@@ -656,9 +657,9 @@ law). Archived at `knowledge/sources/cbuae/federal-decree-law-6-2025-central-ban
 - **Sanctions article:** administrative fines on a violating LFI up to **AED 1,000,000,000**,
   plus base-rate penalties, 10× funds involved, and personal fines on Authorized Individuals.
 - **Critical nuance:** the law itself contains **no AI provisions**. The Art. 184 deadline
-  covers reconciliation with the law generally; AI obligations come from the Feb 2026
-  guidance note (a supervisory/examination expectation backed by the same sanctions
-  machinery). Pitch precisely: "Art. 184 reconciliation is due September; the AI guidance
+  covers reconciliation with the law generally; the AI obligations currently shipped
+  are the in-force 2021 Enabling Technologies guidelines (§3 AI). The Feb 2026 guidance
+  note remains unarchived; when obtained it can add or supersede controls. Pitch precisely: "Art. 184 reconciliation is due September; the AI guidance
   note is what examiners test your governance against." Never claim a statutory
   "AI compliance deadline" — vendor blogs overstating this will be corrected by
   clients' lawyers; precision is the differentiator.
@@ -1009,7 +1010,11 @@ more of the prose itself. Do not describe the open half as done.
   kill-switch flags): generate patch files/PR descriptions the client applies.
   Start with the 3 highest-frequency detectors only.
 
-### 2.4 Minimal platform (`apps/platform`)
+### 2.4 Minimal platform (`apps/platform`) — **NOT BUILT**
+
+Status 2026-12-13: no `apps/` tree exists. The CLI is the whole client-side
+surface. The scope below stands; it is an application build, not a pack or
+engine change, and nothing in the current repo claims otherwise.
 
 Only what engagements need: authenticated findings-file upload, document vault,
 intake as a web form, assessment history with score chart, report download.
@@ -1035,14 +1040,21 @@ Web UI in EN + AR. No self-serve billing yet — invoicing is manual.
   `missing-disclosure`); the rest are document-evidenced. Buyer: smaller UAE FIs
   (exchange houses, finance companies, insurtechs). The Feb-2026 guidance note is
   still unarchived — if obtained it can add or supersede controls.
-- **3.2 PDPL-UAE pack** — heavy overlap with PDPL-KSA; factor shared controls into a
-  `pdpl-common` base with per-jurisdiction overlays.
+- **3.2 PDPL-UAE pack — BLOCKED on source (2026-12-13).** Heavy overlap with
+  PDPL-KSA; the plan is to factor shared controls into a `pdpl-common` base with
+  per-jurisdiction overlays. Not built because uaelegislation.gov.ae refused the
+  request (HTTP 403) and no official English text is archived in this repo. A pack
+  must not cite a law nobody here has read — obtain the text first.
 - **3.3 Multi-framework reporting:** one scan, N scores ("71 CBUAE / 38 EU AI Act")
   — the cross-sell screen. **ENGINE DONE (2026-11-05)** — see §9: `scoreMulti()`
   and `complyloop score --pack a --pack b` produce `MultiAssessment` (per-framework
   scores + one deduplicated action plan). Only the renderer is outstanding.
-- **3.4 EU AI Act pack**, seeded from systima-ai's article mappings. Lowest priority:
-  most crowded space; exists mainly to serve GCC companies selling into the EU.
+- **3.4 EU AI Act pack — BLOCKED on source (2026-12-13).** Lowest priority: most
+  crowded space; exists mainly to serve GCC companies selling into the EU. EUR-Lex
+  returned a bot challenge (HTTP 202 with an empty body) for both the HTML and PDF
+  of Regulation (EU) 2024/1689, so the official text is not archived and no pack can
+  ship without unauthorised secondary sources. Retrieve the OJ text, then seed the
+  pack from it and systima-ai's article mappings.
 - **3.5 Continuous regulatory watch:** a recurring job that checks source URLs for
   document changes and opens a "pack update needed" issue. The Saudi AI law
   (expected ~2027) lands as `sdaia-ai-law@vX` — a new pack, not a rewrite.
