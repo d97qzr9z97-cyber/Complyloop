@@ -1,15 +1,15 @@
 # Market-Readiness Status
 
-_Last verified: 2026-12-13 (branch `feat/endpoint-coverage-and-live-model`)_
+_Last verified: 2026-12-13 (branch `feat/genai-pdpl-ir-ndmo-certify`)_
 
 ## Verdict
 
-**Open-source public-repo release: READY — v0.2.1 (Apache-2.0, free).**
+**Open-source public-repo release: READY — v0.3.0 (Apache-2.0, free).**
 **Commercial "certified compliance product" positioning: still blocked** on a
 qualified compliance sign-off, which is a human/legal gate rather than a code
 defect.
 
-The CLI is functional, deterministic, installable as a 9-package npm set, and
+The CLI is functional, deterministic, installable as a 12-package npm set, and
 honest about its draft methodology. It now includes an application-endpoint
 inventory and a prioritized **action plan** for small businesses. For a free
 open-source GitHub release the remaining items are optional npm publishing and
@@ -20,14 +20,14 @@ disclaimer until a qualified reviewer signs them off.
 
 | Check | Result |
 |---|---|
-| `pnpm typecheck` | all 9 packages pass |
-| `pnpm test` | **594 passed, 2 skipped** (opt-in PDF + live-model tests) |
+| `pnpm typecheck` | all 12 packages pass |
+| `pnpm test` | **635 passed, 2 skipped** (opt-in PDF + live-model tests) |
 | `pnpm build` | all packages compile |
 | `pnpm audit` | **0 vulnerabilities** |
-| `pnpm release:verify` | all 9 packages pack, install fresh, and run |
-| Packed `complyloop --version` | `0.2.1`, matches `package.json` |
+| `pnpm release:verify` | all 12 packages pack, install fresh, and run |
+| Packed `complyloop --version` | `0.3.0`, matches `package.json` |
 | Packed `--help` | every command renders its help page |
-| Packed `scan` / `score` / `plan` / `report` | all run on `e2e/fixtures/acme-fintech` |
+| Packed `scan` / `score` / `plan` / `certify` / `report` | all run on `e2e/fixtures/acme-fintech` |
 | Packed knowledge base | loads the shipped review notes from `dist` |
 
 ## What this release adds
@@ -49,20 +49,31 @@ disclaimer until a qualified reviewer signs them off.
   reliable document judge we tested. Qwen3 1.7B Q4_K_M (1.28 GB) was evaluated
   and rejected for shipping: 0/11 criteria vs 6/11 for the 4B on the fixture
   impact assessment. Low-hardware users use the deterministic lexical judge.
-- **Version:** all 9 packages bumped to `0.2.1`.
+- **Three new cited packs:** SDAIA Generative AI Guidelines (`sdaia-genai`, 12
+  controls from Appendix 2), the PDPL Implementing Regulations (`pdpl-ir`, 22
+  article-cited controls), and the NDMO Standards (`ndmo`, 20 specifications
+  across the Data Classification and Personal Data Protection domains). The
+  Implementing Regulation and NDMO PDFs were previously refused downloads and
+  are now archived and verified.
+- **`complyloop certify`:** a deterministic, data-driven roadmap of every
+  authority a Saudi AI product hits, with the evidence each expects, the
+  ComplyLoop coverage status, and an honest list of what only an external body
+  can issue. Supports `--json`.
+- **Version:** all 12 packages bumped to `0.3.0`.
 
 ## Remaining blockers (not code)
 
-1. **Qualified compliance sign-off (only if claiming certification).** Both
-   packs are `status: "draft"`: SDAIA (75 controls) and PDPL-KSA (26 controls),
-   including the control→artifact mapping. A qualified reviewer must sign off
-   before `status: "reviewed"`. Do not flip it as a code change. For the
-   open-source release the draft watermark and disclaimers stay in place.
+1. **Qualified compliance sign-off (only if claiming certification).** All
+   five packs are `status: "draft"`: SDAIA (75 controls), SDAIA GenAI (12),
+   PDPL-KSA (26), PDPL-IR (22) and NDMO (20), including the control→artifact
+   mapping. A qualified reviewer must sign off before `status: "reviewed"`. Do
+   not flip it as a code change. For the open-source release the draft watermark
+   and disclaimers stay in place.
 2. **Licence:** resolved — Apache-2.0 (`LICENSE`, `NOTICE`, and the `license`
    field in every publishable package).
-3. **Public visibility:** resolved — the GitHub repository is public; `v0.1.0`
-   and `v0.2.0` are published and this branch prepares `v0.2.1`.
-4. **npm publishing (optional):** all 9 packages must be published for
+3. **Public visibility:** resolved — the GitHub repository is public; `v0.1.0`,
+   `v0.2.0` and `v0.2.1` are published and this branch prepares `v0.3.0`.
+4. **npm publishing (optional):** all 12 packages must be published for
    `npx @complyloop/cli`; this needs credentials and permission to publish the
    `@complyloop` scope (see `RELEASE.md`). Cloning the repo works without it.
 5. **Regulatory source redistribution:** `knowledge/sources/` archives the

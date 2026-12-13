@@ -95,8 +95,9 @@ describe("runWizard — the no-args guided flow", () => {
   test("scan → score → decline report stops after the scorecard", async () => {
     const dir = await tmpDir();
     const opts = base(dir);
-    // scan? y · score? y · PDPL applies? y · framework (Enter=1) · report? n
-    await runWizard({ ...opts, rl: scriptedRl(["y", "y", "y", "", "n"]) });
+    // scan? y · score? y · GenAI? y · PDPL-IR? y · PDPL? y · NDMO? y
+    // · framework (Enter=1) · report? n
+    await runWizard({ ...opts, rl: scriptedRl(["y", "y", "y", "y", "y", "y", "", "n"]) });
 
     expect(existsSync(opts.findingsPath)).toBe(true);
     const text = printed();
@@ -111,8 +112,9 @@ describe("runWizard — the no-args guided flow", () => {
     const findingsPath = await seedFindings(dir);
     const before = await readFile(findingsPath, "utf-8");
 
-    // re-scan? n → score? y · PDPL applies? y · framework (Enter=1) · report? n
-    const rl = scriptedRl(["n", "y", "y", "", "n"]);
+    // re-scan? n → score? y · GenAI? y · PDPL-IR? y · PDPL? y · NDMO? y
+    // · framework (Enter=1) · report? n
+    const rl = scriptedRl(["n", "y", "y", "y", "y", "y", "", "n"]);
     await runWizard({ ...base(dir), rl });
 
     expect(rl.prompts[0]).toContain("Found an existing scan");
@@ -124,10 +126,11 @@ describe("runWizard — the no-args guided flow", () => {
   test("full flow generates a report and opens it when confirmed", async () => {
     const dir = await tmpDir();
     const opened: string[] = [];
-    // scan? y · score? y · PDPL applies? y · framework (Enter=1) · intake? n · report? y · open? y
+    // scan? y · score? y · GenAI? y · PDPL-IR? y · PDPL? y · NDMO? y
+    // · framework (Enter=1) · intake? n · report? y · open? y
     await runWizard({
       ...base(dir),
-      rl: scriptedRl(["y", "y", "y", "", "n", "y", "y"]),
+      rl: scriptedRl(["y", "y", "y", "y", "y", "y", "", "n", "y", "y"]),
       openFile: (p) => opened.push(p),
     });
 
@@ -141,10 +144,11 @@ describe("runWizard — the no-args guided flow", () => {
   test("declining the open prompt still leaves the report on disk", async () => {
     const dir = await tmpDir();
     const opened: string[] = [];
-    // scan? y · score? y · PDPL applies? y · framework (Enter=1) · intake? n · report? y · open? n
+    // scan? y · score? y · GenAI? y · PDPL-IR? y · PDPL? y · NDMO? y
+    // · framework (Enter=1) · intake? n · report? y · open? n
     await runWizard({
       ...base(dir),
-      rl: scriptedRl(["y", "y", "y", "", "n", "y", "n"]),
+      rl: scriptedRl(["y", "y", "y", "y", "y", "y", "", "n", "y", "n"]),
       openFile: (p) => opened.push(p),
     });
 
@@ -180,11 +184,11 @@ describe("runWizard — the no-args guided flow", () => {
     const dir = await tmpDir();
     const opened: string[] = [];
     await runWizard({
-      // scan · score · PDPL applies · framework · questionnaire(n) · intake(n)
-      // · report · open — the questionnaire is declined explicitly here so this
-      // test stays about the flow reaching the end, not about the questions.
+      // scan · score · GenAI · PDPL-IR · PDPL · NDMO · framework · questionnaire(n)
+      // · intake(n) · report · open — the questionnaire is declined explicitly
+      // here so this test stays about the flow reaching the end, not the questions.
       ...base(dir),
-      rl: scriptedRl(["", "", "", "", "n", "", "", ""]),
+      rl: scriptedRl(["", "", "", "", "", "", "", "n", "", "", ""]),
       openFile: (p) => opened.push(p),
     });
 
@@ -259,22 +263,26 @@ describe("runWizard — framework picker (reaches every shipped pack, not just S
   test("lists every shipped framework and defaults to the first (SDAIA) on Enter", async () => {
     const dir = await tmpDir();
     const opts = base(dir);
-    const rl = scriptedRl(["y", "y", "y", "", "n"]);
+    const rl = scriptedRl(["y", "y", "y", "y", "y", "y", "", "n"]);
     await runWizard({ ...opts, rl });
     // located by content, not index — the picker's position in the flow has
     // moved once already (it now follows the scan so it can be scope-informed)
     const pick = rl.prompts.find((p) => p.includes("Which framework?"));
     expect(pick).toBeDefined();
     expect(pick).toContain("SDAIA AI Ethics");
+    expect(pick).toContain("PDPL Implementing Regulations");
     expect(pick).toContain("PDPL-KSA");
     expect(printed()).toContain("Scored against SDAIA AI Ethics Principles (2025).");
   });
 
-  test("selecting \"2\" scores against PDPL-KSA instead", async () => {
+  test("selecting \"4\" scores against PDPL-KSA instead", async () => {
     const dir = await tmpDir();
     const opts = base(dir);
-    // scan? y · score? y · PDPL applies? y · framework 2 (PDPL-KSA) · report? n
-    await runWizard({ ...opts, rl: scriptedRl(["y", "y", "y", "2", "n"]) });
+    // scan? y · score? y · GenAI? y · PDPL-IR? y · PDPL? y · NDMO? y
+    // · framework 4 (PDPL-KSA) · report? n. Order: SDAIA, GenAI, PDPL-IR, PDPL-KSA — the Regulation sits
+    // next to the Law it implements, so the index is asserted deliberately
+    // rather than inferred from a label match alone.
+    await runWizard({ ...opts, rl: scriptedRl(["y", "y", "y", "y", "y", "y", "4", "n"]) });
     const text = printed();
     expect(text).toContain("Scored against PDPL-KSA — Personal Data Protection Law.");
     expect(text).toContain("pdpl-ksa@");
@@ -283,7 +291,7 @@ describe("runWizard — framework picker (reaches every shipped pack, not just S
   test("an unrecognized choice falls back to the first framework without crashing", async () => {
     const dir = await tmpDir();
     const opts = base(dir);
-    await runWizard({ ...opts, rl: scriptedRl(["y", "y", "y", "nope", "n"]) });
+    await runWizard({ ...opts, rl: scriptedRl(["y", "y", "y", "y", "y", "y", "nope", "n"]) });
     const text = printed();
     expect(text).toContain("unrecognized choice");
     expect(text).toContain("Scored against SDAIA AI Ethics Principles (2025).");

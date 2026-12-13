@@ -69,6 +69,7 @@ The lower-level commands, once installed as a binary:
 complyloop scan .           # writes .complyloop/findings.json — gitignore this
 complyloop score            # readiness scorecard
 complyloop plan             # prioritized to-do list: code, endpoints, documents, process
+complyloop certify          # the full Saudi operating/certification path and what is external
 complyloop docs <file...>   # read compliance documents against their rubric
 complyloop report           # full HTML/PDF report (EN + AR)
 ```
@@ -112,7 +113,10 @@ tells you what it still needs, rather than reporting a zero it has not earned.
 | `shared` | zod data contracts (PLAN §4) — everything hangs off these |
 | `detectors` | 8 GCC-specific detectors + AI/HTTP-gateway, personal-data, document and endpoint/API-route inventory |
 | `frameworks/sdaia` | **75 cited controls** — all of Annexure C of the AI Ethics Principles |
+| `frameworks/sdaia-genai` | **12 cited controls** — the Appendix 2 GenAI checklist |
 | `frameworks/pdpl-ksa` | **26 Article-cited controls** (PDPL Articles 4–41) |
+| `frameworks/pdpl-ir` | **22 Article-cited controls** — the PDPL Implementing Regulations |
+| `frameworks/ndmo` | **20 specification-cited controls** — NDMO data classification + PDP domains |
 | `scoring` | pure deterministic `score()` — no clock, no LLM, no randomness |
 | `intake` | artifact-first questionnaire (~9 questions, not 58) |
 | `docanalysis` | document adequacy: classify → rubric → per-control verdict with quoted spans |
@@ -126,13 +130,15 @@ together.
 ## Status, honestly
 
 Phase 1 is complete and green. The source is released under **Apache-2.0**
-(see [LICENSE](LICENSE) and [NOTICE](NOTICE)). **Both framework packs are
+(see [LICENSE](LICENSE) and [NOTICE](NOTICE)). **All five framework packs are
 `status: draft`** and every report they produce carries a "methodology DRAFT"
 watermark — they have not been signed off by a qualified compliance reviewer,
 which is blocking for any real client. See PLAN §0.6.
 
 Not published to npm yet. Not yet built: the evidence generator (§6 2.2), the web
-platform, and the CBUAE / PDPL-UAE / EU AI Act packs.
+platform, and the CBUAE / PDPL-UAE / EU AI Act packs. Sector-regulator packs
+(SAMA/CMA/CITC/MOH/NHIC) are named as gaps rather than invented; `complyloop
+certify` states that explicitly.
 
 For an investor-safe walkthrough, see
 [`knowledge/review/investor-demo.md`](knowledge/review/investor-demo.md) and the
@@ -158,16 +164,16 @@ pnpm test        # all packages
 pnpm typecheck
 pnpm build       # compile every package to dist/
 pnpm schemas:export                              # JSON Schemas from the zod contracts
-pnpm release:verify                              # pack all 9 packages, install them fresh, run the CLI
+pnpm release:verify                              # pack all 12 packages, install them fresh, run the CLI
 pnpm --filter @complyloop/docanalysis eval       # judge accuracy against the graded corpus
 ```
 
 Release/publishing steps and the human compliance gate are in
 [RELEASE.md](RELEASE.md). `pnpm release:verify` is the gate that proves the
 multi-package install works; a single CLI tarball is not installable until the
-eight support packages are published.
+eleven support packages are published.
 
-`pnpm test && pnpm typecheck` must be green before **and** after every change — all 9
+`pnpm test && pnpm typecheck` must be green before **and** after every change — all 12
 packages. One PDF test is opt-in behind `RUN_PDF_TESTS=1` to avoid a 300 MB Chromium
 download in the default suite.
 

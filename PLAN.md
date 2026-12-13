@@ -47,7 +47,7 @@ branch `feat/cli-ux-and-1.7-e2e` was merged to `main`, the public default branch
 > data and i18n string *contents*, not its look. See CLAUDE.md.
 
 Run `pnpm install`, then **`pnpm test && pnpm typecheck` before AND after every
-change** — 9 packages, ~385 tests, all must stay green (1 PDF test is opt-in via
+change** — 12 packages, ~635 tests, all must stay green (1 PDF test is opt-in via
 `RUN_PDF_TESTS=1`). Node ≥20, pnpm 9 via corepack. `MODEL.md` covers which model
 tier to build with.
 
@@ -497,7 +497,7 @@ relitigated, and so a reviewer can see they were chosen, not defaulted):
 
 **Still open — these genuinely need a human, and no delegation covers them:**
 
-- **Human compliance review of both packs** → `status: reviewed`, watermark
+- **Human compliance review of all five packs** → `status: reviewed`, watermark
   off. **Blocking for any real client.** A self-audit can verify faithfulness
   to the sources (done) but cannot bless the judgement calls. Focus areas in §9.
 - **The control→artifact mapping** — authored here, named in no source
@@ -509,8 +509,9 @@ relitigated, and so a reviewer can see they were chosen, not defaulted):
   bundle is a convenience or the default.
 - **Founder-only data:** register on dgp.sdaia.gov.sa and capture the official
   self-assessment question set (largely de-risked — Annexure C is the shipped
-  pack); obtain the PDPL Implementing Regulations (download refused) and the
-  NDMO standards. This is the last unfinished Phase-1 milestone (§9, 1.3a).
+  pack). The PDPL Implementing Regulations and the NDMO Standards are now
+  archived and shipped as packs; sector-regulator rulebooks and the PDPL
+  transfer/registration rules that require registration remain founder work.
 
 ## 1. Product summary
 
@@ -627,8 +628,8 @@ so the rubric is reproducible even if URLs die.
 | **AI Adoption Framework** (Sept 2024) | 4 maturity levels; useful for score calibration and report language. | `https://sdaia.gov.sa/en/SDAIA/about/Files/AIAdoptionFramework.pdf` |
 | **AI Ethics Self-Assessment tool** | The official questionnaire on the National Data Governance Platform. Its question list defines what evidence SDAIA actually asks for — mirror its structure in the intake module. Requires registration; capture the question set manually. | `https://dgp.sdaia.gov.sa` → services → AI Ethics Assessment |
 | **Generative AI Guidelines** (2024, one for government, one for public) | Gen-AI-specific controls (disclosure, acceptable use, data handling). | sdaia.gov.sa publications page |
-| **PDPL + Implementing Regulations** | Personal-data controls that AI systems inherit (lawful basis, cross-border transfer, breach notification). Enforced by SDAIA; fines up to SAR 5M. | `https://sdaia.gov.sa` and `https://dgp.sdaia.gov.sa` (PDPL self-assessment service) |
-| **NDMO Data Governance standards** | Data classification/quality standards government entities and their vendors must meet; AI systems inherit them. | National Data Management Office publications via sdaia.gov.sa |
+| **PDPL + Implementing Regulations** | Personal-data controls that AI systems inherit (lawful basis, cross-border transfer, breach notification, 30-day rights clock, DPIA, RoPA, 72-hour breach report). Enforced by SDAIA; fines up to SAR 5M. Both instruments are archived and shipped as cited packs. | `https://sdaia.gov.sa` and `https://dgp.sdaia.gov.sa` (PDPL self-assessment service) |
+| **NDMO Data Management and PDP Standards** (v1.5) | Data classification (Top Secret/Secret/Confidential/Public) and personal-data protection standards that public entities and government-data partners must meet. The DC and PDP domains ship as a pack; the other 13 domains are named as a gap. | `https://sdaia.gov.sa/en/SDAIA/about/Documents/DataManagementPersonalDataProtectionStandards.pdf` |
 
 Secondary/context sources (not citable as controls, useful for interpretation):
 law-firm client alerts on PDPL enforcement, the SDAIA accreditation scheme pages, and
@@ -696,7 +697,8 @@ complyloop/
 ├── packages/
 │   ├── cli/                    # `complyloop` CLI — the only client-side artifact
 │   ├── detectors/              # GCC-specific detectors layered on the scan engine
-│   ├── frameworks/             # framework packs (SDAIA, PDPL-KSA, CBUAE, PDPL-UAE, EUAIA)
+│   ├── frameworks/             # framework packs (SDAIA, SDAIA-GenAI, PDPL-KSA,
+│   │                           #  PDPL-IR, NDMO, CBUAE, PDPL-UAE, EUAIA)
 │   ├── scoring/                # scoring engine: weights, gates, zones, roll-up
 │   ├── intake/                 # artifact-first questionnaire + answer ingestion
 │   ├── docanalysis/            # uploaded-document classification & rubric scoring
@@ -1059,7 +1061,7 @@ Web UI in EN + AR. No self-serve billing yet — invoicing is manual.
 - [ ] 5A.1 CBUAE guidance-note checklist (parallel, non-blocking)
 - [x] 1.0 Monorepo + schemas + CI — DONE July 2026; pushed to private repo github.com/d97qzr9z97-cyber/Complyloop, CI green (pnpm workspace; §4 contracts as zod in `packages/shared` with 21 tests + JSON Schema export; 10-control cited SDAIA stub pack validating in `packages/frameworks/sdaia`; seeded-violation fixture skeleton; GitHub Actions CI)
 - [x] 1.1 Scanner decision — DONE July 2026: WRAP `@systima/comply` (full engine confirmed Apache 2.0 incl. scanners, call-chain tracer, classifier, 39-framework JSON knowledge file; no proprietary fencing). See `knowledge/notes/scanner-decision.md`
-- [ ] 1.3a SDAIA sources archived + extraction notes — IN PROGRESS July 2026: AI Ethics Principles (2025) PDF archived at `knowledge/sources/sdaia/ai-ethics-principles-v2.pdf`; document structure mapped (7 principles × 4 lifecycle stages: Plan and Design / Prepare Input Data / Build and Validate / Deploy and Monitor, + AI Risks 4-tier classification + Roles and Responsibilities); all 10 stub-pack citations replaced with verified section references. Also archived (see `knowledge/sources/sdaia/SOURCES.md`): AI Adoption Framework, Gen-AI Guidelines (government + public), PDPL official English text, PDPL controllers/processors guide. Remaining: PDPL Implementing Regulations (download refused — obtain via SDAIA/NDMO channels), NDMO standards, and the official self-assessment questionnaire (requires platform registration — founder task)
+- [ ] 1.3a SDAIA sources archived + extraction notes — IN PROGRESS July 2026: AI Ethics Principles (2025) PDF archived at `knowledge/sources/sdaia/ai-ethics-principles-v2.pdf`; document structure mapped (7 principles × 4 lifecycle stages: Plan and Design / Prepare Input Data / Build and Validate / Deploy and Monitor, + AI Risks 4-tier classification + Roles and Responsibilities); all 10 stub-pack citations replaced with verified section references. Also archived (see `knowledge/sources/sdaia/SOURCES.md`): AI Adoption Framework, Gen-AI Guidelines (government + public), PDPL official English text, PDPL controllers/processors guide. PDPL Implementing Regulations and the NDMO Standards were later downloaded, archived and shipped as `pdpl-ir` and `ndmo` packs. Remaining: the official self-assessment questionnaire (requires platform registration — founder task) and sector-regulator rulebooks
 - [x] 1.2 First 4 detectors — DONE July 2026: `packages/detectors` (engine-agnostic; consumes a ScanContext of files + AI call sites, so the CLI feeds it from @systima/comply behind the translator). 15 tests incl. negative/precision cases + fixture run. Note: fixture sources must not contain comments naming their own violations — detector heuristics read nearby text (fixed in score.ts)
 - [x] 1.3b SDAIA pack draft — DONE July 2026: all **75** Annexure C checklist questions (PD.1-28, PID.1-14, BV.1-13, DM.1-20) as cited controls, generated by `packages/frameworks/sdaia/build-checklist-pack.py`. Adds `lifecycle_stage` and `third_party_binding` to the Control schema. Pack version 2025.2; old 12-control stub deleted and every reference repointed. Intake definition (53 questions) is generated from the same source so the two cannot drift.
       **Extraction warning:** transcribe from the rendered PDF pages, NOT pdftotext — column offsets shift between pages, which silently dropped the entire PID phase (14 questions) and mis-assigned principles in three separate attempts.

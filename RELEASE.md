@@ -1,6 +1,6 @@
 # Release Process
 
-ComplyLoop ships as **9 publishable npm packages**. All 9 must be published
+ComplyLoop ships as **12 publishable npm packages**. All 12 must be published
 before `npx @complyloop/cli` works, because the CLI depends on the other eight.
 
 ## Preconditions
@@ -9,7 +9,7 @@ before `npx @complyloop/cli` works, because the CLI depends on the other eight.
 - `npm login` with publish rights to the `@complyloop` scope.
 - `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm test` and
   `pnpm audit` all pass.
-- `pnpm release:verify` passes. It packs all 9 packages, installs the tarballs
+- `pnpm release:verify` passes. It packs all 12 packages, installs the tarballs
   into a fresh project, checks every `--help` page, and runs the installed
   `complyloop scan`, `score`, `plan`, and `report` on the fixture. A single CLI
   tarball alone is **not** installable before the sibling packages are
@@ -43,7 +43,8 @@ for pkg in shared detectors framework-sdaia framework-pdpl-ksa scoring intake do
 done
 ```
 
-`framework-sdaia` and `framework-pdpl-ksa` live under `packages/frameworks/`;
+`framework-sdaia`, `framework-sdaia-genai`, `framework-pdpl-ksa`,
+`framework-pdpl-ir` and `framework-ndmo` live under `packages/frameworks/`;
 the filter names above are the package names, not directory names.
 
 ## Verify the published set
@@ -53,13 +54,14 @@ npx @complyloop/cli --version
 npx @complyloop/cli scan .
 ```
 
-If the install reports 404s for `@complyloop/*`, one or more of the eight
+If the install reports 404s for `@complyloop/*`, one or more of the eleven
 support packages was not published, or was published with
 `publishConfig.access` not set to `public`.
 
 ## Human compliance gate
 
-Both framework packs are `status: "draft"` in their control data. They must
+All five framework packs (SDAIA, SDAIA-GenAI, PDPL-KSA, PDPL-IR, NDMO) are
+`status: "draft"` in their control data. They must
 remain `draft` until a qualified compliance reviewer has reviewed and signed
 off the methodology and the control→artifact mapping. **Do not change
 `status: "draft"` to `"reviewed"`** — that is a human legal sign-off, not a code

@@ -1,0 +1,1005 @@
+{
+  "framework": "pdpl-ir",
+  "pack_version": "2023.2",
+  "name_en": "PDPL Implementing Regulations (2023) — 22 operational controls covering rights handling, notice, consent, processors, minimisation, disclosure, security, breach, DPIA, DPO and records",
+  "pillars": [
+    "lawful_basis",
+    "data_subject_rights",
+    "transparency_notice",
+    "security_breach",
+    "governance_accountability"
+  ],
+  "status": "draft",
+  "controls": [
+    {
+      "id": "PDPLIR-ART-03",
+      "framework": "pdpl-ir",
+      "pack_version": "2023.2",
+      "pillar": "data_subject_rights",
+      "title_en": "IR Article 3 — Data-subject requests: 30-day clock, identity checks and records",
+      "requirement_en": "Requests to exercise a Data Subject right are actioned within 30 days without delay; the period may be extended by at most 30 further days where the effort is disproportionate or requests are multiple, with advance notice and reasons. Identity is verified before action, and every request — including oral requests — is documented and recorded. Refusals are limited to repetitive, manifestly unfounded or disproportionate requests, and the reason is given.",
+      "citation": {
+        "doc": "Implementing Regulation of the Personal Data Protection Law (SDAIA, in force 14 Sep 2023)",
+        "section": "Article 3 — General provisions for Data Subject Rights, paragraphs 1(a)–(d), 2 and 3",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ImplementingRegulationPersonalDataProtectionLaw.pdf",
+        "retrieved": "2026-08-14"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 2,
+      "remediation_type": "process",
+      "remediation_en": "Evidence PDPL Implementing Regulation Article 3: Data-subject requests: 30-day clock, identity checks and records.",
+      "action_en": "Publish a rights-request procedure that starts a 30-day clock, verifies identity, allows one reasoned 30-day extension, and logs every request including phone calls.",
+      "artifact_en": "a rights-request register with a start date, due date, identity-check note and outcome for every request",
+      "acceptance_en": "the register shows a start and due date on every request, no open request exceeds 30 days without a recorded extension reason, and oral requests are logged",
+      "owner_role": "privacy",
+      "status": "draft"
+    },
+    {
+      "id": "PDPLIR-ART-04",
+      "framework": "pdpl-ir",
+      "pack_version": "2023.2",
+      "pillar": "transparency_notice",
+      "title_en": "IR Article 4 — Notice content, third-party collection and automated decisions",
+      "requirement_en": "Before or when collecting data directly, the Controller informs the Data Subject of: its identity and contact channels; the DPO's contact details where applicable; the legal basis and the specific, clear and explicit purpose; the storage period or the criteria used to set it; the rights and how to exercise them; how to withdraw consent; and whether providing the data is mandatory or optional. Data collected from a third party is notified within 30 days, with the categories and source. Controllers processing data of persons lacking capacity, monitoring Data Subjects, adopting new technologies or making automated decisions must also explain the collection methods for sensitive data, the protection measures, and whether decisions are made solely by automated processing. Additional processing for a new purpose is notified before it begins.",
+      "citation": {
+        "doc": "Implementing Regulation of the Personal Data Protection Law (SDAIA, in force 14 Sep 2023)",
+        "section": "Article 4 — Right to be informed, paragraphs 1(a)–(g), 3, 5 and 6",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ImplementingRegulationPersonalDataProtectionLaw.pdf",
+        "retrieved": "2026-08-14"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "disclosure-notice"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 3,
+      "remediation_type": "document",
+      "remediation_en": "Evidence PDPL Implementing Regulation Article 4: Notice content, third-party collection and automated decisions.",
+      "action_en": "Bring every collection point and privacy notice up to the Article 4 content list, add the third-party-source notice and the automated-decision statement, and re-notify before any new-purpose processing.",
+      "artifact_en": "a collection notice per data source that covers every Article 4(1) element plus the source, automated-decision and new-purpose statements where they apply",
+      "acceptance_en": "each live collection point maps to a notice containing every applicable element, and a reviewer has checked the mapping",
+      "owner_role": "legal",
+      "status": "draft"
+    },
+    {
+      "id": "PDPLIR-ART-05",
+      "framework": "pdpl-ir",
+      "pack_version": "2023.2",
+      "pillar": "data_subject_rights",
+      "title_en": "IR Article 5 and 6 — Access and a readable copy of the data",
+      "requirement_en": "The Data Subject can access their Personal Data, directly or through a channel the Controller provides. A requested copy is provided in a commonly used electronic format, with a printed copy where feasible. Access must not adversely affect the rights of others (intellectual property, trade secrets), and the response must not disclose Personal Data identifying another individual.",
+      "citation": {
+        "doc": "Implementing Regulation of the Personal Data Protection Law (SDAIA, in force 14 Sep 2023)",
+        "section": "Article 5 — Right of access to Personal Data; Article 6 — Right to Request Access to Personal Data, paragraphs 1–3",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ImplementingRegulationPersonalDataProtectionLaw.pdf",
+        "retrieved": "2026-08-14"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 2,
+      "remediation_type": "process",
+      "remediation_en": "Evidence PDPL Implementing Regulation Article 5: Access and a readable copy of the data.",
+      "action_en": "Provide a self-service or request-based access route that returns a readable electronic copy, redacts third-party identifiers, and records delivery.",
+      "artifact_en": "an access-response record showing the format delivered, the date, and the redaction check",
+      "acceptance_en": "a sample of recent access responses shows correct redaction, a usable electronic format, and delivery inside the Article 3 clock",
+      "owner_role": "privacy",
+      "status": "draft"
+    },
+    {
+      "id": "PDPLIR-ART-07",
+      "framework": "pdpl-ir",
+      "pack_version": "2023.2",
+      "pillar": "data_subject_rights",
+      "title_en": "IR Article 7 — Correction, restriction while accuracy is contested, and recipient notice",
+      "requirement_en": "When accuracy is contested, processing is restricted for the period needed to verify it. Supporting documents requested for verification are destroyed once verification completes. After a correction, parties to whom the data was previously disclosed are notified without undue delay.",
+      "citation": {
+        "doc": "Implementing Regulation of the Personal Data Protection Law (SDAIA, in force 14 Sep 2023)",
+        "section": "Article 7 — Right to Request Correction of Personal Data, paragraphs 1–3",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ImplementingRegulationPersonalDataProtectionLaw.pdf",
+        "retrieved": "2026-08-14"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 2,
+      "remediation_type": "process",
+      "remediation_en": "Evidence PDPL Implementing Regulation Article 7: Correction, restriction while accuracy is contested, and recipient notice.",
+      "action_en": "Add a restriction flag to the data pipeline for contested records, and a correction-propagation step that notifies downstream recipients.",
+      "artifact_en": "a correction log showing the restriction window, the verification evidence, its destruction, and the recipients notified",
+      "acceptance_en": "each correction record shows a restriction state, a verification outcome and the downstream notices sent",
+      "owner_role": "privacy",
+      "status": "draft"
+    },
+    {
+      "id": "PDPLIR-ART-08",
+      "framework": "pdpl-ir",
+      "pack_version": "2023.2",
+      "pillar": "data_subject_rights",
+      "title_en": "IR Article 8 — Destruction triggers, recipient notices and backups",
+      "requirement_en": "Personal Data is destroyed on subject request, when no longer necessary for the purpose, when consent is withdrawn and is the sole basis, or when the Controller learns the data was unlawfully processed. Destruction includes notifying parties and individuals to whom the data was disclosed and requesting destruction, and destroying all copies including backups, subject to Article 18 retention duties and other legal requirements.",
+      "citation": {
+        "doc": "Implementing Regulation of the Personal Data Protection Law (SDAIA, in force 14 Sep 2023)",
+        "section": "Article 8 — Right to Request Destruction of Personal Data, paragraphs 1–3",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ImplementingRegulationPersonalDataProtectionLaw.pdf",
+        "retrieved": "2026-08-14"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 3,
+      "remediation_type": "process",
+      "remediation_en": "Evidence PDPL Implementing Regulation Article 8: Destruction triggers, recipient notices and backups.",
+      "action_en": "Wire the four destruction triggers into the retention job, include backups and downstream recipients, and keep a destruction certificate per run.",
+      "artifact_en": "a destruction record per trigger showing scope, backups cleared and recipients asked to destroy",
+      "acceptance_en": "a recent destruction run lists the systems and backups covered, the recipients notified, and the legal hold check",
+      "owner_role": "engineering",
+      "status": "draft"
+    },
+    {
+      "id": "PDPLIR-ART-09",
+      "framework": "pdpl-ir",
+      "pack_version": "2023.2",
+      "pillar": "governance_accountability",
+      "title_en": "IR Article 9 — Anonymisation strong enough to prevent re-identification",
+      "requirement_en": "Anonymisation must make re-identification impossible, be assessed for re-identification risk, use organisational, administrative and technical measures kept current with technology, and be tested for effectiveness with adjustments made. Properly anonymised data stops being Personal Data.",
+      "citation": {
+        "doc": "Implementing Regulation of the Personal Data Protection Law (SDAIA, in force 14 Sep 2023)",
+        "section": "Article 9 — Anonymisation, paragraphs 1(a)–(d) and 2",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ImplementingRegulationPersonalDataProtectionLaw.pdf",
+        "retrieved": "2026-08-14"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 2,
+      "remediation_type": "process",
+      "remediation_en": "Evidence PDPL Implementing Regulation Article 9: Anonymisation strong enough to prevent re-identification.",
+      "action_en": "Document and test the anonymisation technique per dataset, including a re-identification risk assessment and a review date.",
+      "artifact_en": "an anonymisation record naming the technique, the re-identification test and the next review date",
+      "acceptance_en": "each anonymised dataset has a technique, an effectiveness test result and a review date no older than the policy allows",
+      "owner_role": "data_science",
+      "status": "draft"
+    },
+    {
+      "id": "PDPLIR-ART-10",
+      "framework": "pdpl-ir",
+      "pack_version": "2023.2",
+      "pillar": "data_subject_rights",
+      "title_en": "IR Article 10 — Real channels for exercising rights",
+      "requirement_en": "The Controller provides appropriate means to process rights requests, and the Data Subject may choose among them: email, text messages, the national address, electronic applications, or any other lawful channel the Controller offers.",
+      "citation": {
+        "doc": "Implementing Regulation of the Personal Data Protection Law (SDAIA, in force 14 Sep 2023)",
+        "section": "Article 10 — Means of Communication, items 1–5",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ImplementingRegulationPersonalDataProtectionLaw.pdf",
+        "retrieved": "2026-08-14"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "disclosure-notice"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 1,
+      "remediation_type": "document",
+      "remediation_en": "Evidence PDPL Implementing Regulation Article 10: Real channels for exercising rights.",
+      "action_en": "Publish at least two working rights-request channels, including one non-app channel, and route them into the same register.",
+      "artifact_en": "a published rights channel list with the intake address for each channel",
+      "acceptance_en": "each published channel is monitored, tested with a real request, and lands in the Article 3 register",
+      "owner_role": "product",
+      "status": "draft"
+    },
+    {
+      "id": "PDPLIR-ART-11",
+      "framework": "pdpl-ir",
+      "pack_version": "2023.2",
+      "pillar": "lawful_basis",
+      "title_en": "IR Article 11 — Consent must be free, per purpose and recorded — explicit for sensitive, credit and automated decisions",
+      "requirement_en": "Consent is obtained in any appropriate form, freely and without misleading methods, with clear and specific purposes explained before or at the time of asking, from a person with full legal capacity. It must be documented so it can be verified later, including time and means, and a separate consent is obtained for each processing purpose. Consent must be explicit for Sensitive Data, Credit Data, and decisions made solely by automated processing.",
+      "citation": {
+        "doc": "Implementing Regulation of the Personal Data Protection Law (SDAIA, in force 14 Sep 2023)",
+        "section": "Article 11 — Consent, paragraphs 1(a)–(e) and 2(a)–(c)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ImplementingRegulationPersonalDataProtectionLaw.pdf",
+        "retrieved": "2026-08-14"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 3,
+      "remediation_type": "process",
+      "remediation_en": "Evidence PDPL Implementing Regulation Article 11: Consent must be free, per purpose and recorded — explicit for sensitive, credit and automated decisions.",
+      "action_en": "Replace bundled consent with a per-purpose consent register that timestamps each grant, its wording and its channel, and make sensitive, credit and automated-decision consents explicit.",
+      "artifact_en": "a consent register keyed to purpose with the wording, timestamp, channel and subject identifier for each grant",
+      "acceptance_en": "a sample of consents maps one-to-one to purposes, shows the exact wording accepted, and distinguishes explicit consents",
+      "owner_role": "privacy",
+      "status": "draft"
+    },
+    {
+      "id": "PDPLIR-ART-12",
+      "framework": "pdpl-ir",
+      "pack_version": "2023.2",
+      "pillar": "lawful_basis",
+      "title_en": "IR Article 12 — Withdrawal must be as easy as consent, and must stop processing",
+      "requirement_en": "The Data Subject may withdraw consent at any time through any available channel. Procedures for withdrawal are established before consent is requested and withdrawal must be no harder than giving consent. Processing stops without undue delay after withdrawal, earlier processing stays lawful, and parties to whom the data was disclosed are notified and asked to destroy it. Other lawful bases are unaffected.",
+      "citation": {
+        "doc": "Implementing Regulation of the Personal Data Protection Law (SDAIA, in force 14 Sep 2023)",
+        "section": "Article 12 — Consent withdrawal, paragraphs 1–5",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ImplementingRegulationPersonalDataProtectionLaw.pdf",
+        "retrieved": "2026-08-14"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 2,
+      "remediation_type": "process",
+      "remediation_en": "Evidence PDPL Implementing Regulation Article 12: Withdrawal must be as easy as consent, and must stop processing.",
+      "action_en": "Put a withdrawal control next to every consent control, stop downstream processing on withdrawal, and notify recipients.",
+      "artifact_en": "a withdrawal log showing request channel, stop time, downstream notifications and the effect on processing",
+      "acceptance_en": "every withdrawal in the log shows a stop time inside the policy SLA and the recipients notified",
+      "owner_role": "privacy",
+      "status": "draft"
+    },
+    {
+      "id": "PDPLIR-ART-14",
+      "framework": "pdpl-ir",
+      "pack_version": "2023.2",
+      "pillar": "lawful_basis",
+      "title_en": "IR Article 14 — Evidence for processing on the Data Subject's vital interest",
+      "requirement_en": "Where processing relies on the Data Subject's actual interest, the Controller retains evidence that the interest exists and that the Data Subject could not be contacted or communicated with.",
+      "citation": {
+        "doc": "Implementing Regulation of the Personal Data Protection Law (SDAIA, in force 14 Sep 2023)",
+        "section": "Article 14 — Processing to serve Actual Interest of Data Subject",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ImplementingRegulationPersonalDataProtectionLaw.pdf",
+        "retrieved": "2026-08-14"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 1,
+      "remediation_type": "document",
+      "remediation_en": "Evidence PDPL Implementing Regulation Article 14: Evidence for processing on the Data Subject's vital interest.",
+      "action_en": "If you rely on vital interest, keep a dated record of the interest and the failed contact attempts; otherwise record that the basis is not used.",
+      "artifact_en": "a lawful-basis record stating whether vital interest is relied on and, if so, the supporting evidence",
+      "acceptance_en": "the lawful-basis register either excludes vital interest or holds the documented interest and contact attempts",
+      "owner_role": "legal",
+      "status": "draft"
+    },
+    {
+      "id": "PDPLIR-ART-16",
+      "framework": "pdpl-ir",
+      "pack_version": "2023.2",
+      "pillar": "governance_accountability",
+      "title_en": "IR Article 16 — Documented legitimate-interest assessment",
+      "requirement_en": "A Controller other than a Public Entity may rely on legitimate interest only where the purpose is lawful, the Data Subject's rights are balanced against the interest, no Sensitive Data is involved, and the processing is within the Data Subject's reasonable expectations. Before processing, a documented assessment must cover: the processing and its purposes; the data types and subject categories; the lawfulness of the purpose; the necessity of processing; the potential harm and effect on rights; the mitigations; and a re-assessment where harm is identified.",
+      "citation": {
+        "doc": "Implementing Regulation of the Personal Data Protection Law (SDAIA, in force 14 Sep 2023)",
+        "section": "Article 16 — Processing for Legitimate Interest, paragraphs 1–4",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ImplementingRegulationPersonalDataProtectionLaw.pdf",
+        "retrieved": "2026-08-14"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "impact-assessment"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 3,
+      "remediation_type": "document",
+      "remediation_en": "Evidence PDPL Implementing Regulation Article 16: Documented legitimate-interest assessment.",
+      "action_en": "Write a legitimate-interest assessment per use case using the six Article 16(3) elements, and re-run it whenever the purpose or data changes.",
+      "artifact_en": "a signed legitimate-interest assessment covering every Article 16(3) element",
+      "acceptance_en": "the assessment is dated, names the balancing test and the mitigations, and is re-run after any material change",
+      "owner_role": "legal",
+      "status": "draft"
+    },
+    {
+      "id": "PDPLIR-ART-17",
+      "framework": "pdpl-ir",
+      "pack_version": "2023.2",
+      "pillar": "governance_accountability",
+      "title_en": "IR Article 17 — Processor contract clauses, instructions and sub-processor approval",
+      "requirement_en": "The Controller selects only processors that give sufficient guarantees, and the agreement covers: the processing purpose; the categories of Personal Data; the duration; the processor's duty to notify a breach without undue delay; whether the processor is subject to foreign regulations and the impact; mandatory-disclosure handling with notice to the Controller; and the identity of subcontractors or other recipients. The Controller issues clear instructions, receives written notice of any breach of them, and periodically assesses processor compliance. Sub-processors need sufficient guarantees, prior Controller acceptance and a chance to object.",
+      "citation": {
+        "doc": "Implementing Regulation of the Personal Data Protection Law (SDAIA, in force 14 Sep 2023)",
+        "section": "Article 17 — Processor selection, paragraphs 1(a)–(g), 2, 3 and 5(a)–(c)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ImplementingRegulationPersonalDataProtectionLaw.pdf",
+        "retrieved": "2026-08-14"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "vendor-register"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 4,
+      "remediation_type": "document",
+      "remediation_en": "Evidence PDPL Implementing Regulation Article 17: Processor contract clauses, instructions and sub-processor approval.",
+      "action_en": "Rebuild the processor agreement against the seven Article 17(1) clauses, add an instruction and breach-notice clause, and schedule the periodic compliance assessment.",
+      "artifact_en": "a processor register holding the signed agreement, the clause checklist, the assessment date and the approved sub-processors",
+      "acceptance_en": "every processor row shows all seven clauses, a dated assessment and an explicit sub-processor approval",
+      "owner_role": "legal",
+      "status": "draft"
+    },
+    {
+      "id": "PDPLIR-ART-18",
+      "framework": "pdpl-ir",
+      "pack_version": "2023.2",
+      "pillar": "governance_accountability",
+      "title_en": "IR Article 18 — New-purpose processing needs a defined purpose, data map and minimisation",
+      "requirement_en": "When processing for a purpose other than the collection purpose, the Controller defines the purpose clearly, documents procedures that fix the data scope — including data maps linking each data element to each purpose — applies minimisation, records the purpose in the records of processing, identifies the data types, and puts measures in place to process them appropriately.",
+      "citation": {
+        "doc": "Implementing Regulation of the Personal Data Protection Law (SDAIA, in force 14 Sep 2023)",
+        "section": "Article 18 — Processing data for a purpose other than the one for which it was collected, paragraphs 1(a)–(c) and 2(a)–(c)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ImplementingRegulationPersonalDataProtectionLaw.pdf",
+        "retrieved": "2026-08-14"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 2,
+      "remediation_type": "document",
+      "remediation_en": "Evidence PDPL Implementing Regulation Article 18: New-purpose processing needs a defined purpose, data map and minimisation.",
+      "action_en": "For every secondary use, add a purpose entry and a data map linking each field to that purpose before processing starts.",
+      "artifact_en": "a data map per secondary purpose linking each field to the purpose and its justification",
+      "acceptance_en": "each secondary purpose has a data map and a records-of-processing entry, and no field lacks a purpose link",
+      "owner_role": "governance",
+      "status": "draft"
+    },
+    {
+      "id": "PDPLIR-ART-19",
+      "framework": "pdpl-ir",
+      "pack_version": "2023.2",
+      "pillar": "governance_accountability",
+      "title_en": "IR Article 19 — Collect and retain only the minimum data",
+      "requirement_en": "The Controller collects only the minimum Personal Data directly related to the purpose, determined through appropriate means such as data maps linking each collected element to the purpose, and retains only the minimum necessary.",
+      "citation": {
+        "doc": "Implementing Regulation of the Personal Data Protection Law (SDAIA, in force 14 Sep 2023)",
+        "section": "Article 19 — Data Minimisation, paragraphs 1(a)–(b) and 2",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ImplementingRegulationPersonalDataProtectionLaw.pdf",
+        "retrieved": "2026-08-14"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 2,
+      "remediation_type": "document",
+      "remediation_en": "Evidence PDPL Implementing Regulation Article 19: Collect and retain only the minimum data.",
+      "action_en": "Use the data map to delete fields with no purpose link and to set a retention minimum per field.",
+      "artifact_en": "a field inventory with a purpose link and retention period for every field",
+      "acceptance_en": "no collected field lacks a purpose link, and retention periods are enforced by the deletion job",
+      "owner_role": "data_science",
+      "status": "draft"
+    },
+    {
+      "id": "PDPLIR-ART-20",
+      "framework": "pdpl-ir",
+      "pack_version": "2023.2",
+      "pillar": "governance_accountability",
+      "title_en": "IR Article 20 — Disclosure limited, documented and pseudonymised where possible",
+      "requirement_en": "Disclosure of public-source data is allowed only where that data was not published unlawfully. Other disclosures must relate to a specific, clear purpose, protect the privacy of the subject and others, and be limited to the minimum necessary. Requests from public authorities for security, legal or judicial reasons, or for public health or safety, must be documented and the required data identified. Disclosing another person's data requires a case-by-case balancing and pseudonymisation where possible. Disclosures, their dates, methods and purposes are recorded.",
+      "citation": {
+        "doc": "Implementing Regulation of the Personal Data Protection Law (SDAIA, in force 14 Sep 2023)",
+        "section": "Article 20 — Disclosure of Personal Data, paragraphs 1, 2(a)–(c), 3(a)–(b), 4(a)–(b) and 6",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ImplementingRegulationPersonalDataProtectionLaw.pdf",
+        "retrieved": "2026-08-14"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 2,
+      "remediation_type": "process",
+      "remediation_en": "Evidence PDPL Implementing Regulation Article 20: Disclosure limited, documented and pseudonymised where possible.",
+      "action_en": "Add a disclosure gate that records the ground, the minimum fields released, any pseudonymisation, and the date and purpose in the RoPA.",
+      "artifact_en": "a disclosure log with the legal ground, the fields released, the pseudonymisation applied and the RoPA entry",
+      "acceptance_en": "every disclosure row names a ground and the minimum fields, and public-authority requests carry the request document",
+      "owner_role": "legal",
+      "status": "draft"
+    },
+    {
+      "id": "PDPLIR-ART-22",
+      "framework": "pdpl-ir",
+      "pack_version": "2023.2",
+      "pillar": "governance_accountability",
+      "title_en": "IR Article 22 — Accuracy: correction procedure, periodic review and suspension on harm",
+      "requirement_en": "Correction covers incorrect, incomplete and outdated data. On correction the Controller verifies supporting documents, notifies prior recipients without delay, notifies the Data Subject, and documents the update. Where inaccurate or incomplete data may harm the Data Subject, processing is suspended until corrected. The Controller maintains correction procedures and periodically reviews accuracy and timeliness.",
+      "citation": {
+        "doc": "Implementing Regulation of the Personal Data Protection Law (SDAIA, in force 14 Sep 2023)",
+        "section": "Article 22 — Correction of Personal Data, paragraphs 1–5(b)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ImplementingRegulationPersonalDataProtectionLaw.pdf",
+        "retrieved": "2026-08-14"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 2,
+      "remediation_type": "process",
+      "remediation_en": "Evidence PDPL Implementing Regulation Article 22: Accuracy: correction procedure, periodic review and suspension on harm.",
+      "action_en": "Add a periodic accuracy review, a suspend-on-harm rule, and a correction log that records recipient and subject notifications.",
+      "artifact_en": "an accuracy-review schedule with the last review result and a correction log",
+      "acceptance_en": "the review is dated, correction entries show notifications, and any suspended record shows its resolution",
+      "owner_role": "data_science",
+      "status": "draft"
+    },
+    {
+      "id": "PDPLIR-ART-23",
+      "framework": "pdpl-ir",
+      "pack_version": "2023.2",
+      "pillar": "security_breach",
+      "title_en": "IR Article 23 — Security measures, aligned to NCA controls or a recognised standard",
+      "requirement_en": "The Controller takes the organisational, administrative and technical measures needed to protect Personal Data and Data Subjects' privacy, implements measures that limit breach risk, and adopts the National Cybersecurity Authority's controls and standards — or a recognised cybersecurity standard where NCA controls do not bind it.",
+      "citation": {
+        "doc": "Implementing Regulation of the Personal Data Protection Law (SDAIA, in force 14 Sep 2023)",
+        "section": "Article 23 — Information Security, paragraphs (a)–(b)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ImplementingRegulationPersonalDataProtectionLaw.pdf",
+        "retrieved": "2026-08-14"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "ai-governance-policy"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 3,
+      "remediation_type": "document",
+      "remediation_en": "Evidence PDPL Implementing Regulation Article 23: Security measures, aligned to NCA controls or a recognised standard.",
+      "action_en": "Map the system's security controls to the current NCA baseline (or a recognised standard where NCA does not bind), with evidence per control family.",
+      "artifact_en": "a security control mapping to the NCA baseline (or named standard) with evidence per control",
+      "acceptance_en": "the mapping names the standard version, covers access, logging, encryption and supplier security, and the evidence is current",
+      "owner_role": "security",
+      "status": "draft"
+    },
+    {
+      "id": "PDPLIR-ART-24",
+      "framework": "pdpl-ir",
+      "pack_version": "2023.2",
+      "pillar": "security_breach",
+      "title_en": "IR Article 24 — Breach: notify the Competent Authority within 72 hours",
+      "requirement_en": "Where a breach may harm Personal Data, the Data Subject or their rights, the Controller notifies the Competent Authority within 72 hours of becoming aware, including: the incident description with time, date, circumstances and awareness time; the data categories, approximate number of affected subjects and data types; the risks and actual or potential impact, the measures taken and planned; whether subjects were notified; and contact details. Missing information is supplied as soon as possible with reasons. Reports and corrective measures are retained. Data Subjects are notified without undue delay in simple language with the breach description, risks, measures, contact details and advice.",
+      "citation": {
+        "doc": "Implementing Regulation of the Personal Data Protection Law (SDAIA, in force 14 Sep 2023)",
+        "section": "Article 24 — Notification of Personal Data Breach, paragraphs 1(a)–(e), 2, 3 and 5(a)–(d)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ImplementingRegulationPersonalDataProtectionLaw.pdf",
+        "retrieved": "2026-08-14"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "incident-register"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": true,
+      "effort_days": 3,
+      "remediation_type": "process",
+      "remediation_en": "Evidence PDPL Implementing Regulation Article 24: Breach: notify the Competent Authority within 72 hours.",
+      "action_en": "Write the 72-hour breach runbook with the five report fields, a subject-notification template, and a tested clock from detection to filing.",
+      "artifact_en": "a breach runbook plus an incident register with detection time, filing time, report copy and subject-notification record",
+      "acceptance_en": "the runbook names who files, the register shows detection-to-filing time, and a tabletop test is recorded",
+      "owner_role": "security",
+      "status": "draft"
+    },
+    {
+      "id": "PDPLIR-ART-25",
+      "framework": "pdpl-ir",
+      "pack_version": "2023.2",
+      "pillar": "governance_accountability",
+      "title_en": "IR Article 25 — Impact assessment: triggers, mandatory elements and re-assessment",
+      "requirement_en": "A written impact assessment is prepared for: Sensitive Data; collecting, comparing or linking two or more datasets from different sources; large-scale or repetitive processing of data of persons lacking capacity, constant monitoring, newly adopted technologies or automated decisions; and products or services likely to cause serious harm to privacy. It covers: purpose and legal basis; the nature of processing, data types and sources, and recipients; the scope including geographical scope; the context and relationships; necessity and proportionality; the material and moral impact and its likelihood, including psychological, social, physical and financial harm; the mitigations; and the suitability of those mitigations. A copy goes to processors, and a harmful finding requires the cause to be fixed and the assessment re-run.",
+      "citation": {
+        "doc": "Implementing Regulation of the Personal Data Protection Law (SDAIA, in force 14 Sep 2023)",
+        "section": "Article 25 — Impact Assessment, paragraphs 1(a)–(d), 2(a)–(h), 3 and 4",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ImplementingRegulationPersonalDataProtectionLaw.pdf",
+        "retrieved": "2026-08-14"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "impact-assessment"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 5,
+      "remediation_type": "document",
+      "remediation_en": "Evidence PDPL Implementing Regulation Article 25: Impact assessment: triggers, mandatory elements and re-assessment.",
+      "action_en": "Run a DPIA for every triggering use case using the eight Article 25(2) elements, share it with processors, and re-run it when a harmful finding appears.",
+      "artifact_en": "a DPIA per triggering use case covering all eight elements, with the processor copy and re-assessment date",
+      "acceptance_en": "each trigger has a dated DPIA, the eight elements are present, and the mitigations are tracked to completion",
+      "owner_role": "governance",
+      "status": "draft"
+    },
+    {
+      "id": "PDPLIR-ART-32",
+      "framework": "pdpl-ir",
+      "pack_version": "2023.2",
+      "pillar": "governance_accountability",
+      "title_en": "IR Article 32 — DPO trigger test, appointment and statutory duties",
+      "requirement_en": "A DPO is appointed where the Controller is a Public Entity processing at scale, where primary activities require regular and systematic monitoring, or where core activities rest on sensitive data. The DPO may be an executive, employee or external contractor and must: act as the contact with the Competent Authority; supervise impact assessments and audit reporting; enable subject rights; notify breaches; handle subject requests and complaints; maintain the records of processing; and handle violations with corrective action.",
+      "citation": {
+        "doc": "Implementing Regulation of the Personal Data Protection Law (SDAIA, in force 14 Sep 2023)",
+        "section": "Article 32 — Data Protection Officer, paragraphs 1(a)–(c), 2 and 3(a)–(g)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ImplementingRegulationPersonalDataProtectionLaw.pdf",
+        "retrieved": "2026-08-14"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "ai-governance-policy"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 2,
+      "remediation_type": "document",
+      "remediation_en": "Evidence PDPL Implementing Regulation Article 32: DPO trigger test, appointment and statutory duties.",
+      "action_en": "Record the DPO trigger test, appoint a named DPO where triggered, and document each of the seven statutory duties with an owner.",
+      "artifact_en": "a DPO appointment record with the trigger analysis and a duty matrix for the seven Article 30(3) duties",
+      "acceptance_en": "the trigger analysis is dated, the appointee is named with contact details, and every duty has an owner and evidence",
+      "owner_role": "governance",
+      "status": "draft"
+    },
+    {
+      "id": "PDPLIR-ART-33",
+      "framework": "pdpl-ir",
+      "pack_version": "2023.2",
+      "pillar": "governance_accountability",
+      "title_en": "IR Article 33 — Records of processing: content, currency and five-year retention",
+      "requirement_en": "The Controller keeps written records of processing for the whole processing period and for five years after it ends, keeps them accurate and up to date, and provides them to the Competent Authority on request. The minimum content is: the Controller's name and contact details; DPO information where required; the processing purposes; the categories of Personal Data and Data Subjects; retention periods per category; recipient categories; transfers outside the Kingdom with the legal basis and recipients; and the security measures in place.",
+      "citation": {
+        "doc": "Implementing Regulation of the Personal Data Protection Law (SDAIA, in force 14 Sep 2023)",
+        "section": "Article 33 — Records of Personal Data Processing Activities, paragraphs 1–5(h)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ImplementingRegulationPersonalDataProtectionLaw.pdf",
+        "retrieved": "2026-08-14"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": true,
+      "effort_days": 3,
+      "remediation_type": "document",
+      "remediation_en": "Evidence PDPL Implementing Regulation Article 33: Records of processing: content, currency and five-year retention.",
+      "action_en": "Build a RoPA that carries all eight Article 32(5) fields, assign an update trigger, and set retention to processing end plus five years.",
+      "artifact_en": "a RoPA with all eight fields per activity, an owner, a last-reviewed date and a five-year retention rule",
+      "acceptance_en": "every processing activity has all eight fields filled, a review inside the policy window, and a retained-until date",
+      "owner_role": "governance",
+      "status": "draft"
+    },
+    {
+      "id": "PDPLIR-ART-34",
+      "framework": "pdpl-ir",
+      "pack_version": "2023.2",
+      "pillar": "governance_accountability",
+      "title_en": "IR Article 34 — National Register of Controllers: determine and act on the registration duty",
+      "requirement_en": "The Competent Authority issues the rules for registration in the National Register of Controllers, including which Controllers must register. A Controller must determine whether its activities fall inside those rules and, where they do, register and keep the entry current.",
+      "citation": {
+        "doc": "Implementing Regulation of the Personal Data Protection Law (SDAIA, in force 14 Sep 2023)",
+        "section": "Article 34 — National Register of Controllers",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ImplementingRegulationPersonalDataProtectionLaw.pdf",
+        "retrieved": "2026-08-14"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 1,
+      "remediation_type": "document",
+      "remediation_en": "Evidence PDPL Implementing Regulation Article 34: National Register of Controllers: determine and act on the registration duty.",
+      "action_en": "Check the current National Register rules against your activities, record the determination, and register if the rules require it.",
+      "artifact_en": "a dated registration determination citing the current rules, plus the registration entry where required",
+      "acceptance_en": "the determination is signed, cites the rule version, and a required registration shows as active",
+      "owner_role": "legal",
+      "status": "draft"
+    }
+  ]
+}

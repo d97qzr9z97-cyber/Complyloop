@@ -1,0 +1,912 @@
+{
+  "framework": "ndmo",
+  "pack_version": "2021.1",
+  "name_en": "NDMO Data Management and Personal Data Protection Standards (v1.5) — Data Classification and Personal Data Protection domains, 20 specifications",
+  "pillars": [
+    "data_classification",
+    "personal_data_protection"
+  ],
+  "status": "draft",
+  "controls": [
+    {
+      "id": "NDMO-DC-01",
+      "framework": "ndmo",
+      "pack_version": "2021.1",
+      "pillar": "data_classification",
+      "title_en": "DC.1.1 — Data Classification Plan",
+      "requirement_en": "Create a Data Classification Plan that includes a roadmap of the activities and key milestones needed to meet every specification in the classification domain, and assigns the resources and budget required to classify the entity's data.",
+      "citation": {
+        "doc": "NDMO Data Management and Personal Data Protection Standards, version 1.5 (January 2021)",
+        "section": "§9 Data Classification Domain — DC.1.1 (P1)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/DataManagementPersonalDataProtectionStandards.pdf",
+        "retrieved": "2026-12-13"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "ai-governance-policy"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 3,
+      "remediation_type": "document",
+      "remediation_en": "Evidence NDMO specification DC.1.1: Data Classification Plan.",
+      "action_en": "Write a classification plan with dated milestones per specification and a named budget holder, then track it against the register.",
+      "artifact_en": "a classification plan with milestones, owners and a budget line per activity",
+      "acceptance_en": "the plan names every DC specification, dates each milestone, and shows the resource and budget assignment",
+      "owner_role": "governance",
+      "status": "draft"
+    },
+    {
+      "id": "NDMO-DC-02",
+      "framework": "ndmo",
+      "pack_version": "2021.1",
+      "pillar": "data_classification",
+      "title_en": "DC.1.2 — Data Classification Prioritization",
+      "requirement_en": "Prioritise the entity's datasets and artifacts for classification, and record the result as a ranked list that sets the order in which classification is carried out.",
+      "citation": {
+        "doc": "NDMO Data Management and Personal Data Protection Standards, version 1.5 (January 2021)",
+        "section": "§9 Data Classification Domain — DC.1.2 (P1)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/DataManagementPersonalDataProtectionStandards.pdf",
+        "retrieved": "2026-12-13"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "ai-system-inventory"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 2,
+      "remediation_type": "document",
+      "remediation_en": "Evidence NDMO specification DC.1.2: Data Classification Prioritization.",
+      "action_en": "Produce a ranked classification backlog ordered by sensitivity and exposure, and use it as the working order.",
+      "artifact_en": "a ranked dataset and artifact list with the prioritisation rationale per item",
+      "acceptance_en": "the ranked list covers every known dataset, states the ranking rule, and the register follows its order",
+      "owner_role": "data_science",
+      "status": "draft"
+    },
+    {
+      "id": "NDMO-DC-03",
+      "framework": "ndmo",
+      "pack_version": "2021.1",
+      "pillar": "data_classification",
+      "title_en": "DC.2.1 — Security Controls by Classification",
+      "requirement_en": "Assign data handling and protection controls to datasets and artifacts based on their classification, so that handling, processing, sharing and disposal are secure and follow the National Cybersecurity Authority regulations.",
+      "citation": {
+        "doc": "NDMO Data Management and Personal Data Protection Standards, version 1.5 (January 2021)",
+        "section": "§9 Data Classification Domain — DC.2.1 (P1)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/DataManagementPersonalDataProtectionStandards.pdf",
+        "retrieved": "2026-12-13"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "ai-governance-policy"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 3,
+      "remediation_type": "document",
+      "remediation_en": "Evidence NDMO specification DC.2.1: Security Controls by Classification.",
+      "action_en": "Map each classification level to a concrete handling rule (access, encryption, sharing, disposal) and enforce it in the platform controls.",
+      "artifact_en": "a classification-to-control matrix naming the NCA-aligned rule for each level",
+      "acceptance_en": "every classification level has a handling rule that names access, sharing and disposal, with an enforcing control",
+      "owner_role": "security",
+      "status": "draft"
+    },
+    {
+      "id": "NDMO-DC-04",
+      "framework": "ndmo",
+      "pack_version": "2021.1",
+      "pillar": "data_classification",
+      "title_en": "DC.3.1 — Dataset and Artifact Inventory",
+      "requirement_en": "Identify and inventory all datasets and artifacts owned by the entity as part of the classification process, using the data catalog automated tool where one is already implemented.",
+      "citation": {
+        "doc": "NDMO Data Management and Personal Data Protection Standards, version 1.5 (January 2021)",
+        "section": "§9 Data Classification Domain — DC.3.1 (P2)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/DataManagementPersonalDataProtectionStandards.pdf",
+        "retrieved": "2026-12-13"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "ai-system-inventory"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 3,
+      "remediation_type": "process",
+      "remediation_en": "Evidence NDMO specification DC.3.1: Dataset and Artifact Inventory.",
+      "action_en": "Run the inventory across storage, APIs and model inputs, and load it into the data catalog rather than a spreadsheet.",
+      "artifact_en": "a complete dataset and artifact inventory held in the catalog",
+      "acceptance_en": "the inventory covers every production store and feed, and the catalog, not a side file, is the source of truth",
+      "owner_role": "data_science",
+      "status": "draft"
+    },
+    {
+      "id": "NDMO-DC-05",
+      "framework": "ndmo",
+      "pack_version": "2021.1",
+      "pillar": "data_classification",
+      "title_en": "DC.3.2 — Impact Assessment and Classification Levels",
+      "requirement_en": "Assess the potential damage from unauthorised access to every identified dataset and artifact: identify the affected categories (national interest, organisations, individuals, environment), select the impact level (High, Medium, Low, None/Insignificant), and assign the classification — High to Top Secret, Medium to Secret, Low to Confidential, None/Insignificant to Public.",
+      "citation": {
+        "doc": "NDMO Data Management and Personal Data Protection Standards, version 1.5 (January 2021)",
+        "section": "§9 Data Classification Domain — DC.3.2 (P2)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/DataManagementPersonalDataProtectionStandards.pdf",
+        "retrieved": "2026-12-13"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "impact-assessment"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": true,
+      "effort_days": 5,
+      "remediation_type": "document",
+      "remediation_en": "Evidence NDMO specification DC.3.2: Impact Assessment and Classification Levels.",
+      "action_en": "Run the impact assessment per dataset, record the affected categories and impact level, and derive the classification from the mapping.",
+      "artifact_en": "an impact assessment per dataset with categories, impact level and resulting classification",
+      "acceptance_en": "every dataset has a dated assessment, the four categories are considered, and the classification follows the mandated mapping",
+      "owner_role": "governance",
+      "status": "draft"
+    },
+    {
+      "id": "NDMO-DC-06",
+      "framework": "ndmo",
+      "pack_version": "2021.1",
+      "pillar": "data_classification",
+      "title_en": "DC.3.3 — Low-Impact Data: Public Release Assessment",
+      "requirement_en": "For Low-impact data, assess whether it can be classified Public instead of Confidential: check that disclosure breaches no regulation, and weigh the benefits of opening the data against the negative impacts. Classify it Public only where both tests pass.",
+      "citation": {
+        "doc": "NDMO Data Management and Personal Data Protection Standards, version 1.5 (January 2021)",
+        "section": "§9 Data Classification Domain — DC.3.3 (P2)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/DataManagementPersonalDataProtectionStandards.pdf",
+        "retrieved": "2026-12-13"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "impact-assessment"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 2,
+      "remediation_type": "document",
+      "remediation_en": "Evidence NDMO specification DC.3.3: Low-Impact Data: Public Release Assessment.",
+      "action_en": "Record the public-release test per Low-impact dataset, including the regulation check and the benefit/harm weighing.",
+      "artifact_en": "a public-release assessment per Low-impact dataset with the regulation check and the benefit/harm finding",
+      "acceptance_en": "each Low-impact dataset has a documented decision, and Public classification is supported by both tests",
+      "owner_role": "legal",
+      "status": "draft"
+    },
+    {
+      "id": "NDMO-DC-07",
+      "framework": "ndmo",
+      "pack_version": "2021.1",
+      "pillar": "data_classification",
+      "title_en": "DC.3.4 — Classification Review",
+      "requirement_en": "Review all classified datasets and artifacts to confirm the assigned classification levels remain the most appropriate, as part of the classification process.",
+      "citation": {
+        "doc": "NDMO Data Management and Personal Data Protection Standards, version 1.5 (January 2021)",
+        "section": "§9 Data Classification Domain — DC.3.4 (P3)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/DataManagementPersonalDataProtectionStandards.pdf",
+        "retrieved": "2026-12-13"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 3,
+      "gate": false,
+      "effort_days": 2,
+      "remediation_type": "process",
+      "remediation_en": "Evidence NDMO specification DC.3.4: Classification Review.",
+      "action_en": "Put classification review on a calendar, review every dataset on cadence, and record the outcome per dataset.",
+      "artifact_en": "a review log with the date, reviewer and outcome per dataset",
+      "acceptance_en": "the log shows a review inside the policy window for every dataset, with changes justified",
+      "owner_role": "governance",
+      "status": "draft"
+    },
+    {
+      "id": "NDMO-DC-08",
+      "framework": "ndmo",
+      "pack_version": "2021.1",
+      "pillar": "data_classification",
+      "title_en": "DC.3.5 — Classification Metadata in the Catalog",
+      "requirement_en": "Publish the classification levels assigned to datasets and artifacts as metadata registered in the data catalog automated tool, populated through the metadata and catalog process.",
+      "citation": {
+        "doc": "NDMO Data Management and Personal Data Protection Standards, version 1.5 (January 2021)",
+        "section": "§9 Data Classification Domain — DC.3.5 (P3)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/DataManagementPersonalDataProtectionStandards.pdf",
+        "retrieved": "2026-12-13"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 3,
+      "gate": false,
+      "effort_days": 2,
+      "remediation_type": "process",
+      "remediation_en": "Evidence NDMO specification DC.3.5: Classification Metadata in the Catalog.",
+      "action_en": "Expose classification as catalog metadata and validate that downstream tools read it rather than a copied list.",
+      "artifact_en": "catalog metadata showing the classification on every registered dataset",
+      "acceptance_en": "a catalog query returns a classification for every dataset, and no duplicate classification list is maintained by hand",
+      "owner_role": "data_science",
+      "status": "draft"
+    },
+    {
+      "id": "NDMO-DC-09",
+      "framework": "ndmo",
+      "pack_version": "2021.1",
+      "pillar": "data_classification",
+      "title_en": "DC.4.1 — Classification KPIs",
+      "requirement_en": "Establish KPIs that measure progress on the classification plan and implementation, covering at minimum: the percentage of datasets and artifacts classified; the percentage classified by level; the percentage of Low-impact data classified Confidential; and the percentage of classified datasets reviewed and approved.",
+      "citation": {
+        "doc": "NDMO Data Management and Personal Data Protection Standards, version 1.5 (January 2021)",
+        "section": "§9 Data Classification Domain — DC.4.1 (P3)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/DataManagementPersonalDataProtectionStandards.pdf",
+        "retrieved": "2026-12-13"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "testing-record"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 3,
+      "gate": false,
+      "effort_days": 2,
+      "remediation_type": "process",
+      "remediation_en": "Evidence NDMO specification DC.4.1: Classification KPIs.",
+      "action_en": "Instrument the four NDMO KPIs from the catalog and report them on a fixed cadence.",
+      "artifact_en": "a KPI report showing the four classification measures with their source queries",
+      "acceptance_en": "all four KPIs are computed from the catalog, dated, and retained across reporting periods",
+      "owner_role": "governance",
+      "status": "draft"
+    },
+    {
+      "id": "NDMO-DC-10",
+      "framework": "ndmo",
+      "pack_version": "2021.1",
+      "pillar": "data_classification",
+      "title_en": "DC.5.1 — Data Classification Register",
+      "requirement_en": "Document a register of all identified datasets and artifacts combined with a log of classification activities. It must include: the dataset and artifact list; assigned classification levels; assignment dates; classification duration; levels approved during review; and review dates.",
+      "citation": {
+        "doc": "NDMO Data Management and Personal Data Protection Standards, version 1.5 (January 2021)",
+        "section": "§9 Data Classification Domain — DC.5.1 (P3)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/DataManagementPersonalDataProtectionStandards.pdf",
+        "retrieved": "2026-12-13"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 3,
+      "gate": false,
+      "effort_days": 3,
+      "remediation_type": "document",
+      "remediation_en": "Evidence NDMO specification DC.5.1: Data Classification Register.",
+      "action_en": "Keep one register carrying all six fields and update it at each classification or review event.",
+      "artifact_en": "a classification register with all six NDMO fields per dataset",
+      "acceptance_en": "every dataset row has a level, assignment date, duration, approval and review date, and the activity log is appended",
+      "owner_role": "governance",
+      "status": "draft"
+    },
+    {
+      "id": "NDMO-PDP-01",
+      "framework": "ndmo",
+      "pack_version": "2021.1",
+      "pillar": "personal_data_protection",
+      "title_en": "PDP.1.1 — Personal Data Protection Initial Assessment",
+      "requirement_en": "Perform an initial Personal Data Protection Assessment covering, at minimum: the types of personal data collected; where and how it is stored; its current processing and uses; and the privacy challenges against the NDMO Personal Data Protection Regulations.",
+      "citation": {
+        "doc": "NDMO Data Management and Personal Data Protection Standards, version 1.5 (January 2021)",
+        "section": "§9 Personal Data Protection Domain — PDP.1.1 (P1)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/DataManagementPersonalDataProtectionStandards.pdf",
+        "retrieved": "2026-12-13"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 4,
+      "remediation_type": "document",
+      "remediation_en": "Evidence NDMO specification PDP.1.1: Personal Data Protection Initial Assessment.",
+      "action_en": "Inventory personal data by type and storage location, map each use, and record the regulatory gaps the assessment finds.",
+      "artifact_en": "an initial privacy assessment covering data types, storage, uses and regulatory gaps",
+      "acceptance_en": "all four content areas are present, the data map matches the live systems, and gaps have owners",
+      "owner_role": "privacy",
+      "status": "draft"
+    },
+    {
+      "id": "NDMO-PDP-02",
+      "framework": "ndmo",
+      "pack_version": "2021.1",
+      "pillar": "personal_data_protection",
+      "title_en": "PDP.1.2 — Personal Data Protection Plan",
+      "requirement_en": "Create a Personal Data Protection Plan addressing the strategic and operational privacy requirements of the NDMO Regulations, with a roadmap of activities and milestones for achieving and maintaining them, and the resources and budget assigned.",
+      "citation": {
+        "doc": "NDMO Data Management and Personal Data Protection Standards, version 1.5 (January 2021)",
+        "section": "§9 Personal Data Protection Domain — PDP.1.2 (P1)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/DataManagementPersonalDataProtectionStandards.pdf",
+        "retrieved": "2026-12-13"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "ai-governance-policy"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 3,
+      "remediation_type": "document",
+      "remediation_en": "Evidence NDMO specification PDP.1.2: Personal Data Protection Plan.",
+      "action_en": "Turn the initial assessment's gaps into a dated roadmap with owners and a budget.",
+      "artifact_en": "a privacy plan with milestones, owners and a budget line per activity",
+      "acceptance_en": "the plan covers every PDP specification, dates each milestone, and names the resource and budget owner",
+      "owner_role": "privacy",
+      "status": "draft"
+    },
+    {
+      "id": "NDMO-PDP-03",
+      "framework": "ndmo",
+      "pack_version": "2021.1",
+      "pillar": "personal_data_protection",
+      "title_en": "PDP.2.1 — Personal Data Protection Training",
+      "requirement_en": "Conduct Personal Data Protection training for every employee, in line with entity-specific and national privacy rules, covering at minimum: the importance of protection and the consequences of failure; the definition of personal data; data-subject rights; entity and data-subject responsibilities; and when and how to notify and handle inquiries about collection, processing and sharing.",
+      "citation": {
+        "doc": "NDMO Data Management and Personal Data Protection Standards, version 1.5 (January 2021)",
+        "section": "§9 Personal Data Protection Domain — PDP.2.1 (P1)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/DataManagementPersonalDataProtectionStandards.pdf",
+        "retrieved": "2026-12-13"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "training-record"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 2,
+      "remediation_type": "process",
+      "remediation_en": "Evidence NDMO specification PDP.2.1: Personal Data Protection Training.",
+      "action_en": "Deliver role-appropriate privacy training to every employee and retain completion evidence per person.",
+      "artifact_en": "a training record with the curriculum, date and completion per employee",
+      "acceptance_en": "every employee has a completion record, the curriculum covers all five topics, and refresher dates are scheduled",
+      "owner_role": "people",
+      "status": "draft"
+    },
+    {
+      "id": "NDMO-PDP-04",
+      "framework": "ndmo",
+      "pack_version": "2021.1",
+      "pillar": "personal_data_protection",
+      "title_en": "PDP.3.1 — Breach Notification Within 72 Hours",
+      "requirement_en": "Where personal data is compromised, the Data Controller or Data Processor notifies the Regulatory Authority within the allotted timeframe in the NDMO Personal Data Protection Regulations — 72 hours.",
+      "citation": {
+        "doc": "NDMO Data Management and Personal Data Protection Standards, version 1.5 (January 2021)",
+        "section": "§9 Personal Data Protection Domain — PDP.3.1 (P2)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/DataManagementPersonalDataProtectionStandards.pdf",
+        "retrieved": "2026-12-13"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "incident-register"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 3,
+      "remediation_type": "process",
+      "remediation_en": "Evidence NDMO specification PDP.3.1: Breach Notification Within 72 Hours.",
+      "action_en": "Wire the 72-hour regulator notification into the incident runbook with a named filer and a tested clock.",
+      "artifact_en": "an incident runbook plus a register showing detection time, notification time and the filed report",
+      "acceptance_en": "the runbook names the filer and authority channel, and a tabletop test records the elapsed time",
+      "owner_role": "security",
+      "status": "draft"
+    },
+    {
+      "id": "NDMO-PDP-05",
+      "framework": "ndmo",
+      "pack_version": "2021.1",
+      "pillar": "personal_data_protection",
+      "title_en": "PDP.3.2 — Breach Management Process",
+      "requirement_en": "Document breach-management procedures that assign functions and responsibilities to the affected team, including notification of the Regulatory Authority once a breach is identified. The process must cover, at minimum: an incident review by the Data Controller with the Regulatory Authority; an immediate response by the Controller and/or Processor; implementation of permanent corrective actions issued by the Authority; and testing of those actions to validate the protection solution.",
+      "citation": {
+        "doc": "NDMO Data Management and Personal Data Protection Standards, version 1.5 (January 2021)",
+        "section": "§9 Personal Data Protection Domain — PDP.3.2 (P1)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/DataManagementPersonalDataProtectionStandards.pdf",
+        "retrieved": "2026-12-13"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "incident-register"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 7,
+      "gate": false,
+      "effort_days": 3,
+      "remediation_type": "process",
+      "remediation_en": "Evidence NDMO specification PDP.3.2: Breach Management Process.",
+      "action_en": "Write the breach process end to end with named roles, then exercise the corrective-action and validation steps in a drill.",
+      "artifact_en": "a breach playbook with role assignments, corrective-action tracking and a validation test record",
+      "acceptance_en": "the playbook covers all four required steps, roles are named, and a drill record shows the validation step completed",
+      "owner_role": "security",
+      "status": "draft"
+    },
+    {
+      "id": "NDMO-PDP-06",
+      "framework": "ndmo",
+      "pack_version": "2021.1",
+      "pillar": "personal_data_protection",
+      "title_en": "PDP.4.1 — Privacy Notice and Consent Management",
+      "requirement_en": "Establish Privacy Notice and Consent Management covering: documented processes for notice and consent at every collection point in the data lifecycle; all options for the data subject with implicit or explicit approval for collection, use or disclosure; a documented Privacy Notice available before or at the time permission is requested; and, for any internet presence, a hyperlink to the notice, made available to NDMO for inspection on request.",
+      "citation": {
+        "doc": "NDMO Data Management and Personal Data Protection Standards, version 1.5 (January 2021)",
+        "section": "§9 Personal Data Protection Domain — PDP.4.1 (P2)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/DataManagementPersonalDataProtectionStandards.pdf",
+        "retrieved": "2026-12-13"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "disclosure-notice"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 3,
+      "remediation_type": "document",
+      "remediation_en": "Evidence NDMO specification PDP.4.1: Privacy Notice and Consent Management.",
+      "action_en": "Publish a notice linked from every collection surface, capture consent per purpose, and keep the notice inspectable.",
+      "artifact_en": "a published privacy notice with a linked consent flow and a per-purpose consent record",
+      "acceptance_en": "the notice is linked from every collection surface, consent is recorded per purpose, and the notice version is dated",
+      "owner_role": "privacy",
+      "status": "draft"
+    },
+    {
+      "id": "NDMO-PDP-07",
+      "framework": "ndmo",
+      "pack_version": "2021.1",
+      "pillar": "personal_data_protection",
+      "title_en": "PDP.4.2 — Data Subject Rights Management",
+      "requirement_en": "Document Data Subject Rights processes supporting the rights to be informed, access, rectification, erasure, object, restrict processing and portability, and tell data subjects about those rights and the means by which requests are submitted, responded to and tracked.",
+      "citation": {
+        "doc": "NDMO Data Management and Personal Data Protection Standards, version 1.5 (January 2021)",
+        "section": "§9 Personal Data Protection Domain — PDP.4.2 (P2)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/DataManagementPersonalDataProtectionStandards.pdf",
+        "retrieved": "2026-12-13"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 3,
+      "remediation_type": "process",
+      "remediation_en": "Evidence NDMO specification PDP.4.2: Data Subject Rights Management.",
+      "action_en": "Publish the seven rights and one tracked request path, and prove each right can be exercised end to end.",
+      "artifact_en": "a rights matrix mapping each of the seven rights to its intake path, owner and response record",
+      "acceptance_en": "all seven rights have a working path, requests are tracked to closure, and the published text matches the process",
+      "owner_role": "privacy",
+      "status": "draft"
+    },
+    {
+      "id": "NDMO-PDP-08",
+      "framework": "ndmo",
+      "pack_version": "2021.1",
+      "pillar": "personal_data_protection",
+      "title_en": "PDP.4.3 — Annual Personal Data Protection Risk Assessment",
+      "requirement_en": "Conduct yearly risk assessments of the operation and use of information systems containing personal data — including collection, processing, storage and transmission, automated or manual. Findings must be documented, analysed for impact and likelihood, and evaluated against current regulatory obligations and criticality.",
+      "citation": {
+        "doc": "NDMO Data Management and Personal Data Protection Standards, version 1.5 (January 2021)",
+        "section": "§9 Personal Data Protection Domain — PDP.4.3 (P3)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/DataManagementPersonalDataProtectionStandards.pdf",
+        "retrieved": "2026-12-13"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "impact-assessment"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 3,
+      "gate": true,
+      "effort_days": 4,
+      "remediation_type": "document",
+      "remediation_en": "Evidence NDMO specification PDP.4.3: Annual Personal Data Protection Risk Assessment.",
+      "action_en": "Run an annual privacy risk assessment per system, scored for impact and likelihood, and map findings to the current obligations.",
+      "artifact_en": "an annual privacy risk assessment per system with impact, likelihood and regulatory mapping",
+      "acceptance_en": "each system has an assessment inside the last 12 months, findings are scored, and regulatory obligations are mapped",
+      "owner_role": "privacy",
+      "status": "draft"
+    },
+    {
+      "id": "NDMO-PDP-09",
+      "framework": "ndmo",
+      "pack_version": "2021.1",
+      "pillar": "personal_data_protection",
+      "title_en": "PDP.4.4 — Compliance Monitoring and Internal Audit",
+      "requirement_en": "Conduct internal audits that monitor compliance with privacy regulations, document the findings in a report presented to the Data Protection Officer, and, where non-compliance is found, take corrective action with notification to the Regulatory Authority and NDMO recorded in the audit report.",
+      "citation": {
+        "doc": "NDMO Data Management and Personal Data Protection Standards, version 1.5 (January 2021)",
+        "section": "§9 Personal Data Protection Domain — PDP.4.4 (P2)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/DataManagementPersonalDataProtectionStandards.pdf",
+        "retrieved": "2026-12-13"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "testing-record"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 3,
+      "remediation_type": "process",
+      "remediation_en": "Evidence NDMO specification PDP.4.4: Compliance Monitoring and Internal Audit.",
+      "action_en": "Schedule an internal privacy audit, report findings to the DPO, and track corrective actions to closure with the required notifications.",
+      "artifact_en": "an internal audit report with findings, DPO sign-off and a corrective-action tracker",
+      "acceptance_en": "the audit is dated, findings are risk-rated, the DPO has signed, and every corrective action has an owner and status",
+      "owner_role": "governance",
+      "status": "draft"
+    },
+    {
+      "id": "NDMO-PDP-10",
+      "framework": "ndmo",
+      "pack_version": "2021.1",
+      "pillar": "personal_data_protection",
+      "title_en": "PDP.5.1 — Personal Data Protection Register",
+      "requirement_en": "Document compliance records in a register for a reasonable period, not less than 24 months, available to NDMO on request. The register must include at minimum a record of any collection and/or processing of personal data.",
+      "citation": {
+        "doc": "NDMO Data Management and Personal Data Protection Standards, version 1.5 (January 2021)",
+        "section": "§9 Personal Data Protection Domain — PDP.5.1 (P2)",
+        "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/DataManagementPersonalDataProtectionStandards.pdf",
+        "retrieved": "2026-12-13"
+      },
+      "evidence_source": "document",
+      "satisfied_by": {
+        "detectors": [],
+        "intake_questions": [],
+        "artifact_types": [
+          "data-protection-record"
+        ]
+      },
+      "applicability": {
+        "risk_tiers": [
+          "high",
+          "limited",
+          "minimal"
+        ],
+        "system_kinds": [
+          "ml_model",
+          "llm_api",
+          "agent",
+          "other"
+        ]
+      },
+      "weight": 5,
+      "gate": false,
+      "effort_days": 3,
+      "remediation_type": "document",
+      "remediation_en": "Evidence NDMO specification PDP.5.1: Personal Data Protection Register.",
+      "action_en": "Keep a 24-month-plus privacy compliance register that records every collection and processing activity and can be produced for NDMO.",
+      "artifact_en": "a privacy compliance register with collection and processing records retained for at least 24 months",
+      "acceptance_en": "the register covers all processing, the retention window is enforced, and an export can be produced on request",
+      "owner_role": "privacy",
+      "status": "draft"
+    }
+  ]
+}

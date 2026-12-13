@@ -62,6 +62,22 @@ Options:
   -h, --help      Show this help message
 `,
 
+  certify: `complyloop certify [findings] --json --client <name> --plain
+
+Show the full path to operate and certify an AI product in Saudi Arabia: each
+authority, who it binds, the evidence it expects, what ComplyLoop produces, what
+only an external body can issue, and a realistic timeline.
+
+Arguments:
+  findings    Optional findings JSON to size the system (default: .complyloop/findings.json)
+
+Options:
+  --json      Emit the roadmap as JSON
+  --client    Client name for the heading
+  --plain     Disable colored output
+  -h, --help  Show this help message
+`,
+
   report: `complyloop report [findings] --pack <path> --out <file> --format <fmt> --locale <lang> --plain
 
 Generate a full HTML/PDF report from a scan.

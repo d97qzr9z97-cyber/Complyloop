@@ -14,7 +14,10 @@ import {
 import { score, scoreMulti, type EvidenceInput } from "@complyloop/scoring";
 import { AnswersFile, IntakeDefinition, PDPL_KSA_INTAKE_DEF_PATH, resolveAnswers } from "@complyloop/intake";
 import { PACK_PATH as PDPL_KSA_PACK_PATH } from "@complyloop/framework-pdpl-ksa";
+import { PACK_PATH as PDPL_IR_PACK_PATH } from "@complyloop/framework-pdpl-ir";
+import { PACK_PATH as NDMO_PACK_PATH } from "@complyloop/framework-ndmo";
 import { PACK_PATH as SDAIA_PACK_PATH } from "@complyloop/framework-sdaia";
+import { PACK_PATH as SDAIA_GENAI_PACK_PATH } from "@complyloop/framework-sdaia-genai";
 import { detectorFindings, profileFromFindings } from "./evidence.js";
 
 /** complyloop score — the teaser (§5 1.6): headline score + zone + top 3 gaps
@@ -47,8 +50,15 @@ export interface FrameworkChoice {
   intakeDefPath?: string;
   /** How applicability is established. `always` = the framework binds any AI
    * system in scope. `processes_personal_data` = conditional, and the scope
-   * advisor proposes it (fail-closed) for a human to confirm — see scope.ts. */
-  appliesWhen: "always" | "processes_personal_data";
+   * advisor proposes it (fail-closed) for a human to confirm — see scope.ts.
+   * `uses_generative_ai` = conditional on a generative-AI system; the scope
+   * advisor looks for an LLM/agent system or a GenAI SDK finding, and still
+   * proposes it (fail-closed) until a human says otherwise. */
+  appliesWhen:
+    | "always"
+    | "processes_personal_data"
+    | "uses_generative_ai"
+    | "handles_government_data";
 }
 
 export const KNOWN_FRAMEWORKS: readonly FrameworkChoice[] = [
@@ -61,6 +71,25 @@ export const KNOWN_FRAMEWORKS: readonly FrameworkChoice[] = [
     appliesWhen: "always",
   },
   {
+    id: "sdaia-genai",
+    label: "SDAIA Generative AI Guidelines (2025)",
+    packPath: SDAIA_GENAI_PACK_PATH,
+    // Appendix 2 is written for government entities using GenAI tools; the
+    // controls are a useful baseline for any entity deploying GenAI. Conditional
+    // on actually using generative AI, and never ruled out by a scan.
+    appliesWhen: "uses_generative_ai",
+  },
+  {
+    id: "pdpl-ir",
+    label: "PDPL Implementing Regulations (2023)",
+    packPath: PDPL_IR_PACK_PATH,
+    // The Regulation operationalises the Law for any controller: request
+    // clocks, notice content, processor clauses, breach reporting, DPIA, DPO
+    // and records. Conditional activities (health, credit, marketing) stay in
+    // the Law pack with their explicit N/A options.
+    appliesWhen: "processes_personal_data",
+  },
+  {
     id: "pdpl-ksa",
     label: "PDPL-KSA — Personal Data Protection Law",
     packPath: PDPL_KSA_PACK_PATH,
@@ -68,6 +97,15 @@ export const KNOWN_FRAMEWORKS: readonly FrameworkChoice[] = [
     // Article 2: triggers on processing personal data in the Kingdom, or of
     // residents from anywhere. Conditional — but never ruled out by a scan.
     appliesWhen: "processes_personal_data",
+  },
+  {
+    id: "ndmo",
+    label: "NDMO Data Management and PDP Standards (2021)",
+    packPath: NDMO_PACK_PATH,
+    // Binds public entities and their business partners handling government
+    // data (Standards §3). No scan can evidence it, so it is proposed for human
+    // confirmation.
+    appliesWhen: "handles_government_data",
   },
 ];
 

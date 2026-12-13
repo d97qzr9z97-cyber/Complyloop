@@ -1,8 +1,8 @@
 {
   "name": "@complyloop/cli",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "license": "Apache-2.0",
-  "description": "ComplyLoop — AI governance evidence engine for the GCC",
+  "description": "ComplyLoop \u2014 AI governance evidence engine for the GCC",
   "type": "module",
   "repository": {
     "type": "git",
@@ -33,7 +33,10 @@
     "@complyloop/detectors": "workspace:*",
     "@complyloop/docanalysis": "workspace:*",
     "@complyloop/framework-pdpl-ksa": "workspace:*",
+    "@complyloop/framework-pdpl-ir": "workspace:*",
+    "@complyloop/framework-ndmo": "workspace:*",
     "@complyloop/framework-sdaia": "workspace:*",
+    "@complyloop/framework-sdaia-genai": "workspace:*",
     "@complyloop/intake": "workspace:*",
     "@complyloop/report": "workspace:*",
     "@complyloop/scoring": "workspace:*",
