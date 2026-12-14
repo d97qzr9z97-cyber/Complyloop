@@ -1,6 +1,6 @@
 {
   "name": "@complyloop/cli",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "license": "Apache-2.0",
   "description": "ComplyLoop \u2014 AI governance evidence engine for the GCC",
   "type": "module",
@@ -47,7 +47,8 @@
     "@systima/comply": "0.3.1",
     "cli-progress": "^3.12.0",
     "picocolors": "^1.1.0",
-    "zod": "^4.6.7"
+    "zod": "^4.6.7",
+    "@complyloop/inference": "workspace:*"
   },
   "devDependencies": {
     "@types/cli-progress": "^3.11.6",

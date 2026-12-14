@@ -94,10 +94,22 @@ Options:
   --client        Client name written into each draft
   --out           Output directory (default: .complyloop/evidence)
   --control       Limit drafting to one control id (repeatable)
+  --revise        Let a model rewrite the drafts toward their rubrics (opt-in)
+  --allow-model   Acknowledge that --revise sends the drafts to a model
   --plain         No banner or color
 
 Output: <out>/<artifact>.md per artifact, plus <out>/index.json.
-Example: complyloop evidence --pack pdpl-ir --client "Acme"`,
+
+A model is used only with --revise, and only when a transport is configured:
+  COMPLYLOOP_MODEL_CMD        executable that reads stdin, writes stdout (your agent harness)
+  COMPLYLOOP_MODEL_API_KEY    bearer token for an OpenAI-compatible endpoint
+  COMPLYLOOP_MODEL_NAME       model id (required with the key)
+  COMPLYLOOP_MODEL_BASE       endpoint base (default https://api.openai.com/v1)
+Only drafts, citations and scan facts are sent — never source files. A rewrite is
+kept only if its rubric coverage improves and the approval block survives.
+
+Example: complyloop evidence --pack pdpl-ir --client "Acme"
+Example: COMPLYLOOP_MODEL_CMD=codex complyloop evidence --revise --allow-model`,
 
   report: `complyloop report [findings] --pack <path> --out <file> --format <fmt> --locale <lang> --plain
 

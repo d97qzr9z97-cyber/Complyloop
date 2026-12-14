@@ -47,7 +47,7 @@ branch `feat/cli-ux-and-1.7-e2e` was merged to `main`, the public default branch
 > data and i18n string *contents*, not its look. See CLAUDE.md.
 
 Run `pnpm install`, then **`pnpm test && pnpm typecheck` before AND after every
-change** — 15 packages, ~672 tests, all must stay green (1 PDF test is opt-in via
+change** — 16 packages, ~690 tests, all must stay green (1 PDF test is opt-in via
 `RUN_PDF_TESTS=1`). Node ≥20, pnpm 9 via corepack. `MODEL.md` covers which model
 tier to build with.
 
@@ -984,15 +984,23 @@ $25–60k engagement product.
 
 ### 2.2 Evidence generator (`packages/generator`) — **BUILT IN PART 2026-12-13**
 
-**As built:** a deterministic, zero-network draft generator. For each artifact
-type the selected pack requires it writes one Markdown DRAFT from the shipped
-artifact rubric's outline, with the controls the artifact closes, their citations
-quoted verbatim, a reviewer checklist, scan facts when a findings file is
-supplied, and a blank named-approver block. `complyloop evidence` exposes it.
-**Still open:** the model-driven draft→self-check→revise loop (needs an LLM) and
-the parallel authored Arabic version (needs a bilingual reviewer). The drafts are
-templates an owner completes; the plan above describes a generator that writes
-more of the prose itself. Do not describe the open half as done.
+**As built (both halves):**
+1. Deterministic, zero-network template drafting. For each artifact the selected
+   pack requires, one Markdown DRAFT from the shipped rubric's outline, carrying
+   the controls it closes, citations quoted verbatim, a reviewer checklist, scan
+   facts when a findings file exists, and a blank named-approver block.
+2. Opt-in model revise loop (`--revise --allow-model`). Transport-agnostic via
+   `@complyloop/inference`: an OpenAI-compatible endpoint (key + model + base from
+   env) or a local command harness (stdin→stdout, no shell). Each rewrite is a
+   CANDIDATE: it is accepted only if the DRAFT banner and approval block survive
+   AND rubric coverage improves under the lexical judge (which is capped at
+   `partial`); otherwise the template stays and the rejection is recorded. Assisted
+   artifacts carry a visible MODEL-ASSISTED banner and the index records transport,
+   baseline and final coverage per artifact.
+   Only drafts, citations and scan facts are sent — never source files. The
+   notices are printed before the run, and nothing is enabled by default.
+**Still open:** the parallel authored Arabic version (needs a bilingual reviewer,
+not a machine translation).
 
 - For each open `document` control: draft the artifact from its template outline +
   client facts (scan findings, intake answers) → self-check against the generation
