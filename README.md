@@ -141,9 +141,10 @@ which is blocking for any real client. See PLAN §0.6.
 
 Not published to npm yet. Not yet built: the model-driven draft→revise loop and
 the parallel authored Arabic version of the evidence generator (§6 2.2), the web
-platform (§6 2.4), and the PDPL-UAE pack. The CBUAE pack ships from the in-force
-2021 Enabling Technologies guidelines; the EU AI Act pack ships from the archived
-Official Journal text. Sector-regulator packs (SAMA/CMA/CITC/MOH/NHIC) are named
+platform (§6 2.4), and the PDPL-UAE pack (the official text is archived in Arabic
+but is Arabic-only and does not extract cleanly — see `knowledge/sources/uae/`).
+The CBUAE pack ships from the in-force 2021 Enabling Technologies guidelines; the
+EU AI Act pack ships from the archived Official Journal text. Sector-regulator packs (SAMA/CMA/CITC/MOH/NHIC) are named
 as gaps rather than invented; `complyloop certify` states that explicitly.
 
 For an investor-safe walkthrough, see

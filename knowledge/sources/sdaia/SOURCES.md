@@ -29,3 +29,6 @@ citation must reference one of these archived documents, not a live URL.
 - **NDMO domains beyond DC and PDP** — the archived Standards contain all 15, but
   only the two product-relevant domains are scored. Adding a domain is a
   generator change, not a source problem.
+- **EU and UAE sources** live in sibling directories: `../eu/SOURCES.md` (EU AI
+  Act, archived from the Publications Office) and `../uae/SOURCES.md` (UAE PDPL,
+  archived Arabic text with the reason no pack ships yet).
