@@ -1040,11 +1040,16 @@ Web UI in EN + AR. No self-serve billing yet — invoicing is manual.
   `missing-disclosure`); the rest are document-evidenced. Buyer: smaller UAE FIs
   (exchange houses, finance companies, insurtechs). The Feb-2026 guidance note is
   still unarchived — if obtained it can add or supersede controls.
-- **3.2 PDPL-UAE pack — BLOCKED on source (2026-12-14).** Heavy overlap with
-  PDPL-KSA; the plan is to factor shared controls into a `pdpl-common` base with
-  per-jurisdiction overlays. Not built because uaelegislation.gov.ae refused the
-  request (HTTP 403) and no official English text is archived in this repo. A pack
-  must not cite a law nobody here has read — obtain the text first.
+- **3.2 PDPL-UAE pack — BLOCKED on an English text (2026-12-14).** Heavy overlap
+  with PDPL-KSA; the plan is to factor shared controls into a `pdpl-common` base
+  with per-jurisdiction overlays. The official Arabic text of Federal Decree-Law
+  45/2021 is now archived (`knowledge/sources/uae/pdpl-federal-decree-law-45-2021.pdf`,
+  17 pp, retrieved through the `u.ae` asset route), but it is Arabic-only and the
+  PDF's glyph order does not extract cleanly. `uaelegislation.gov.ae` returns 403
+  and the AI Office page is behind a Cloudflare block. The pack ships once an
+  official English translation exists or someone transcribes the rendered pages
+  line by line; building it from a garbled extraction would risk misstating the
+  law, which the citation rule forbids. Executive Regulations are not yet issued.
 - **3.3 Multi-framework reporting:** one scan, N scores ("71 CBUAE / 38 EU AI Act")
   — the cross-sell screen. **ENGINE DONE (2026-11-05)** — see §9: `scoreMulti()`
   and `complyloop score --pack a --pack b` produce `MultiAssessment` (per-framework
