@@ -71,6 +71,7 @@ complyloop score            # readiness scorecard
 complyloop plan             # prioritized to-do list: code, endpoints, documents, process
 complyloop certify          # the full Saudi operating/certification path and what is external
 complyloop evidence         # draft the documents a framework needs, from its rubrics
+complyloop evidence --revise --allow-model  # opt-in: let a configured model rewrite the drafts
 complyloop docs <file...>   # read compliance documents against their rubric
 complyloop report           # full HTML/PDF report (EN + AR)
 ```
@@ -124,6 +125,7 @@ tells you what it still needs, rather than reporting a zero it has not earned.
 | `intake` | artifact-first questionnaire (~9 questions, not 58) |
 | `docanalysis` | document adequacy: classify → rubric → per-control verdict with quoted spans |
 | `generator` | drafts the documents a pack needs from its rubrics — every draft marked DRAFT with a blank approval block |
+| `inference` | opt-in model transport: OpenAI-compatible endpoint or a local command harness; no endpoint or key ships |
 | `report` | deterministic HTML → PDF renderer, English + Arabic RTL |
 | `cli` | the `complyloop` binary — the only client-side artifact |
 
@@ -139,10 +141,10 @@ Phase 1 is complete and green. The source is released under **Apache-2.0**
 watermark — they have not been signed off by a qualified compliance reviewer,
 which is blocking for any real client. See PLAN §0.6.
 
-Not published to npm yet. Not yet built: the model-driven draft→revise loop and
-the parallel authored Arabic version of the evidence generator (§6 2.2), the web
-platform (§6 2.4), and the PDPL-UAE pack (the official text is archived in Arabic
-but is Arabic-only and does not extract cleanly — see `knowledge/sources/uae/`).
+Not published to npm yet. Not yet built: the parallel authored Arabic version of
+the evidence generator (§6 2.2), the web platform (§6 2.4), and the PDPL-UAE pack
+(the official text is archived in Arabic but is Arabic-only and does not extract
+cleanly — see `knowledge/sources/uae/`).
 The CBUAE pack ships from the in-force 2021 Enabling Technologies guidelines; the
 EU AI Act pack ships from the archived Official Journal text. Sector-regulator packs (SAMA/CMA/CITC/MOH/NHIC) are named
 as gaps rather than invented; `complyloop certify` states that explicitly.
@@ -171,14 +173,14 @@ pnpm test        # all packages
 pnpm typecheck
 pnpm build       # compile every package to dist/
 pnpm schemas:export                              # JSON Schemas from the zod contracts
-pnpm release:verify                              # pack all 15 packages, install them fresh, run the CLI
+pnpm release:verify                              # pack all 16 packages, install them fresh, run the CLI
 pnpm --filter @complyloop/docanalysis eval       # judge accuracy against the graded corpus
 ```
 
 Release/publishing steps and the human compliance gate are in
 [RELEASE.md](RELEASE.md). `pnpm release:verify` is the gate that proves the
 multi-package install works; a single CLI tarball is not installable until the
-fourteen support packages are published.
+fifteen support packages are published.
 
 `pnpm test && pnpm typecheck` must be green before **and** after every change — all 14
 packages. One PDF test is opt-in behind `RUN_PDF_TESTS=1` to avoid a 300 MB Chromium

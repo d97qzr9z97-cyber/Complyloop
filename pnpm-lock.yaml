@@ -56,6 +56,9 @@ importers:
       '@complyloop/generator':
         specifier: workspace:*
         version: link:../generator
+      '@complyloop/inference':
+        specifier: workspace:*
+        version: link:../inference
       '@complyloop/intake':
         specifier: workspace:*
         version: link:../intake
@@ -264,6 +267,9 @@ importers:
       '@complyloop/docanalysis':
         specifier: workspace:*
         version: link:../docanalysis
+      '@complyloop/inference':
+        specifier: workspace:*
+        version: link:../inference
       '@complyloop/shared':
         specifier: workspace:*
         version: link:../shared
@@ -274,6 +280,18 @@ importers:
       '@complyloop/framework-sdaia':
         specifier: workspace:*
         version: link:../frameworks/sdaia
+      '@types/node':
+        specifier: ^20
+        version: 20.19.43
+      typescript:
+        specifier: ^5.5.0
+        version: 5.9.3
+      vitest:
+        specifier: ^4.1.12
+        version: 4.1.12(@types/node@20.19.43)(vite@7.3.8(@types/node@20.19.43)(tsx@4.23.1)(yaml@2.9.0))
+
+  packages/inference:
+    devDependencies:
       '@types/node':
         specifier: ^20
         version: 20.19.43

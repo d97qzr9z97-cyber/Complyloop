@@ -1,15 +1,15 @@
 # Market-Readiness Status
 
-_Last verified: 2026-12-14 (branch `feat/eu-ai-act-pack`)_
+_Last verified: 2026-12-14 (branch `feat/model-revise-loop`)_
 
 ## Verdict
 
-**Open-source public-repo release: READY — v0.5.0 (Apache-2.0, free).**
+**Open-source public-repo release: READY — v0.6.0 (Apache-2.0, free).**
 **Commercial "certified compliance product" positioning: still blocked** on a
 qualified compliance sign-off, which is a human/legal gate rather than a code
 defect.
 
-The CLI is functional, deterministic, installable as a 15-package npm set, and
+The CLI is functional, deterministic, installable as a 16-package npm set, and
 honest about its draft methodology. It now includes an application-endpoint
 inventory and a prioritized **action plan** for small businesses. For a free
 open-source GitHub release the remaining items are optional npm publishing and
@@ -20,12 +20,12 @@ disclaimer until a qualified reviewer signs them off.
 
 | Check | Result |
 |---|---|
-| `pnpm typecheck` | all 15 packages pass |
-| `pnpm test` | **672 passed, 2 skipped** (opt-in PDF + live-model tests) |
+| `pnpm typecheck` | all 16 packages pass |
+| `pnpm test` | **690 passed, 2 skipped** (opt-in PDF + live-model tests) |
 | `pnpm build` | all packages compile |
 | `pnpm audit` | **0 vulnerabilities** |
-| `pnpm release:verify` | all 15 packages pack, install fresh, and run |
-| Packed `complyloop --version` | `0.5.0`, matches `package.json` |
+| `pnpm release:verify` | all 16 packages pack, install fresh, and run |
+| Packed `complyloop --version` | `0.6.0`, matches `package.json` |
 | Packed `--help` | every command renders its help page |
 | Packed `scan` / `score` / `plan` / `certify` / `evidence` / `report` | all run on `e2e/fixtures/acme-fintech` |
 | Packed knowledge base | loads the shipped review notes from `dist` |
@@ -73,7 +73,12 @@ disclaimer until a qualified reviewer signs them off.
   Official Journal text of Regulation (EU) 2024/1689. EUR-Lex's front end blocks
   automated retrieval, but the EU Publications Office cellar resource serves the
   official PDF and XHTML, now archived under `knowledge/sources/eu/`.
-- **Version:** all 15 packages bumped to `0.5.0`.
+- **Model revise loop:** `@complyloop/inference` adds two transports (OpenAI-
+  compatible endpoint; local command harness) and `complyloop evidence --revise
+  --allow-model` runs the draft→judge→revise loop. A rewrite is accepted only if
+  structure survives and rubric coverage improves; assisted drafts are banner-
+  marked and the index records per-artifact coverage. No endpoint or key ships.
+- **Version:** all 16 packages bumped to `0.6.0`.
 
 ## Remaining blockers (not code)
 
@@ -87,7 +92,7 @@ disclaimer until a qualified reviewer signs them off.
    field in every publishable package).
 3. **Public visibility:** resolved — the GitHub repository is public; `v0.1.0`,
    `v0.2.0`, `v0.2.1`, `v0.3.0` and `v0.4.0` are published and this branch prepares `v0.5.0`.
-4. **npm publishing (optional):** all 15 packages must be published for
+4. **npm publishing (optional):** all 16 packages must be published for
    `npx @complyloop/cli`; this needs credentials and permission to publish the
    `@complyloop` scope (see `RELEASE.md`). Cloning the repo works without it.
 5. **Regulatory source redistribution:** `knowledge/sources/` archives the

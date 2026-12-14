@@ -250,24 +250,48 @@ export async function generateEvidence(opts: GenerateOptions): Promise<GenerateR
   };
 }
 
+/** Extra facts the index records when a model revise pass ran. Kept out of
+ * `GenerateResult` so the deterministic path stays dependency-free. */
+export interface EvidenceRevisionSummary {
+  transport: string;
+  target: string;
+  model?: string;
+  artifacts: { artifact_type: string; model_assisted: boolean; baseline_coverage: number; final_coverage: number }[];
+}
+
 /** The machine-readable index written next to the drafts. Kept separate from
  * `GenerateResult` so a caller can persist the index without the full text. */
-export function evidenceIndex(result: GenerateResult): string {
+export function evidenceIndex(
+  result: GenerateResult | { result: GenerateResult },
+  revision?: EvidenceRevisionSummary,
+): string {
+  const r = "result" in result ? result.result : result;
   return `${JSON.stringify(
     {
-      client: result.client,
-      framework: result.framework,
-      pack_version: result.pack_version,
-      pack_status: result.pack_status,
-      generated_at: result.generated_at,
-      tool_version: result.tool_version,
-      note: "Drafts only. Each artifact is evidence after a named human approves it.",
-      artifacts: result.artifacts.map((a) => ({
+      client: r.client,
+      framework: r.framework,
+      pack_version: r.pack_version,
+      pack_status: r.pack_status,
+      generated_at: r.generated_at,
+      tool_version: r.tool_version,
+      note: revision
+        ? "Drafts only. Some sections were model-assisted and every artifact still requires a named human approval."
+        : "Drafts only. Each artifact is evidence after a named human approves it.",
+      ...(revision !== undefined && {
+        revision: {
+          transport: revision.transport,
+          target: revision.target,
+          ...(revision.model !== undefined && { model: revision.model }),
+          artifacts: revision.artifacts,
+        },
+      }),
+      artifacts: r.artifacts.map((a) => ({
         artifact_type: a.artifact_type,
         file: a.filename,
         controls: a.controls,
         rubric_version: a.rubric_version,
         rubric_status: a.rubric_status,
+        model_assisted: "model_assisted" in a ? a.model_assisted : false,
       })),
     },
     null,

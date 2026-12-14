@@ -8,7 +8,8 @@ import { runScan } from "./scan.js";
 import { runScore, renderMultiTeaser, runScoreMulti } from "./score.js";
 import { runPlan } from "./plan.js";
 import { runCertify } from "./certify.js";
-import { runEvidenceCommand, renderEvidence } from "./evidence-command.js";
+import { runEvidenceCommand, renderEvidence, modelSendNotice } from "./evidence-command.js";
+import { resolveModelProvider, MODEL_ENV } from "@complyloop/inference";
 import { runReport } from "./report.js";
 import { isArtifactType, runDocs } from "./docs.js";
 import { documentsPathFor } from "./artifact-runner.js";
@@ -347,6 +348,8 @@ async function cmdEvidence(argv: string[]): Promise<void> {
       client: { type: "string" },
       out: { type: "string" },
       control: { type: "string", multiple: true },
+      revise: { type: "boolean", default: false },
+      "allow-model": { type: "boolean", default: false },
       plain: { type: "boolean", default: false },
     },
   });
@@ -363,11 +366,28 @@ async function cmdEvidence(argv: string[]): Promise<void> {
 
   const packPath = values.pack === undefined ? undefined : await resolvePackArg(values.pack);
   const outDir = resolve(values.out ?? resolve(process.cwd(), ".complyloop", "evidence"));
+
+  // The model path is opt-in twice: the flag that asks for it, and the flag
+  // that acknowledges what leaves the machine. Neither has a default.
+  let revise: { client: (p: string) => Promise<string>; info: { transport: string; target: string; model?: string } } | undefined;
+  if (values.revise) {
+    if (!values["allow-model"])
+      throw new Error(
+        "--revise sends the drafts to a model. Re-run with --allow-model once you accept that, " +
+          `and configure a transport with ${MODEL_ENV.command} or ${MODEL_ENV.key}/${MODEL_ENV.name}.`,
+      );
+    const provider = resolveModelProvider();
+    if (provider.client === undefined) throw new Error(provider.reason);
+    revise = { client: provider.client, info: provider.info };
+    console.log(modelSendNotice());
+  }
+
   const result = await runEvidenceCommand({
     ...(packPath !== undefined && { packPath }),
     ...(values.client !== undefined && { client: values.client }),
     ...(findingsPath !== undefined && { findingsPath }),
     ...(values.control !== undefined && { controlIds: values.control }),
+    ...(revise !== undefined && { revise }),
     outDir,
     generatedAt: new Date().toISOString(),
     toolVersion: cliVersion(),

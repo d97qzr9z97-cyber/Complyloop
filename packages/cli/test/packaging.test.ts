@@ -35,8 +35,8 @@ function publishedPackages(): { name: string; path: string; json: Record<string,
 describe("every published package is installable by a stranger", () => {
   const pkgs = publishedPackages();
 
-  test("there are fifteen of them, all @complyloop-scoped", () => {
-    expect(pkgs).toHaveLength(15);
+  test("there are sixteen of them, all @complyloop-scoped", () => {
+    expect(pkgs).toHaveLength(16);
     for (const p of pkgs) expect(p.name.startsWith("@complyloop/")).toBe(true);
   });
 
@@ -148,6 +148,7 @@ function getWorkspacePackage(pkgName: string): { path: string; json: any } {
     "@complyloop/framework-cbuae-ai": "frameworks/cbuae-ai",
     "@complyloop/framework-eu-ai-act": "frameworks/eu-ai-act",
     "@complyloop/generator": "generator",
+    "@complyloop/inference": "inference",
     "@complyloop/cli": "cli",
   };
   const dir = pkgMap[pkgName];

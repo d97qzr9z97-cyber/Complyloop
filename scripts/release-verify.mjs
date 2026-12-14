@@ -23,6 +23,7 @@ const PACKAGES = [
   { name: "@complyloop/framework-cbuae-ai", dir: "frameworks/cbuae-ai" },
   { name: "@complyloop/framework-eu-ai-act", dir: "frameworks/eu-ai-act" },
   { name: "@complyloop/generator", dir: "generator" },
+  { name: "@complyloop/inference", dir: "inference" },
   { name: "@complyloop/scoring", dir: "scoring" },
   { name: "@complyloop/intake", dir: "intake" },
   { name: "@complyloop/docanalysis", dir: "docanalysis" },

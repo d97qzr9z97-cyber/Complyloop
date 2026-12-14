@@ -1,6 +1,6 @@
 # Release Process
 
-ComplyLoop ships as **15 publishable npm packages**. All 15 must be published
+ComplyLoop ships as **16 publishable npm packages**. All 16 must be published
 before `npx @complyloop/cli` works, because the CLI depends on the other eight.
 
 ## Preconditions
@@ -9,7 +9,7 @@ before `npx @complyloop/cli` works, because the CLI depends on the other eight.
 - `npm login` with publish rights to the `@complyloop` scope.
 - `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm test` and
   `pnpm audit` all pass.
-- `pnpm release:verify` passes. It packs all 15 packages, installs the tarballs
+- `pnpm release:verify` passes. It packs all 16 packages, installs the tarballs
   into a fresh project, checks every `--help` page, and runs the installed
   `complyloop scan`, `score`, `plan`, and `report` on the fixture. A single CLI
   tarball alone is **not** installable before the sibling packages are
@@ -55,7 +55,7 @@ npx @complyloop/cli --version
 npx @complyloop/cli scan .
 ```
 
-If the install reports 404s for `@complyloop/*`, one or more of the fourteen
+If the install reports 404s for `@complyloop/*`, one or more of the fifteen
 support packages was not published, or was published with
 `publishConfig.access` not set to `public`.
 

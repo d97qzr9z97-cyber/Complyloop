@@ -1,7 +1,8 @@
 /** `@complyloop/generator` — PLAN §6 2.2, the evidence generator.
  *
- * Scope shipped: a deterministic, zero-network draft generator over the
- * shipped artifact rubrics. Missing and stated as such: the model-driven
- * draft→self-check→revise loop, and the parallel authored Arabic version. See
- * `generate.ts` for why. */
+ * Deterministic template drafting (`generate.ts`) plus the model-driven revise
+ * loop (`revise.ts`), which is provider-agnostic: the caller supplies a model
+ * client from `@complyloop/inference` or its own. With no client, the template
+ * is the artifact. */
 export * from "./generate.js";
+export * from "./revise.js";
